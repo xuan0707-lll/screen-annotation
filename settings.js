@@ -1,0 +1,176 @@
+"use strict";
+
+function startSettings() {
+  const get = id => document.getElementById(id);
+  const message = get("settings-message");
+  const defaults = {
+    openKey: "Control+KeyS", switchKey: "AltRight+MetaRight",
+    recordStart: "Meta+Enter", recordStop: "Alt+Meta+Enter", recordPause: ""
+  };
+  const keyLabels = {Control:"Control", Alt:"Option", AltRight:"右 Option", Meta:"Command",
+    MetaRight:"右 Command", Shift:"Shift", Enter:"回车"};
+  const shortcutLabel = key => !key ? "未设置" : key.split("+")
+    .map(code => keyLabels[code] ?? code.replace(/^Key|^Digit/, "")).join(" + ");
+  const bindings = [["open-shortcut","openKey"], ["switch-shortcut","switchKey"],
+    ["record-start-shortcut","recordStart"], ["record-stop-shortcut","recordStop"], ["record-pause-shortcut","recordPause"]];
+  const flags = [["keep-audio","audio"], ["keep-mic","microphone"], ["auto-transcribe","transcribe"], ["auto-clean","autoClean"]];
+  const save = get("save-settings");
+  let settings, saving = false;
+  get("settings-page").hidden = false;
+
+  function announce(text, error = false) {
+    message.dataset.error = String(error);
+    message.textContent = text;
+  }
+  function showKeys() {
+    for (const [id, field] of bindings) get(id).value = shortcutLabel(settings[field]);
+  }
+  function validate() {
+    const used = new Map();
+    let duplicate = false;
+    for (const [id, field] of bindings) {
+      const name = settings[field];
+      const input = get(id);
+      const previous = name && used.get(name);
+      input.removeAttribute("aria-invalid");
+      if (previous) {
+        input.setAttribute("aria-invalid","true");
+        previous.setAttribute("aria-invalid","true");
+        duplicate = true;
+      } else if (name) used.set(name,input);
+    }
+    save.disabled = duplicate || saving;
+    announce(duplicate ? "标红的两个操作用了同一组快捷键，请改其中一个。" : "",duplicate);
+  }
+  function showLaunchMode(mode,code) {
+    const key=shortcutLabel(code);
+    const hints = {
+      persistent: `退出主程序后，仍可按 ${key} 调起。`,
+      app: "仅在程序运行时有效。需常驻时，请运行「启用退出后快捷键」。",
+      inactive: "后台助手未运行，退出后快捷键会失效。请检查系统的登录项与扩展。",
+      other: "快捷键指向另一份应用。请核对安装位置，重新启用助手。",
+      unavailable: "快捷键未注册，请从菜单栏打开或换一个组合键。"
+    };
+    const note=get("shortcut-note");
+    note.textContent=hints[mode] || "在上方设置全局调起键。";
+    note.dataset.warning=String(["inactive","other","unavailable"].includes(mode));
+  }
+  function retentionInfo() {
+    const clean=get("auto-clean").checked;
+    const note=get("retention-note");
+    note.dataset.warning=String(clean);
+    note.textContent=clean ? "清理后托盘无法找回临时原件，已拖出的附件仍可能占用空间。"
+      : "素材会保留在本机。右键点托盘可以找回最近的录屏或截图。";
+  }
+  function micInfo() {
+    const mic = get("keep-mic").checked, transcribe = get("auto-transcribe").checked;
+    const note = get("mic-note");
+    note.dataset.warning = String(!mic && transcribe);
+    get("transcript-mode").disabled = !transcribe;
+    note.textContent = !mic ? (transcribe ? "麦克风已关闭。录屏时要转写讲解，请先打开麦克风。" : "录制前可以单独开启麦克风。")
+      : !transcribe ? "成片会保留讲解声音，不会自动生成文字。"
+      : get("transcript-mode").value === "organized" ? "按标记分段后在本机整理，模型不可用时保留转写原文。" : "只转写麦克风讲解，每个标记开始一段。录完点托盘里的视频可改文字。";
+  }
+  async function refreshAccess(){
+    const area=get("access");
+    if(!settings || settings.fromEditor || !window.tray.isMac){area.hidden=true;return;}
+    try{
+      const access=await window.tray.accessStatus();
+      if(!access)return;
+      if (access.openKeyMode) showLaunchMode(access.openKeyMode,access.openKey);
+      area.hidden=false;
+      for(const button of area.querySelectorAll("[data-access]")){
+        const k=button.dataset.access,granted=access[k];
+        button.disabled=granted;
+        button.textContent=button.dataset.name+(granted?" ✓":" · 去允许");
+      }
+    }catch{area.hidden=true;}
+  }
+  get("access").onclick=async e=>{
+    const key=e.target.dataset.access;
+    if(!key)return;
+    try {await window.tray.accessRequest(key);await refreshAccess();}
+    catch{announce("请在系统设置的隐私与安全性中选择屏幕批注。",true);}
+  };
+  addEventListener("focus",refreshAccess);
+  function display() {
+    showLaunchMode(settings.openKeyMode,settings.openKey);
+    get("settings-version").textContent = settings.version ? "屏幕批注 v"+settings.version : "";
+    void refreshAccess();
+    showKeys();
+    for (const [id, key] of flags) get(id).checked = settings[key];
+    get("transcript-mode").value = settings.transcriptMode;
+    get("save-directory").textContent = settings.directory;
+    retentionInfo();
+    micInfo();
+    validate();
+  }
+  get("settings-page").inert = true;
+  for (const [id, field] of bindings) {
+    const input = get(id);
+    let atFocus;
+    const held = new Set();
+    input.onfocus = () => { atFocus = settings[field]; };
+    input.onkeydown = event => {
+      if (event.key === "Tab" || !settings) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      held.add(event.code);
+      if (event.code === "Escape") {
+        settings[field] = atFocus;
+        input.blur();
+      } else if (field === "recordPause" && event.code === "Backspace") {
+        settings[field] = "";
+      } else if (field === "switchKey" && ["AltRight","MetaRight"].every(code => held.has(code))) {
+        settings[field] = defaults.switchKey;
+      } else if ((/^(?:Key[A-Z]|Digit[0-9]|F(?:[1-9]|1[0-2]))$/.test(event.code) || (field.startsWith("record") && event.code === "Enter")) &&
+                 (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) {
+        const parts = [];
+        if (event.ctrlKey) parts.push("Control");
+        if (event.altKey) parts.push("Alt");
+        if (event.shiftKey) parts.push("Shift");
+        if (event.metaKey) parts.push("Meta");
+        settings[field] = [...parts, event.code].join("+");
+      } else return;
+      input.value = shortcutLabel(settings[field]);
+      validate();
+    };
+    input.onkeyup = event => held.delete(event.code);
+    input.onblur = () => held.clear();
+  }
+  for (const el of document.querySelectorAll("#settings-page select,#settings-page input[type=checkbox]")) {
+    el.onchange = () => { retentionInfo(); micInfo(); validate(); };
+  }
+  get("open-directory").onclick = async () => {
+    try { await window.tray.openDirectory(); }
+    catch (error) { announce(error.message,true); }
+  };
+  get("reset-shortcuts").onclick = () => {
+    Object.assign(settings, defaults);
+    showKeys();
+    validate();
+  };
+  save.onclick = async () => {
+    if (!settings || save.disabled) return;
+    saving = save.disabled = true;
+    get("settings-page").inert = true;
+    try {
+      for (const [id, key] of flags) settings[key] = get(id).checked;
+      settings.transcriptMode = get("transcript-mode").value;
+      await window.tray.saveSettings(settings);
+      // The active directory depends on the newly persisted auto-clean choice.
+      settings = await window.tray.getSettings();
+      display();
+      announce("设置已保存");
+    } catch (error) {
+      announce(error.message.replace(/^Error invoking remote method [^:]+: (Error: )?/, ""),true);
+    } finally {
+      saving = save.disabled = get("settings-page").inert = false;
+    }
+  };
+  window.tray.getSettings().then(value => {
+    settings = value;
+    display();
+    get("settings-page").inert = false;
+  }).catch(error => { announce(error.message,true); });
+}

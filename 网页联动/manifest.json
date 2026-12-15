@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "屏幕批注 · 网页联动",
+  "version": "1.0.1",
+  "description": "点击图标连接当前网页，配合 Mac 屏幕批注在画框时暂停页面，松开后恢复。",
+  "minimum_chrome_version": "110",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnTT9hKeeP5NpT3aLEQri5c1C0n1TwAt/BGEn3hzC145DJMuzc0edjuIgZbPSlfZ/HDK+0JihEbGR9JLNqGJdijx2jSVJ5Wo7wYm1JmyHPoQtVKWLfrB6iWtDx4y5DCKWCG6lhAJWkt78rJ6DfUZ93naMn0kwi6k3oQb3b56DQAvbgXZq4yjIhintWelmTGsFOaj9NcdkVsmRyl1XlXLavt6XMTZAJ+xdYVwJl5V0BlA4dcwdPwVOkK4xfrIkBlPyJ1fqNo6GqGRGiFv8eMBdCYVopG0EOZCY/lFdf1o9S5UZG/OUZ9u3WfE3oiEP+/pwOYsdWUdLSjQ3sWJbYsbhgQIDAQAB",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:47381"
+  },
+  "action": {"default_title": "点击连接此页，供屏幕批注暂停网页"},
+  "background": {"service_worker": "worker.js"}
+}

@@ -1,0 +1,81 @@
+{
+  "name": "screen-annotation-preview",
+  "version": "0.2.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "node scripts/package-mac.cjs",
+    "build:native": "sh native/build.sh",
+    "prepack": "npm run build:native",
+    "predist": "npm run build:native",
+    "test:microphone": "sh tests/microphone.sh",
+    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "@napi-rs/canvas": "0.1.100",
+    "electron": "44.9.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.inspiration.annotation.preview",
+    "productName": "屏幕批注",
+    "files": [
+      "main.cjs",
+      "page-pause.js",
+      "browser-link.cjs",
+      "source-window.cjs",
+      "source.html",
+      "video-source.html",
+      "video-source.js",
+      "mark-session.js",
+      "overlay-exit.cjs",
+      "preload.cjs",
+      "index.html",
+      "ui.js",
+      "style.css",
+      "scroll-capture.js",
+      "live-editor.js",
+      "settings.js",
+      "recording-notes.cjs",
+      "icons/TrayTemplate*.png"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icons/Annotation.icns",
+      "extraResources": [
+        {
+          "from": "native/file-drag.node",
+          "to": "file-drag.node"
+        },
+        {
+          "from": "native/recording-tools",
+          "to": "recording-tools"
+        },
+        {
+          "from": "native/屏幕批注快捷键",
+          "to": "屏幕批注快捷键"
+        }
+      ],
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "当你启动批注时读取当前屏幕，用于截图、长截图或录制选定区域。",
+        "NSMicrophoneUsageDescription": "开启麦克风后，录屏会保留你的讲解。你可以选择在本机转成文字。",
+        "NSAudioCaptureUsageDescription": "仅在你选择系统声音并开始录屏后采集电脑声音。",
+        "LSUIElement": true
+      },
+      "minimumSystemVersion": "26.0"
+    },
+    "buildVersion": "2612.16.2"
+  },
+  "description": "给 AI 交代画面需求的 macOS 屏幕批注工具。可边滚动边批注长截图，也可边录边讲，按标记生成配图说明。"
+}

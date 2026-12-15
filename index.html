@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src annotation-media:; style-src 'self'; object-src 'none'">
+<link rel="stylesheet" href="style.css">
+<title>屏幕批注</title>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <g id="gear"><path d="m9.8 4 .7-2h3l.7 2 1.9.8 2-.9 2 2-.9 2 .8 1.9 2 .7v3l-2 .7-.8 1.9.9 2-2 2-2-.9-1.9.8-.7 2h-3l-.7-2-1.9-.8-2 .9-2-2 .9-2-.8-1.9-2-.7v-3l2-.7.8-1.9-.9-2 2-2 2 .9Z"/><circle cx="12" cy="12" r="3.6"/></g>
+    <g id="full"><rect x="2.5" y="4" width="19" height="13.5" rx="2.5"/><path d="M12 17.5V21M8 21h8"/></g>
+    <g id="area"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" fill-opacity=".12"/></g>
+    <g id="tall"><rect x="5" y="2" width="14" height="20" rx="2.6"/><path d="M12 6v12m-3.5-3.5L12 18l3.5-3.5"/></g>
+    <g id="video"><rect x="2" y="5" width="14.5" height="14" rx="3"/><path d="m16.5 10 4.4-3.1c.5-.3 1.1 0 1.1.7v8.8c0 .7-.6 1-1.1.7L16.5 14Z"/></g>
+    <g id="cross"><path d="m5 5 14 14M19 5 5 19"/></g>
+    <g id="plus"><path d="M4 12h16M12 4v16"/></g>
+    <g id="left"><path d="m15.5 4.5-7.5 7.5 7.5 7.5"/></g>
+    <g id="mic"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 19v3"/></g>
+    <g id="wave"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8m4.5-6v4"/></g>
+    <g id="folder"><path d="M4.5 4.5H9L11.5 7h8A2.5 2.5 0 0 1 22 9.5v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7A2.5 2.5 0 0 1 4.5 4.5ZM2 10h20"/></g>
+  </defs>
+</svg>
+<main id="tray" hidden>
+  <div class="tray-handle">
+    <button id="settings-button" class="icon-control" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg></button>
+    <button id="capture-again" class="icon-control" aria-label="继续截图或录屏" title="继续截图或录屏" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
+    <span id="count" aria-live="polite"></span>
+    <div class="tray-actions">
+      <button id="help" class="icon-control" aria-label="托盘用法"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 5 2.5c-1.3.8-2 1.3-2 3M12 17.8v.3"/></svg></button>
+      <button id="pin" class="icon-control" aria-label="固定托盘" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 2 8 8m-7.2-7.2L9 8.6l-3.5.2-2.1 2.1 9.7 9.7 2.1-2.1.2-3.5 5.8-5.8M8.3 15.7 2 22"/></svg></button>
+    </div>
+  </div>
+  <div id="stack" aria-label="最近的批注素材"></div>
+  <button id="empty" aria-label="开始截图批注" title="开始截图批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
+  <button id="tray-warning" title="在系统设置中允许这个版本录制屏幕" hidden></button>
+  <section id="preview" aria-label="素材预览" hidden>
+    <div id="image-viewport" tabindex="0" aria-label="图片查看区域"><img id="full-image" alt="" draggable="false"></div>
+    <video id="full-video" controls playsinline hidden></video>
+    <aside id="transcript-panel" aria-labelledby="transcript-heading" hidden>
+      <header class="review-heading">
+        <h2 id="transcript-heading">标记与讲解</h2>
+        <button id="review-undo" type="button" title="撤销上一步" hidden>撤销</button>
+        <button id="transcript-add" type="button" title="在当前播放位置补充说明" aria-label="补充说明"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
+        <button id="transcript-copy" type="button" title="复制全部文字"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>复制文字</button>
+      </header>
+      <div class="review-notice">
+        <p id="transcript-status" role="status" aria-live="polite"></p>
+        <button id="transcript-save" type="button" hidden>重试保存</button>
+      </div>
+      <div id="transcript-segments"></div>
+      <div class="review-delivery">
+        <div id="review-format" role="radiogroup" aria-label="拖出内容">
+          <label><input type="radio" name="delivery" value="notes" checked>仅图文</label>
+          <label><input type="radio" name="delivery" value="all">图文和视频</label>
+        </div>
+        <button id="review-drag" type="button" class="primary" draggable="true" title="按住此处，将选好的文件拖到 AI 对话框">
+          <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M6 5h.01M6 11h.01M6 17h.01M13 5h.01M13 11h.01M13 17h.01" stroke-width="3.4"/></svg>拖给 AI
+        </button>
+      </div>
+    </aside>
+    <dialog id="review-frame" aria-labelledby="review-frame-title">
+      <header>
+        <strong id="review-frame-title"></strong>
+        <button id="review-zoom" type="button">查看原图</button>
+        <button id="review-frame-close" type="button" aria-label="关闭标记截图" title="关闭 · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>
+      </header>
+      <div><img id="review-image" alt="标记时的完整截图" draggable="false"></div>
+    </dialog>
+    <footer id="preview-controls">
+      <div class="preview-nav">
+        <button id="previous" aria-label="上一张" title="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#left"/></svg></button>
+        <span id="page"></span>
+        <button id="forward" aria-label="下一张" title="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#left" transform="rotate(180 12 12)"/></svg></button>
+      </div>
+      <span id="review-save-state" role="status" hidden></span>
+      <div id="image-zoom">
+        <button id="zoom-out" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+        <button id="zoom-reset" aria-label="适应视图" title="长图按宽度显示">适应</button>
+        <button id="zoom-in" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
+        <button id="copy-image" type="button" class="primary" title="复制图片 · ⌘C">复制图片</button>
+      </div>
+      <button id="dismiss" aria-label="关闭预览" title="关闭预览 · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>
+    </footer>
+  </section>
+</main>
+<main id="editor" hidden>
+  <canvas id="screen"></canvas>
+  <div id="toolbar" role="toolbar" aria-label="批注工具条">
+    <div class="toolbar-lead">
+      <button id="dock-handle" type="button" aria-label="拖动工具条" title="拖到屏幕任意一边停靠"><svg viewBox="0 0 16 24" aria-hidden="true"><path d="M5 5h.01M11 5h.01M5 12h.01M11 12h.01M5 19h.01M11 19h.01" stroke-width="3"/></svg></button>
+      <button id="back-to-modes" type="button" title="返回模式选择" aria-label="返回模式选择" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#left"/></svg></button>
+      <span class="stage-label" aria-live="polite"><span>截区域</span><span>长截图</span><span>录屏</span></span>
+    </div>
+    <div id="capture-modes" role="group" aria-label="采集模式">
+      <button type="button" data-mode="still" aria-pressed="true" title="截全屏，直接批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#full"/></svg>截全屏</button>
+      <button type="button" data-mode="region" aria-pressed="false" title="框出要截取的区域"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#area"/></svg>截区域</button>
+      <button type="button" data-mode="long" aria-pressed="false" title="滚动截长图，停下即可批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tall"/></svg>长截图</button>
+      <button type="button" data-mode="record" aria-pressed="false" title="边录制边批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#video"/></svg>录屏</button>
+    </div>
+    <div id="capture-options">
+      <button id="capture-full" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#full"/></svg>全屏</button>
+      <button id="capture-region" type="button" aria-pressed="false" title="拖动框选范围" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#area"/></svg>框选范围</button>
+      <span id="long-progress" hidden></span>
+      <div class="mic-group">
+        <button id="record-mic" type="button" aria-pressed="false" title="麦克风决定是否录入你的讲解" hidden>麦克风关</button>
+        <span id="mic-level" role="img" aria-label="麦克风输入电平" title="说话时观察麦克风电平" hidden></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mic"/><path d="M2 2 22 22"/></svg>
+      </div>
+      <button id="capture-audio" type="button" aria-expanded="false" aria-controls="audio-popover" title="系统声音和口述转写" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wave"/></svg>声音</button>
+    </div>
+    <div id="annotation-controls">
+      <div id="shape-tools" role="group" aria-label="批注工具">
+        <button type="button" data-shape="line" aria-label="画笔" title="画笔 · 按住拖动"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.8 4.1 16 16.8 3.3a2.7 2.7 0 0 1 3.9 3.9L8 19.9ZM14.5 5.6l3.9 3.9M4.1 16 8 19.9"/></svg></button>
+        <button type="button" data-shape="box" aria-label="矩形框" title="矩形框"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.7" y="4.7" width="18.6" height="14.6" rx="2.4"/></svg></button>
+        <button type="button" data-shape="ellipse" aria-label="画圈" title="画圈"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="8.7"/></svg></button>
+        <button type="button" data-shape="arrow" aria-label="箭头" title="箭头"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12" stroke-width="2.2"/></svg></button>
+        <button type="button" data-shape="text" aria-label="文字" title="文字"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h16v4m-8-4v16m-4 0h8" stroke-width="2"/></svg></button>
+        <button type="button" data-shape="mosaic" aria-label="马赛克" title="马赛克"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M4 4h5.3v5.3H4zm10.7 0H20v5.3h-5.3zM9.3 9.3h5.4v5.4H9.3zM4 14.7h5.3V20H4zm10.7 0H20V20h-5.3z" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+      <div id="palette" role="group" aria-label="批注颜色"></div>
+      <div class="edit-tools">
+        <button id="undo" type="button" class="mark-tool" aria-label="撤销" title="撤销 · ⌘Z 或 ⌃Z" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 5 6 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button>
+        <button id="eraser" type="button" class="mark-tool" aria-label="橡皮擦" title="橡皮擦" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.8 13 10-10a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8l-9.6 9.5H8L2.8 15.8a2 2 0 0 1 0-2.8ZM7 9l8.3 8.3M11.6 21H22"/></svg></button>
+      </div>
+    </div>
+    <div id="capture-actions">
+      <button id="scroll-permission" type="button" hidden>允许直接滚动</button>
+      <button id="editor-settings-button" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg></button>
+      <button id="cancel" type="button" aria-label="取消" title="取消 · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>
+      <div id="record-transport" role="group" aria-label="录制控制" hidden>
+        <span id="recording-status" role="timer" hidden>录制中</span>
+        <button id="record-pause" type="button" aria-label="暂停录屏" title="暂停录屏" hidden><span aria-hidden="true"></span></button>
+        <button id="record-toggle" type="button" aria-label="开始录屏" title="开始录屏"><span aria-hidden="true"></span></button>
+      </div>
+      <button id="save" type="button" class="primary">完成 ↵</button>
+    </div>
+  </div>
+  <div id="audio-popover" hidden>
+    <label>系统声音<input id="session-system" type="checkbox"></label>
+    <label>麦克风<input id="session-mic" type="checkbox"></label>
+    <label>讲解转文字<input id="session-transcribe" type="checkbox"></label>
+    <p>只转写麦克风收录的讲解。打开系统声音后，成片也会保留电脑播放的声音。</p>
+  </div>
+  <aside id="mark-rail" aria-label="已标记的画面" hidden>
+    <header><button type="button" id="mark-grip" title="拖动到其他角落">⠿ 标记 <span id="mark-count">0</span></button>
+      <button type="button" id="mark-toggle" title="收起标记">−</button></header>
+    <span id="mark-state" role="status" hidden>画面已暂停</span>
+    <ol></ol>
+    <div id="mark-nav" hidden><button id="mark-prev" title="较早的标记">⌃</button><button id="mark-next" title="较新的标记">⌄</button></div>
+  </aside>
+  <p id="mode" role="status" hidden></p>
+  <textarea id="comment" rows="1" maxlength="2000" aria-label="在此处写批注" spellcheck="false" hidden></textarea>
+  <p id="error" role="alert" hidden></p>
+</main>
+<main id="settings-page" hidden>
+  <div class="settings-scroll">
+    <div id="access" hidden>
+      <h2>使用权限 <span id="settings-version"></span></h2>
+      <div class="access-list">
+        <button data-access="screen" data-name="屏幕录制"></button>
+        <button data-access="ink" data-name="辅助功能"></button>
+        <button data-access="mic" data-name="麦克风"></button>
+      </div>
+      <p class="setting-note">辅助功能用于区分单击和拖画，麦克风只在录制讲解时使用。</p>
+    </div>
+    <div class="settings-heading">
+      <h2>快捷键</h2>
+      <button id="reset-shortcuts" type="button">恢复默认快捷键</button>
+    </div>
+    <div class="setting-group">
+      <div class="setting-row"><label for="open-shortcut">全局调起屏幕批注</label><input id="open-shortcut" readonly></div>
+      <div class="setting-row"><label for="switch-shortcut">切换截图与录屏模式</label><input id="switch-shortcut" readonly></div>
+      <div class="setting-row"><label for="record-start-shortcut">开始录屏</label><input id="record-start-shortcut" readonly></div>
+      <div class="setting-row"><label for="record-stop-shortcut">停止录屏</label><input id="record-stop-shortcut" readonly></div>
+      <div class="setting-row"><label for="record-pause-shortcut">暂停或继续录屏</label><input id="record-pause-shortcut" title="按退格键清除" readonly></div>
+    </div>
+    <p class="setting-note"><span id="shortcut-note"></span> 点按键框修改，按 Esc 取消。</p>
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wave"/></svg>录屏与讲解</h2>
+    <div class="setting-group">
+      <div class="setting-row"><label for="keep-audio">保留系统声音</label><input id="keep-audio" type="checkbox"></div>
+      <div class="setting-row"><label for="keep-mic">用麦克风录制讲解</label><input id="keep-mic" type="checkbox"></div>
+      <div class="setting-row"><label for="auto-transcribe">按画面标记分段转写</label><input id="auto-transcribe" type="checkbox"></div>
+      <div class="setting-row"><label for="transcript-mode">讲解文字</label><select id="transcript-mode"><option value="full">保留全部文字</option><option value="organized">本机 AI 整理</option></select></div>
+    </div>
+    <p class="setting-note" id="mic-note"></p>
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#folder"/></svg>文件与托盘</h2>
+    <div class="setting-group">
+      <div class="setting-row"><label for="auto-clean">整批拖出或关闭托盘后清理临时原件</label><input id="auto-clean" type="checkbox"></div>
+      <div class="setting-row"><span>保存目录</span><button id="open-directory" type="button">打开文件夹</button></div>
+      <output id="save-directory" aria-label="保存目录" dir="ltr"></output>
+    </div>
+    <p class="setting-note" id="retention-note"></p>
+  </div>
+  <footer class="settings-actions"><p id="settings-message" role="status"></p><button id="save-settings" class="primary" type="button" disabled>保存设置</button></footer>
+</main>
+<main id="tray-help" hidden>
+  <p><strong>屏幕批注 · ⌃⇧Esc 收起</strong></p>
+  <p>按住 1–5 拖动画框，双指滚动。</p>
+  <p>拖动缩略图带走整批，点图钉可保留。</p>
+  <p>右键可找回最近的录屏或截图。</p>
+</main>
+<script src="scroll-capture.js"></script>
+<script src="mark-session.js"></script>
+<script src="live-editor.js"></script>
+<script src="settings.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+dist/
+release/
+*.node
+native/recording-tools
+native/屏幕批注快捷键

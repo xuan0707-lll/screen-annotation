@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>屏幕批注 · 使用说明</title><style>
+ *{box-sizing:border-box}
+ body{margin:0;color:#243630;background:#f3f6f4;font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+ main{max-width:1010px;margin:32px auto;padding:42px clamp(20px,5vw,74px) 68px;background:white;border:1px solid #dce6df;border-radius:22px}
+ .brand{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#17644b}
+ .brand span{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+ h1,h2,h3{color:#132f25;line-height:1.5;letter-spacing:-.02em}
+ h1{font-size:clamp(32px,4vw,43px);margin:12px 0 18px}
+ nav{display:flex;flex-wrap:wrap;gap:7px}
+ a{color:#155e44;text-decoration:none}
+ nav a,.up{font-size:14px;line-height:2.35;padding:0 13px;background:#ecf5ef;border-radius:9px}
+ a:hover,a:focus{background:#d9efe1}
+ header+p{margin-top:27px;font-size:18px}
+ h2{position:relative;padding:27px 45px 0 0;border-top:1px solid #dce5df;margin:42px 0 15px;font-size:clamp(21px,3vw,26px);scroll-margin-top:12px}
+ h2 span{margin-right:13px;font-weight:500;color:#247354;font-size:17px;font-variant-numeric:tabular-nums;vertical-align:2px}
+ .up{position:absolute;bottom:0;right:0;font-size:16px}
+ h3{font-size:18px;margin:27px 0 8px}
+ p{margin:12px 0}strong{color:#155239}
+ img{display:block;max-width:100%;height:auto;margin:22px auto;border:1px solid #e2e9e4;border-radius:10px}
+ table{width:100%;margin:20px auto;border-spacing:0;border-collapse:separate;color:#243830;text-align:left;font-size:15px;line-height:1.65;border:1px solid #d8e4de;border-radius:11px;overflow:hidden}
+ th,td{padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}
+ th{background:#edf5ef;font-weight:600}td{border-top:1px solid #d8e4de}
+ td:first-child{min-width:7em;max-width:18em;font-weight:550;color:#1d503d}
+ code{background:#edf4ef;color:#195339;font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;border-radius:4px;padding:2px 4px}
+ pre{padding:13px 16px;background:#f1f7f3;border-left:3px solid #4b9676;border-radius:4px;white-space:pre-wrap}
+ pre code{padding:0;background:none;font-size:14px;user-select:all}
+ @media(max-width:930px){main{margin:0;border:0;border-radius:0}}
+ @media(max-width:600px){body{font-size:15px}main{padding-top:23px}header+p{font-size:16px}nav a{padding:0 9px}table{font-size:13px;table-layout:fixed}td,th{padding:9px 7px}td:first-child{min-width:0}td code{font-size:12px}pre code{font-size:13px}}
+ @media print{body{font-size:10.5pt;background:white}main{margin:0 auto;padding:0;border:0}nav,.up{display:none}h2,h3{break-after:avoid}tr,p,pre{break-inside:avoid}img{max-height:16cm}}
+ </style></head><body><main><header id="guide"><div class="brand"><b>屏幕批注</b> <span>macOS　v0.2.0</span></div><h1>使用说明</h1><nav aria-label="目录"><a href="#安装与调起">安装与调起</a><a href="#截图与圈画">截图与圈画</a><a href="#滚动长截图">滚动长截图</a><a href="#录屏讲解">录屏讲解</a><a href="#回看与分享">回看与分享</a><a href="#文件位置与清理">文件位置与清理</a><a href="#快捷键速查">快捷键速查</a></nav></header>
+<p><strong>按 Control + S（⌃S）调起屏幕批注。</strong> 如果只想改一处文字，可以直接在截图上圈出来。要看完整对话就选「长截图」，想演示一段动画或操作过程就选「录屏」。</p>
+<p>完成后，点屏幕一侧的小托盘就能预览。找以前的文件时，从 Mac 顶部菜单栏的批注图标进入「设置…」，在「文件与托盘」里点「打开文件夹」。</p>
+<h2 id="安装与调起"><span>01</span>安装与调起 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<h3>第一次使用</h3>
+<p>第二版 v0.2.0 适用于 Apple 芯片的 Mac，系统需为 macOS 26 或更高版本。安装包使用本地签名，未经 Apple 公证，请确认文件来源后再打开。解压 ZIP，把「屏幕批注.app」复制到个人应用程序文件夹 <code>~/Applications</code> 或系统应用程序文件夹 <code>/Applications</code>，选一处即可。双击应用后，从菜单栏批注图标里选「设置…」。</p>
+<p>「屏幕录制」用来截取画面，「辅助功能」让工具在长截图和录屏时区分单击与拖画。需要录下自己的讲解时，再允许「麦克风」。按 macOS 提示完成授权并重新打开应用，可以在设置顶部核对状态。下图展示的是一种设置示例，声音开关可按需要调整。</p>
+<p><img src="docs/设置.png" alt="设置窗口中的使用权限、快捷键、录屏与讲解、文件与托盘"></p>
+<h3>退出以后还想用快捷键</h3>
+<p>安装好应用后，先从菜单栏退出主程序，再双击解压目录里的 <strong>启用退出后快捷键.command</strong>。脚本会为当前用户安装随登录启动的独立助手。重新打开应用，如果菜单里显示「退出屏幕批注（保留快捷键）」，就能在退出主程序后继续按 <strong>Control + S</strong> 调起。主程序的「登录时也启动主程序」可以保持关闭。</p>
+<p>如果只安装应用，快捷键在主程序运行期间有效。下次移动应用位置或更新助手时，先退出主程序，再运行启用脚本。要取消这项功能，退出主程序后双击 <strong>停用退出后快捷键.command</strong>，已保存的素材和偏好会保留。</p>
+<p>从第一版升级时，请先保留需要的旧文件，退出旧版。如果曾另外安装过使用 Control + X 的旧启动器，请在登录项里停用它。新版需要单独检查授权，旧文件留在原来的目录。</p>
+<h2 id="截图与圈画"><span>02</span>截图与圈画 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<p>把鼠标放到目标显示器上，按 <strong>Control + S</strong>。刚调起时看到的是一张静态截图，适合指出某句话、某个按钮或某处留白。工具条挡住了目标，可以抓住左端的点阵拖到另一条屏幕边缘。</p>
+<p><img src="docs/主工具条.png" alt="截图工具条，可以截全屏、截区域、切到长截图或录屏"></p>
+<p>保留整屏时可以直接画，想只截一部分就点「截区域」，拖出矩形后点「确认选区」。在工具条选画笔、矩形、椭圆或箭头，再选颜色，按住鼠标左键拖动。选文字工具后点击要写字的位置，按回车确认，Shift + 回车换行。分享前可以用马赛克遮住截图中的私人内容。</p>
+<p>画错时可以撤销，或选橡皮擦去掉部分笔迹。点「完成」后，截图会进入小托盘。想再加几张图，可以切到其他窗口继续按 ⌃S 截图。点开托盘里的单张图，选「复制图片」即可单独使用。</p>
+<h2 id="滚动长截图"><span>03</span>滚动长截图 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<p>例如聊天软件左边是会话列表、右边是很长的正文。先把正文滚到想保留的开头，再按 ⌃S 选「长截图」。默认截取当前显示器，想只保留聊天内容就点「框选范围」，框住右侧正文，尽量把固定的侧栏和底部输入框留在框外。</p>
+<p>点「开始长截图」，看到右侧按钮变成「完成长截图」后，把指针放到正文上，像平时一样用双指或滚轮向下浏览。工具条上的像素数表示已经拼好的图片高度。</p>
+<p><img src="docs/长图采集中.png" alt="长截图开始后，工具条显示已截高度和完成长截图按钮"></p>
+<p>等惯性滚动停稳，按住左键拖动就能画，松开后可以继续滑。临时画框时，<strong>先按住数字键，再用鼠标从一角拖到对角，松开鼠标完成画框</strong>。用触控板时，按下并拖动即可。数字键和颜色的对应关系见文末速查表。</p>
+<p>每次滚动保留一部分上屏内容，连续的段落更容易拼在一起。<strong>往回滚并重新对齐后，长图会裁到当前可见区域的底边，下面的批注也会一起移除。</strong> 如果想保留下方内容，请先点「完成长截图」保存，再回去看前文。只画了首屏也能保存为 PNG。</p>
+<p>如果中途切到其他应用，长截图的批注层会收起。切回原页面，再按 ⌃S 可以继续编辑。要开始一张新的截图，请先完成或取消手头这张。</p>
+<h2 id="录屏讲解"><span>04</span>录屏讲解 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<h3>选择范围和声音</h3>
+<p>按 ⌃S 后点「录屏」，直接开始会录当前显示器。只想给别人看一个窗口，可以先点「框选范围」，把其他窗口和通知区域留在框外。每条标记配的完整截图也使用这个录制范围。</p>
+<p><img src="docs/录屏准备.png" alt="录屏准备工具条，已开启麦克风和讲解转写"></p>
+<p>首次安装时麦克风和系统声音默认关闭。想要配图讲解，点「麦克风关」，确认工具条显示 <strong>麦克风开 · 转写</strong>。点「声音」可以分别控制麦克风、系统声音和「讲解转文字」。要保留电脑里正在播放的声音，打开「系统声音」即可。自动转写只处理麦克风录下的讲解。</p>
+<p>点红色圆钮或按 <strong>Command + 回车</strong>，等录制计时出现再开始讲。麦克风旁的音量条会随说话变化。想暂时停录时，点计时旁的暂停键，这段时间画面和声音都不录入，屏幕批注会释放麦克风。点继续时，应用会按本次录音设置重新连接麦克风。讲完后，点红色方块或按 <strong>Option + Command + 回车</strong> 结束。录完后的转写只读取已录好的音轨，打开托盘或等待转写都不需要麦克风。</p>
+<p><img src="docs/录制中.png" alt="录屏进行中，右侧依次显示录制时间、暂停和结束按钮"></p>
+<h3>边操作边标记</h3>
+<p>录制时，普通单击可以操作原来的界面，例如暂停视频。按住左键拖动就能圈画，双指或滚轮仍可浏览。要在原页面选文字、拖进度条或移动物品，先按住 <strong>Option</strong> 再拖。刚选好画具时，第一下会优先用于批注。</p>
+<p>只想标一个点，可以按住数字键单击。想标一片区域就按住数字键拖出矩形，也可以选椭圆或箭头。矩形和椭圆会尝试跟随移动目标约三秒，然后淡出。如果目标被遮挡，跟随可能提前结束。右上角的编号缩略图记录已经标过的地方，拖动「标记」可以换位置，点减号可收起。这一栏不会出现在成片里。</p>
+<h3>画框时让网页或视频暂停</h3>
+<p>想仔细标出一个正在移动的物体，可以在开始录制前，从菜单栏选「打开网页或视频讲解…」。粘贴网址后点「打开网页」，或点「从电脑选择视频…」。这个窗口独立于日常浏览器，需要登录的网页可以改用下面的 Chrome 联动方式。</p>
+<p>在录制范围内按住数字键 1–5 中的一个。看到「画面已暂停」后，慢慢拖出矩形，松开鼠标，素材会恢复原来的播放状态。原先就暂停的视频会保持暂停。<strong>瞄准期间录屏和讲解仍在继续</strong>，单次暂停素材最长约一分钟。只按数字再放开，不会产生新标记。</p>
+<p>已在带旋转动效的真实交互网页上实测暂停和恢复播放。普通应用和不支持联动的网页仍可直接录制、批注，画面会照常播放。需要精确停在某一帧时，也可以先用播放器自己的暂停键。</p>
+<h3>可选的 Chrome 网页联动</h3>
+<p>如果想保留当前标签页的登录状态，在 Chrome 打开 <code>chrome://extensions</code>，启用「开发者模式」，点「加载已解压的扩展程序」，选择解压目录里的「网页联动」文件夹。使用期间请把这个文件夹留在原位。</p>
+<p>先打开屏幕批注，再回到要录的普通网页，点一次扩展图标。图标显示「待」后，在两分钟内开始录屏。显示「连」表示已连接，显示「停」表示当前素材已暂停。联动通过本机地址传递控制信号，停止录制后断开。刷新或切换标签页后，需要重新连接想控制的页面。</p>
+<h2 id="回看与分享"><span>05</span>回看与分享 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<h3>找到刚才的素材</h3>
+<p>完成截图或停止录屏后，小托盘会显示最近两项。点开一项，可以用左右箭头翻看本批其他素材。想把小托盘叫回来，在菜单栏选「显示批注托盘」。如果已经关闭托盘或重启过程序，在同一菜单选「找回最近的录屏」或「找回最近的截图」，每次取回该类型最近保留的一项。更早的文件可以从保存目录查找。</p>
+<p><img src="docs/托盘.png" alt="小托盘里有一张长图和一段正在转写的录屏"></p>
+<h3>一张标记图对应哪段话</h3>
+<p><strong>每次开始画一处新标记，才会开始一条新需求。</strong> 例如下图的产品展示页，01:01 框住自动旋转的摆件，说「转到侧面时停一下，方便看清厚度」。到 02:02 才圈右侧的颜色选项，说「把这排颜色移到预览图下方」。中间即使有很长的停顿，01:01 到 02:02 的讲解仍归在标记 1 下。</p>
+<p><img src="docs/录屏讲解预览.png" alt="产品展示页示例，标记 1 对应旋转速度，标记 2 对应颜色选项的位置"></p>
+<p>第一次标记之前说的话会归入「开场说明」，最后一条持续到停止录屏。如果全程只讲没画，转写结果会单列在「录屏口述」里。</p>
+<p>点托盘里的视频进入「标记与讲解」。转写期间可以先看图，点缩略图看完整画面，点时间跳到对应片段。转写结束后直接修改文字，改动自动保存。如果两笔说的是同一件事，点后一条的「…」，选「与上一条合并」，两张标记图都会留下。也可以在这里调时间或删除一条说明。想补一句，先把视频停在对应位置，再点右上角的加号。</p>
+<p>讲解默认「保留全部文字」，可在「设置… → 录屏与讲解」改成「本机 AI 整理」。语音识别依赖系统支持的语言和本地资源，首次使用可能需要下载。整理还需本机文本模型可用，否则保留转写原文。发出前可以重点听一遍专有名词和数字。</p>
+<h3>把材料交给 AI</h3>
+<table>
+<thead>
+<tr>
+<th>想发的内容</th>
+<th>从哪里操作</th>
+<th>会带上什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一段录屏里的修改要求</td>
+<td>在视频预览选「仅图文」，从右下角「拖给 AI」拖出</td>
+<td>当前录屏的 Markdown 讲解和标记 JPG</td>
+</tr>
+<tr>
+<td>需要看动作的完整演示</td>
+<td>在同一位置选「图文和视频」再拖出</td>
+<td>除图文外，再附上这段 MP4</td>
+</tr>
+<tr>
+<td>一批截图和录屏</td>
+<td>直接拖动小托盘中的缩略图</td>
+<td>托盘里的整批素材，包括其他页的内容和录屏配套图文</td>
+</tr>
+<tr>
+<td>只需要口述文字</td>
+<td>在视频预览里点「复制文字」</td>
+<td>讲解文字，可粘贴到对话框</td>
+</tr>
+</tbody></table>
+<p><strong>标记 JPG 包含当时整个录制范围。</strong> 如果只想分享局部，开始录制前就框选好范围。收到文件的应用可能只接受部分格式，请在对话框里核对附件，确认后自行发送。屏幕批注不会代你发送，预览拖出也不会附带本地编辑数据。</p>
+<h2 id="文件位置与清理"><span>06</span>文件位置与清理 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<h3>打开保存目录</h3>
+<p>最方便的入口是「设置… → 文件与托盘 → 打开文件夹」。也可以在访达按 <strong>Command + Shift + G</strong>，把下面的完整路径粘贴进去，按回车。路径开头的 <code>~</code> 代表当前用户的个人文件夹。</p>
+<p>初次安装时自动清理关闭，普通截图、长截图、录屏和配套文件都放在下面的<strong>默认保存位置</strong>。关闭托盘、拖出整批素材或退出应用后，仍可在这个文件夹中查看。</p>
+<pre><code class="language-text">~/Library/Application Support/screen-annotation-preview/annotation-tray/已保留/
+</code></pre>
+<p>开启「整批拖出或关闭托盘后清理临时原件」后，新素材放在下面的<strong>临时素材目录</strong>。原先「已保留」里的文件不受影响。</p>
+<pre><code class="language-text">~/Library/Application Support/screen-annotation-preview/annotation-tray/
+</code></pre>
+<p>如果以前用过 v0.1.0，可到下面的<strong>第一版截图目录</strong>查找当时仍留在本机的图片。新版不会自动搬移旧文件。</p>
+<pre><code class="language-text">~/Library/Application Support/inspiration-annotation/annotation-tray/
+</code></pre>
+<h3>一段录屏会留下哪些文件</h3>
+<p>同一次录制的文件名开头相同。下面用「批注-时间戳-编号」代表这一段录屏的共同名称。</p>
+<table>
+<thead>
+<tr>
+<th>文件名示例</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>批注-时间戳-编号.png</code></td>
+<td>一次普通截图或长截图，已经包含画好的批注</td>
+</tr>
+<tr>
+<td><code>批注-时间戳-编号.mp4</code></td>
+<td>完整录屏和本次选择录入的声音</td>
+</tr>
+<tr>
+<td><code>批注-时间戳-编号-标记1.jpg</code></td>
+<td>标记时的完整画面，合并多张图时文件名还会带图片序号</td>
+</tr>
+<tr>
+<td><code>批注-时间戳-编号.mp4.md</code></td>
+<td>可阅读的 Markdown 讲解，包含时间和对同目录图片的引用</td>
+</tr>
+<tr>
+<td><code>批注-时间戳-编号.mp4.json</code></td>
+<td>预览再次编辑时读取的时间、文字和画面数据，可能包含私人内容</td>
+</tr>
+</tbody></table>
+<p>想备份一段录屏，等转写和保存结束，把同名开头的文件一起复制到同一个文件夹，保留原名。只想看图文，保留 Markdown 和对应的 JPG 即可。要让修改回到托盘里，请在视频预览中编辑，单独改 Markdown 不会同步回应用。</p>
+<h3>关闭托盘和删除文件的区别</h3>
+<p>默认设置下，关闭托盘只是收起这一批素材。想删掉其中一项，右键点缩略图，选「删除这张」或「删除这段录屏」。<strong>托盘里的删除会直接移除原件，录屏还会连同配套文件一并删除，不经过废纸篓。</strong> 想保留恢复机会，可以等转写结束，退出应用后在访达把不需要的整组文件移到废纸篓。</p>
+<p>开启自动清理后，未固定的小托盘整批拖出并被接收、关闭托盘或正常退出应用时，会清理这批临时原件。点亮图钉可以让整批拖出后托盘保持打开，从视频预览的「拖给 AI」拖出也会保留当前批次。如果临时素材还在托盘里，想长期保留它们，请先关掉自动清理并保存设置，再关闭托盘。</p>
+<p>拖给其他应用时，临时素材目录中还可能出现以 <code>.handoff-</code> 开头的隐藏文件夹。在访达按 <strong>Command + Shift + .</strong> 可以显示或隐藏它们。里面是供接收应用读取的本地文件链接，原件删掉后仍可能占用空间。有些对话依赖这些链接打开附件，请在确认附件已上传、另存或不再需要后，再把对应的隐藏文件夹移到废纸篓。清理素材时保留上层的设置文件和快捷键助手。</p>
+<h2 id="快捷键速查"><span>07</span>快捷键速查 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>默认按键或手势</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全局调起</td>
+<td><strong>Control + S</strong>，键盘上的 ⌃S。⌘S 仍用于通常的保存操作</td>
+</tr>
+<tr>
+<td>在准备阶段切换模式</td>
+<td>同时按右 Option 和右 Command，在截全屏、截区域、长截图和录屏间轮换</td>
+</tr>
+<tr>
+<td>临时画彩色矩形</td>
+<td>长截图或录屏时先按住数字，再用左键拖。1 红、2 蓝、3 紫、4 绿、5 黄</td>
+</tr>
+<tr>
+<td>临时操作原页面</td>
+<td>录屏时按住 Option 再拖动</td>
+</tr>
+<tr>
+<td>开始录屏</td>
+<td>进入「录屏」后按 Command + 回车</td>
+</tr>
+<tr>
+<td>暂停或继续录屏</td>
+<td>点录屏计时旁的按钮，默认未绑定快捷键</td>
+</tr>
+<tr>
+<td>停止录屏</td>
+<td>Option + Command + 回车</td>
+</tr>
+<tr>
+<td>紧急收起批注层</td>
+<td><strong>Control + Shift + Esc</strong>，也可从菜单栏选「紧急收起批注层」</td>
+</tr>
+</tbody></table>
+<p>要更换调起键或录屏快捷键，在「设置… → 快捷键」里点对应的按键框，按下新组合后点「保存设置」。紧急收起可能丢失未保存的内容，需要保留长图或录屏时请用「完成长截图」或红色停止按钮。</p>
+</main></body></html>

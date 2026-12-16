@@ -2,13 +2,31 @@
 
 [简体中文](使用说明.md) · [English](Guide.en.md) · **Deutsch**
 
-[**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
 
-Drücke unter Windows **Strg + S** oder auf dem Mac **Control + S (⌃S)**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
+Drücke auf dem Mac **Control + S (⌃S)** oder unter Windows **Strg + S**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
 
-Klicke anschließend auf die kleine schwebende Ablage am Bildschirmrand, um die Vorschau zu öffnen. Für ältere Dateien öffnest du das App-Menü unter Windows mit einem Rechtsklick auf das Symbol im Infobereich der Taskleiste, auf dem Mac mit einem Klick auf das Symbol in der Menüleiste. Wähle „设置…“ (Einstellungen) und klicke unter „文件与托盘“ (Dateien und Ablage) auf „打开文件夹“ (Ordner öffnen).
+Klicke anschließend auf die kleine schwebende Ablage am Bildschirmrand, um die Vorschau zu öffnen. Für ältere Dateien öffnest du das App-Menü auf dem Mac mit einem Klick auf das Symbol in der Menüleiste, unter Windows mit einem Rechtsklick auf das Symbol im Infobereich der Taskleiste. Wähle „设置…“ (Einstellungen) und klicke unter „文件与托盘“ (Dateien und Ablage) auf „打开文件夹“ (Ordner öffnen).
 
 ## Installation und Aufruf
+
+### Mac
+
+Für die zweite Version v0.2.0 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
+
+Mit der Berechtigung „屏幕录制“ (Bildschirmaufnahme) kann die App Bildschirminhalte aufnehmen. „辅助功能“ (Bedienungshilfen) ermöglicht es ihr, beim Aufnehmen zwischen einem Klick und einer Zeichenbewegung zu unterscheiden. Die Berechtigung „麦克风“ (Mikrofon) brauchst du für gesprochene Kommentare. Folge den Anweisungen von macOS und öffne die App erneut. Ob die Freigaben aktiv sind, siehst du oben in den Einstellungen. Das folgende Beispiel zeigt eine mögliche Konfiguration. Die Tonoptionen kannst du anpassen.
+
+<p align="center">
+  <a href="设置.png"><img src="设置.png" width="368" alt="Einstellungen für Berechtigungen, Kurzbefehle, Aufnahme und Kommentar sowie Dateien und Ablage"></a>
+</p>
+
+### Mac-Hilfsprogramm für den Kurzbefehl nach dem Beenden
+
+Beende nach der Installation die Hauptanwendung über die Menüleiste und öffne **启用退出后快捷键.command** im entpackten Ordner per Doppelklick. Das Skript installiert ein separates Hilfsprogramm, das bei deiner Anmeldung startet. Öffne die App erneut. Zeigt das Menü „退出屏幕批注（保留快捷键）“ (App beenden und Kurzbefehl beibehalten), kannst du sie auch nach dem Beenden mit **Control + S** aufrufen. Die Option „登录时也启动主程序“ (Hauptanwendung ebenfalls bei der Anmeldung starten) kann ausgeschaltet bleiben.
+
+Ohne das Hilfsprogramm funktioniert der Kurzbefehl nur, solange die App läuft. Wenn du die App verschiebst oder den Helfer aktualisierst, beende die Hauptanwendung und führe das Aktivierungsskript erneut aus. Um den Helfer zu deaktivieren, beende die Hauptanwendung und öffne **停用退出后快捷键.command** per Doppelklick. Deine gespeicherten Dateien und Einstellungen bleiben erhalten.
+
+Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die du behalten möchtest, und beende die alte App. Falls du den alten Starter für Control + X separat installiert hast, deaktiviere ihn in den Anmeldeobjekten. Prüfe die Berechtigungen für die neue Version gesondert. Die alten Dateien bleiben am bisherigen Speicherort.
 
 ### Windows
 
@@ -28,27 +46,13 @@ Drücke vor dem Start die **rechte Alt-Taste und die rechte Strg-Taste** gleichz
 
 Mit „关闭托盘并保留快捷键“ (Ablage schließen und Kurzbefehl beibehalten) läuft die App im Hintergrund weiter. Wenn du „退出屏幕批注“ (Beenden) wählst, funktioniert der Kurzbefehl erst wieder, wenn du `Screen-Annotation.exe` erneut öffnest. Über „登录时也启动主程序“ (App bei Anmeldung starten) kannst du sie bei jeder Windows-Anmeldung automatisch starten lassen.
 
-### Mac
-
-Für die zweite Version v0.2.0 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
-
-Mit der Berechtigung „屏幕录制“ (Bildschirmaufnahme) kann die App Bildschirminhalte aufnehmen. „辅助功能“ (Bedienungshilfen) ermöglicht es ihr, beim Aufnehmen zwischen einem Klick und einer Zeichenbewegung zu unterscheiden. Die Berechtigung „麦克风“ (Mikrofon) brauchst du für gesprochene Kommentare. Folge den Anweisungen von macOS und öffne die App erneut. Ob die Freigaben aktiv sind, siehst du oben in den Einstellungen. Das folgende Beispiel zeigt eine mögliche Konfiguration. Die Tonoptionen kannst du anpassen.
-
-![Einstellungen für Berechtigungen, Kurzbefehle, Aufnahme und Kommentar sowie Dateien und Ablage](设置.png)
-
-### Mac-Hilfsprogramm für den Kurzbefehl nach dem Beenden
-
-Beende nach der Installation die Hauptanwendung über die Menüleiste und öffne **启用退出后快捷键.command** im entpackten Ordner per Doppelklick. Das Skript installiert ein separates Hilfsprogramm, das bei deiner Anmeldung startet. Öffne die App erneut. Zeigt das Menü „退出屏幕批注（保留快捷键）“ (App beenden und Kurzbefehl beibehalten), kannst du sie auch nach dem Beenden mit **Control + S** aufrufen. Die Option „登录时也启动主程序“ (Hauptanwendung ebenfalls bei der Anmeldung starten) kann ausgeschaltet bleiben.
-
-Ohne das Hilfsprogramm funktioniert der Kurzbefehl nur, solange die App läuft. Wenn du die App verschiebst oder den Helfer aktualisierst, beende die Hauptanwendung und führe das Aktivierungsskript erneut aus. Um den Helfer zu deaktivieren, beende die Hauptanwendung und öffne **停用退出后快捷键.command** per Doppelklick. Deine gespeicherten Dateien und Einstellungen bleiben erhalten.
-
-Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die du behalten möchtest, und beende die alte App. Falls du den alten Starter für Control + X separat installiert hast, deaktiviere ihn in den Anmeldeobjekten. Prüfe die Berechtigungen für die neue Version gesondert. Die alten Dateien bleiben am bisherigen Speicherort.
-
 ## Bildschirmfotos und Markierungen
 
-Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Strg + S** (Windows) oder **Control + S** (Mac). Zunächst siehst du ein statisches Bildschirmfoto. Darauf kannst du zum Beispiel einen Satz, eine Schaltfläche oder einen zu großen Abstand markieren. Verdeckt die Werkzeugleiste eine wichtige Stelle, ziehe sie am Punktmuster links an einen anderen Bildschirmrand.
+Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Control + S** (Mac) oder **Strg + S** (Windows). Zunächst siehst du ein statisches Bildschirmfoto. Darauf kannst du zum Beispiel einen Satz, eine Schaltfläche oder einen zu großen Abstand markieren. Verdeckt die Werkzeugleiste eine wichtige Stelle, ziehe sie am Punktmuster links an einen anderen Bildschirmrand.
 
-![Werkzeugleiste für den ganzen Bildschirm, einen Ausschnitt, eine Scrollaufnahme oder ein Video](主工具条.png)
+<p align="center">
+  <a href="主工具条.png"><img src="主工具条.png" width="840" alt="Werkzeugleiste für den ganzen Bildschirm, einen Ausschnitt, eine Scrollaufnahme oder ein Video"></a>
+</p>
 
 Du kannst direkt auf dem ganzen Bildschirmfoto zeichnen. Brauchst du nur einen Teil, klicke auf „截区域“ (Ausschnitt), ziehe ein Rechteck auf und klicke auf „确认选区“ (Auswahl bestätigen). Wähle in der Leiste Stift, Rechteck, Ellipse oder Pfeil und anschließend die Farbe. Ziehe mit gedrückter linker Maustaste. Für Text wählst du das Textwerkzeug und klickst an die gewünschte Stelle. Mit der Eingabetaste bestätigst du den Text, mit Shift + Eingabetaste fügst du eine neue Zeile ein. Private Bereiche des Bildschirmfotos kannst du vor dem Teilen mit dem Mosaikwerkzeug verpixeln.
 
@@ -60,7 +64,9 @@ Ein Chatfenster zeigt zum Beispiel links die Gesprächsliste und rechts einen la
 
 Klicke auf „开始长截图“ (Scrollaufnahme starten). Sobald rechts „完成长截图“ (Scrollaufnahme abschließen) steht, bewege den Mauszeiger über den Text und scrolle wie gewohnt mit zwei Fingern oder dem Mausrad nach unten. Die Pixelzahl in der Leiste zeigt die Höhe des bereits zusammengesetzten Bildes. Reagiert die Seite unter Windows nicht, halte beim Scrollen die **linke Alt-Taste** oder die **Leertaste** gedrückt. Nach dem Loslassen kannst du wieder zeichnen.
 
-![Die Leiste zeigt die bisherige Bildhöhe und die Schaltfläche zum Abschließen der Scrollaufnahme](长图采集中.png)
+<p align="center">
+  <a href="长图采集中.png"><img src="长图采集中.png" width="840" alt="Die Leiste zeigt die bisherige Bildhöhe und die Schaltfläche zum Abschließen der Scrollaufnahme"></a>
+</p>
 
 Warte, bis die Seite zum Stillstand gekommen ist. Ziehe mit gedrückter linker Maustaste, um zu zeichnen. Nach dem Loslassen kannst du weiterscrollen. Für einen einzelnen Rahmen **halte zuerst eine Zifferntaste gedrückt, ziehe von einer Ecke zur gegenüberliegenden und lass die Maustaste los**. Beim Trackpad drückst du es zum Ziehen herunter. Die Farben der einzelnen Zifferntasten findest du am Ende der Anleitung.
 
@@ -74,37 +80,41 @@ Beim Wechsel zu einer anderen App wird die Zeichenebene der Scrollaufnahme ausge
 
 Öffne die Werkzeugleiste und wähle „录屏“ (Bildschirmaufnahme). Wenn du sofort startest, nimmst du den aktuellen Bildschirm auf. Um nur ein Fenster zu zeigen, klicke zuerst auf „框选范围“ (Bereich auswählen) und lass andere Fenster und Mitteilungen außerhalb der Auswahl. Auch die Bilder zu den einzelnen Markierungen zeigen den gesamten ausgewählten Aufnahmebereich.
 
-![Vorbereitung der Aufnahme mit eingeschaltetem Mikrofon und aktivierter Transkription](录屏准备.png)
+<p align="center">
+  <a href="录屏准备.png"><img src="录屏准备.png" width="840" alt="Vorbereitung der Aufnahme mit eingeschaltetem Mikrofon und aktivierter Transkription"></a>
+</p>
 
 Mikrofon und Systemton sind anfangs ausgeschaltet. Klicke auf „麦克风关“ (Mikrofon aus), um deine Stimme aufzunehmen. Unter „声音“ (Ton) kannst du mit „系统声音“ (Systemton) die Tonwiedergabe des Computers dazuschalten. Prüfe vor der Aufnahme, ob andere Apps vertrauliche Inhalte wiedergeben.
 
-**Unter Windows** zeigt „麦克风开“ (Mikrofon an) an, dass du das Mikrofon ausgewählt hast. Die App speichert das Video als WebM. Ist keine Tonquelle eingeschaltet, bleibt die Aufnahme stumm. Beim Ansehen kannst du zu jedem Bild eine Erklärung eintippen. Wenn deine Stimme fehlt, prüfe in den Windows-Einstellungen den Mikrofonzugriff für Desktop-Apps.
-
 **Auf dem Mac** steht bei aktivierter Transkription „麦克风开 · 转写“ (Mikrofon an · Transkription) in der Leiste. Über „讲解转文字“ (Kommentar transkribieren) steuerst du die automatische Transkription. Sie verwendet nur die Mikrofonspur der MP4-Aufnahme.
 
-Klicke auf den roten Kreis oder drücke **Strg + Eingabetaste** (Windows) bzw. **Command + Eingabetaste** (Mac). Beginne mit deiner Erklärung, sobald die Zeit läuft. Die Pegelanzeige neben dem Mikrofon reagiert auf deine Stimme. Mit der Pausentaste neben der Zeitanzeige unterbrichst du die Aufnahme von Bild und Ton. Dabei gibt die App das Mikrofon frei. Beim Fortsetzen verbindet sie es wieder, sofern es für diese Aufnahme eingeschaltet war.
+**Unter Windows** zeigt „麦克风开“ (Mikrofon an) an, dass du das Mikrofon ausgewählt hast. Die App speichert das Video als WebM. Ist keine Tonquelle eingeschaltet, bleibt die Aufnahme stumm. Beim Ansehen kannst du zu jedem Bild eine Erklärung eintippen. Wenn deine Stimme fehlt, prüfe in den Windows-Einstellungen den Mikrofonzugriff für Desktop-Apps.
 
-Beende die Aufnahme mit dem roten Quadrat oder drücke **Strg + Alt + Eingabetaste** (Windows) bzw. **Option + Command + Eingabetaste** (Mac). Für die anschließende Transkription auf dem Mac liest die App die aufgezeichnete Tonspur. Das Mikrofon bleibt auch dann frei, wenn du die Ablage öffnest oder auf die Transkription wartest.
+Klicke auf den roten Kreis oder drücke **Command + Eingabetaste** (Mac) bzw. **Strg + Eingabetaste** (Windows). Beginne mit deiner Erklärung, sobald die Zeit läuft. Die Pegelanzeige neben dem Mikrofon reagiert auf deine Stimme. Mit der Pausentaste neben der Zeitanzeige unterbrichst du die Aufnahme von Bild und Ton. Dabei gibt die App das Mikrofon frei. Beim Fortsetzen verbindet sie es wieder, sofern es für diese Aufnahme eingeschaltet war.
 
-![Laufende Bildschirmaufnahme mit Zeitangabe, Pausen- und Stopptaste rechts](录制中.png)
+Beende die Aufnahme mit dem roten Quadrat oder drücke **Option + Command + Eingabetaste** (Mac) bzw. **Strg + Alt + Eingabetaste** (Windows). Für die anschließende Transkription auf dem Mac liest die App die aufgezeichnete Tonspur. Das Mikrofon bleibt auch dann frei, wenn du die Ablage öffnest oder auf die Transkription wartest.
+
+<p align="center">
+  <a href="录制中.png"><img src="录制中.png" width="840" alt="Laufende Bildschirmaufnahme mit Zeitangabe, Pausen- und Stopptaste rechts"></a>
+</p>
 
 ### Während der Bedienung zeichnen
 
-Mit einem einfachen Klick bedienst du die darunterliegende Oberfläche und kannst zum Beispiel ein Video anhalten. Ziehe mit gedrückter linker Maustaste, um zu zeichnen. Mit zwei Fingern oder dem Mausrad kannst du wie gewohnt scrollen. Möchtest du Text auswählen, die Wiedergabeposition ändern oder einen Gegenstand verschieben, halte beim Ziehen unter Windows die **linke Alt-Taste** oder die **Leertaste** und auf dem Mac die **Wahltaste (Option)** gedrückt. Direkt nach der Auswahl eines Zeichenwerkzeugs hat die Markierung beim ersten Klick Vorrang.
+Mit einem einfachen Klick bedienst du die darunterliegende Oberfläche und kannst zum Beispiel ein Video anhalten. Ziehe mit gedrückter linker Maustaste, um zu zeichnen. Mit zwei Fingern oder dem Mausrad kannst du wie gewohnt scrollen. Möchtest du Text auswählen, die Wiedergabeposition ändern oder einen Gegenstand verschieben, halte beim Ziehen auf dem Mac die **Wahltaste (Option)** und unter Windows die **linke Alt-Taste** oder die **Leertaste** gedrückt. Direkt nach der Auswahl eines Zeichenwerkzeugs hat die Markierung beim ersten Klick Vorrang.
 
-Halte eine Zifferntaste gedrückt und klicke einmal, um einen Punkt zu markieren. Ziehe mit gedrückter Zifferntaste einen rechteckigen Rahmen auf oder wähle für andere Formen die Ellipse oder den Pfeil. Unter Windows bleiben die Markierungen kurz an ihrer Bildschirmposition und verschwinden dann. Auf dem Mac versuchen Rechtecke und Ellipsen, dem bewegten Objekt etwa drei Sekunden lang zu folgen, und blenden dann aus. Wird das Objekt verdeckt, kann die Verfolgung früher enden.
+Halte eine Zifferntaste gedrückt und klicke einmal, um einen Punkt zu markieren. Ziehe mit gedrückter Zifferntaste einen rechteckigen Rahmen auf oder wähle für andere Formen die Ellipse oder den Pfeil. Auf dem Mac versuchen Rechtecke und Ellipsen, dem bewegten Objekt etwa drei Sekunden lang zu folgen, und blenden dann aus. Wird das Objekt verdeckt, kann die Verfolgung früher enden. Unter Windows bleiben die Markierungen kurz an ihrer Bildschirmposition und verschwinden dann.
 
 Die nummerierten Vorschaubilder oben rechts zeigen die bereits markierten Stellen. Ziehe die Leiste an „标记“ (Markierungen) an eine andere Position oder klappe sie mit dem Minuszeichen ein. Im fertigen Video ist die Leiste nicht zu sehen.
 
 ### Eine Webseite oder ein Video beim Markieren anhalten
-
-**Unter Windows** läuft der Inhalt beim Zeichnen weiter. Wenn du einen bestimmten Moment markieren möchtest, halte das Video über die Wiedergabesteuerung des Players an. So kannst du in Ruhe zeichnen, während die Aufnahme deines Kommentars weiterläuft.
 
 **Auf dem Mac** kannst du eine unterstützte Webseite oder ein Video mit der App verbinden. Um ein bewegtes Objekt in Ruhe einzurahmen, wähle vor der Aufnahme in der Menüleiste „打开网页或视频讲解…“ (Webseite oder Video zum Kommentieren öffnen). Füge die Adresse ein und klicke auf „打开网页“ (Webseite öffnen) oder wähle „从电脑选择视频…“ (Video auf dem Mac auswählen). Das Fenster läuft unabhängig von deinem gewohnten Browser. Für Seiten, auf denen du angemeldet sein möchtest, kannst du die unten beschriebene Chrome-Erweiterung verwenden.
 
 Bewege den Zeiger in den Aufnahmebereich und halte eine Zifferntaste von 1 bis 5 gedrückt. Sobald „画面已暂停“ (Wiedergabe angehalten) erscheint, kannst du in Ruhe ein Rechteck aufziehen. Beim Loslassen der Maustaste kehrt der Inhalt zum vorherigen Wiedergabestatus zurück. Ein zuvor angehaltenes Video bleibt pausiert. **Während du die Stelle anvisierst, laufen Bildschirmaufnahme und Kommentar weiter.** Der Inhalt lässt sich jeweils bis zu etwa einer Minute anhalten. Wenn du die Zifferntaste ohne Mausklick wieder loslässt, entsteht keine Markierung.
 
 Das Pausieren und Fortsetzen wurde auf einer realen interaktiven Webseite mit Rotationsanimation getestet. Auch gewöhnliche Apps und Webseiten ohne diese Steuerungsmöglichkeit kannst du aufnehmen und kommentieren. Ihre Wiedergabe läuft dabei weiter. Für ein bestimmtes Einzelbild kannst du vorher die Pausentaste des jeweiligen Players verwenden.
+
+**Unter Windows** läuft der Inhalt beim Zeichnen weiter. Wenn du einen bestimmten Moment markieren möchtest, halte das Video über die Wiedergabesteuerung des Players an. So kannst du in Ruhe zeichnen, während die Aufnahme deines Kommentars weiterläuft.
 
 ### Optionale Chrome-Erweiterung für den Mac
 
@@ -120,17 +130,21 @@ Nach einem Bildschirmfoto oder einer Videoaufnahme zeigt die schwebende Ablage d
 
 Hast du die Ablage geschlossen oder die App neu gestartet, wähle im selben Menü „找回最近的录屏“ (letzte Bildschirmaufnahme zurückholen) oder „找回最近的截图“ (letztes Bildschirmfoto zurückholen). Damit öffnest du jeweils die neueste noch vorhandene Datei der gewählten Art. Ältere Aufnahmen findest du im Speicherordner.
 
-![Ein langes Bildschirmfoto und eine Bildschirmaufnahme während der Transkription in der Ablage](托盘.png)
+<p align="center">
+  <a href="托盘.png"><img src="托盘.png" width="208" alt="Ein langes Bildschirmfoto und eine Bildschirmaufnahme während der Transkription in der Ablage"></a>
+</p>
 
 ### Welche Erklärung gehört zu welchem Bild?
 
 **Ein neuer Abschnitt beginnt erst, wenn du die nächste Markierung zeichnest.** Auf der Produktseite im Beispiel rahmst du bei 01:01 das automatisch rotierende Objekt ein und sagst „Halte es in der Seitenansicht kurz an, damit man die Dicke erkennt.“ Erst bei 02:02 kreist du rechts die Farbauswahl ein und sagst „Verschiebe diese Farben unter das Vorschaubild.“ Auch bei einer langen Sprechpause gehört alles zwischen 01:01 und 02:02 zur ersten Markierung.
 
-![Auf der Produktseite betrifft die erste Markierung die Drehgeschwindigkeit, die zweite die Position der Farbauswahl](录屏讲解预览.png)
+<p align="center">
+  <a href="录屏讲解预览.png"><img src="录屏讲解预览.png" width="840" alt="Auf der Produktseite betrifft die erste Markierung die Drehgeschwindigkeit, die zweite die Position der Farbauswahl"></a>
+</p>
 
 Der letzte Abschnitt reicht bis zum Ende der Aufnahme. Bei der automatischen Transkription auf dem Mac steht gesprochener Text vor der ersten Markierung unter „开场说明“ (Einleitung). Wenn du nur sprichst und nichts markierst, erscheint der gesamte Text unter „录屏口述“ (Kommentar zur Aufnahme).
 
-Klicke in der Ablage auf das Video, um „标记与讲解“ (Markierungen und Erklärungen) zu öffnen. Klicke auf ein Vorschaubild, um den ganzen Aufnahmebereich zu sehen, oder auf eine Zeitangabe, um zum entsprechenden Abschnitt zu springen. Unter Windows trägst du den Text direkt unter dem Bild ein. Auf dem Mac kannst du die Bilder schon während der Transkription ansehen und den Text danach bearbeiten. Änderungen werden automatisch gespeichert.
+Klicke in der Ablage auf das Video, um „标记与讲解“ (Markierungen und Erklärungen) zu öffnen. Klicke auf ein Vorschaubild, um den ganzen Aufnahmebereich zu sehen, oder auf eine Zeitangabe, um zum entsprechenden Abschnitt zu springen. Auf dem Mac kannst du die Bilder schon während der Transkription ansehen und den Text danach bearbeiten. Unter Windows trägst du den Text direkt unter dem Bild ein. Änderungen werden automatisch gespeichert.
 
 Gehören zwei Markierungen zusammen, klicke beim zweiten Eintrag auf „…“ und wähle „与上一条合并“ (mit dem vorigen Eintrag zusammenführen). Beide Bilder bleiben erhalten. Hier kannst du auch die Zeitangaben ändern oder eine Erklärung löschen. Für eine Ergänzung hältst du das Video an der passenden Stelle an und klickst oben rechts auf das Pluszeichen.
 
@@ -141,7 +155,7 @@ Auf dem Mac ist standardmäßig „保留全部文字“ (gesamten Text behalten
 | Was du teilen möchtest | Vorgehen | Inhalt |
 | --- | --- | --- |
 | Änderungswünsche zu einer Aufnahme | Wähle in der Videovorschau „仅图文“ (nur Bilder und Text) und ziehe „拖给 AI“ (zur KI ziehen) unten rechts in den Chat. | Markdown-Datei mit deinen Erklärungen und die markierten JPG-Bilder dieser Aufnahme |
-| Die vollständige Vorführung samt Bewegungen | Wähle dort „图文和视频“ (Bilder, Text und Video) und ziehe die Dateien in den Chat. | Zusätzlich zu Bildern und Text das Video als WebM (Windows) oder MP4 (Mac) |
+| Die vollständige Vorführung samt Bewegungen | Wähle dort „图文和视频“ (Bilder, Text und Video) und ziehe die Dateien in den Chat. | Zusätzlich zu Bildern und Text das Video als MP4 (Mac) oder WebM (Windows) |
 | Mehrere Bildschirmfotos und Videos | Ziehe ein Vorschaubild direkt aus der kleinen Ablage. | Die ganze Sammlung in der Ablage, einschließlich weiterer Seiten und der Begleitdateien zu den Videos |
 | Nur die Erklärungen als Text | Klicke in der Videovorschau auf „复制文字“ (Text kopieren). | Den Text zum Einfügen in den Chat |
 
@@ -151,15 +165,9 @@ Auf dem Mac ist standardmäßig „保留全部文字“ (gesamten Text behalten
 
 ### Speicherordner öffnen
 
-Am schnellsten geht es über „设置… → 文件与托盘 → 打开文件夹“ (Einstellungen → Dateien und Ablage → Ordner öffnen). Unter Windows kannst du die folgenden Windows-Pfade direkt in die Adressleiste des Explorers einfügen. Auf dem Mac drückst du im Finder **Command + Shift + G** und fügst den Mac-Pfad ein. Die Tilde `~` steht für deinen Benutzerordner.
+Am schnellsten geht es über „设置… → 文件与托盘 → 打开文件夹“ (Einstellungen → Dateien und Ablage → Ordner öffnen). Auf dem Mac drückst du im Finder **Command + Shift + G** und fügst den Mac-Pfad ein. Die Tilde `~` steht für deinen Benutzerordner. Unter Windows kannst du die folgenden Windows-Pfade direkt in die Adressleiste des Explorers einfügen.
 
 Bei der ersten Installation ist die automatische Bereinigung ausgeschaltet. Bildschirmfotos, Scrollaufnahmen, Videos und Begleitdateien landen im **Standardordner**. Dort findest du sie auch nach dem Schließen der Ablage, dem Herausziehen der gesamten Sammlung oder dem Beenden der App.
-
-**Windows**
-
-```text
-%APPDATA%\screen-annotation-preview\annotation-tray\已保留
-```
 
 **Mac**
 
@@ -167,18 +175,24 @@ Bei der ersten Installation ist die automatische Bereinigung ausgeschaltet. Bild
 ~/Library/Application Support/screen-annotation-preview/annotation-tray/已保留/
 ```
 
-Mit der Option „整批拖出或关闭托盘后清理临时原件“ (temporäre Originale nach dem Herausziehen der ganzen Sammlung oder Schließen der Ablage entfernen) landen neue Aufnahmen im folgenden **Ordner für temporäre Dateien**. Die bereits in „已保留“ gespeicherten Dateien bleiben erhalten.
-
 **Windows**
 
 ```text
-%APPDATA%\screen-annotation-preview\annotation-tray
+%APPDATA%\screen-annotation-preview\annotation-tray\已保留
 ```
+
+Mit der Option „整批拖出或关闭托盘后清理临时原件“ (temporäre Originale nach dem Herausziehen der ganzen Sammlung oder Schließen der Ablage entfernen) landen neue Aufnahmen im folgenden **Ordner für temporäre Dateien**. Die bereits in „已保留“ gespeicherten Dateien bleiben erhalten.
 
 **Mac**
 
 ```text
 ~/Library/Application Support/screen-annotation-preview/annotation-tray/
+```
+
+**Windows**
+
+```text
+%APPDATA%\screen-annotation-preview\annotation-tray
 ```
 
 Wenn du auf dem Mac v0.1.0 verwendet hast, findest du noch vorhandene Bilder im **Ordner der ersten Version**. Die neue Version verschiebt diese Dateien nicht automatisch.
@@ -194,10 +208,10 @@ Die zusammengehörigen Dateien einer Aufnahme haben denselben Namensanfang. In d
 | Beispielname | Inhalt |
 | --- | --- |
 | `批注-时间戳-编号.png` | Einzelnes Bildschirmfoto oder Scrollaufnahme einschließlich der eingezeichneten Markierungen |
-| `批注-时间戳-编号.webm` (Windows) oder `批注-时间戳-编号.mp4` (Mac) | Vollständiges Video mit dem ausgewählten Ton |
+| `批注-时间戳-编号.mp4` (Mac) oder `批注-时间戳-编号.webm` (Windows) | Vollständiges Video mit dem ausgewählten Ton |
 | `批注-时间戳-编号-标记1.jpg` | Gesamter Aufnahmebereich bei einer Markierung. Nach dem Zusammenführen mehrerer Bilder erhalten die Dateinamen eine zusätzliche Bildnummer. |
-| `批注-时间戳-编号.webm.md` oder `批注-时间戳-编号.mp4.md` | Lesbare Erklärungen im Markdown-Format mit Zeitangaben und Verweisen auf die Bilder im selben Ordner |
-| `批注-时间戳-编号.webm.json` oder `批注-时间戳-编号.mp4.json` | Zeitangaben, Texte und Bilddaten für die weitere Bearbeitung in der Vorschau. Die Datei kann private Inhalte enthalten. |
+| `批注-时间戳-编号.mp4.md` oder `批注-时间戳-编号.webm.md` | Lesbare Erklärungen im Markdown-Format mit Zeitangaben und Verweisen auf die Bilder im selben Ordner |
+| `批注-时间戳-编号.mp4.json` oder `批注-时间戳-编号.webm.json` | Zeitangaben, Texte und Bilddaten für die weitere Bearbeitung in der Vorschau. Die Datei kann private Inhalte enthalten. |
 
 Sichere die Aufnahme erst, wenn die App mit dem Speichern und gegebenenfalls mit der Transkription fertig ist. Kopiere alle Dateien mit demselben Namensanfang unter ihren ursprünglichen Namen in einen gemeinsamen Ordner. Um nur die bebilderte Erklärung anzusehen, reichen die Markdown-Datei und die zugehörigen JPG-Bilder. Bearbeite den Text in der Videovorschau, wenn die Änderungen auch in der Ablage erscheinen sollen. Externe Änderungen an der Markdown-Datei liest die App nicht zurück.
 
@@ -211,15 +225,15 @@ Auf dem Mac können beim Ziehen in andere Apps im Ordner für temporäre Dateien
 
 ## Kurzbefehle auf einen Blick
 
-| Aktion | Windows | Mac |
+| Aktion | Mac | Windows |
 | --- | --- | --- |
-| Werkzeugleiste aufrufen | **Strg + S** | **Control + S** (⌃S) |
-| Vor dem Start den Modus wechseln | Rechte Alt-Taste + rechte Strg-Taste | Rechte Option- und rechte Command-Taste gleichzeitig |
-| Darunterliegende App direkt bedienen | Linke Alt-Taste oder Leertaste gedrückt halten | Beim Ziehen während der Aufnahme Option gedrückt halten |
-| Videoaufnahme starten | Strg + Eingabetaste | Command + Eingabetaste |
+| Werkzeugleiste aufrufen | **Control + S** (⌃S) | **Strg + S** |
+| Vor dem Start den Modus wechseln | Rechte Option- und rechte Command-Taste gleichzeitig | Rechte Alt-Taste + rechte Strg-Taste |
+| Darunterliegende App direkt bedienen | Beim Ziehen während der Aufnahme Option gedrückt halten | Linke Alt-Taste oder Leertaste gedrückt halten |
+| Videoaufnahme starten | Command + Eingabetaste | Strg + Eingabetaste |
 | Aufnahme pausieren oder fortsetzen | Taste neben der Zeitanzeige | Taste neben der Zeitanzeige |
-| Aufnahme beenden | Strg + Alt + Eingabetaste | Option + Command + Eingabetaste |
-| Zeichenebene im Notfall ausblenden | **Strg + Umschalt + F12** | **Control + Shift + Esc** |
+| Aufnahme beenden | Option + Command + Eingabetaste | Strg + Alt + Eingabetaste |
+| Zeichenebene im Notfall ausblenden | **Control + Shift + Esc** | **Strg + Umschalt + F12** |
 
 Für einen farbigen Rahmen hältst du bei einer Scroll- oder Videoaufnahme eine Zifferntaste gedrückt und ziehst mit der linken Maustaste. **1** ergibt Rot, **2** Blau, **3** Violett, **4** Grün und **5** Gelb. „紧急收起批注层“ (Zeichenebene sofort ausblenden) findest du auch im App-Menü.
 

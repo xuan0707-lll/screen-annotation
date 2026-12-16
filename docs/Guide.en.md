@@ -2,13 +2,31 @@
 
 [简体中文](使用说明.md) · **English** · [Deutsch](Anleitung.de.md)
 
-[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
 
-Press **Ctrl + S** on Windows or **Control + S (⌃S)** on Mac to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
+Press **Control + S (⌃S)** on Mac or **Ctrl + S** on Windows to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
 
-When you finish, click an item in the floating tray to preview it. For older files, right-click the app icon in the Windows system tray or click the Mac menu bar icon. Choose 设置… (Settings) and click 打开文件夹 (Open folder) under 文件与托盘 (Files and tray).
+When you finish, click an item in the floating tray to preview it. For older files, click the Mac menu bar icon or right-click the app icon in the Windows system tray. Choose 设置… (Settings) and click 打开文件夹 (Open folder) under 文件与托盘 (Files and tray).
 
 ## Installation and launch
+
+### Mac
+
+Version 0.2.0, the second release, requires a Mac with Apple silicon running macOS 26 or later. The package is signed locally and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
+
+屏幕录制 (Screen Recording) lets the app capture the display. 辅助功能 (Accessibility) allows it to distinguish clicks from drawing gestures during scrolling capture and recording. Allow 麦克风 (Microphone) access when you want to record your voice. Follow the macOS prompts, reopen the app and check the status at the top of Settings. The screenshot shows one possible setup. Adjust the audio switches to suit your needs.
+
+<p align="center">
+  <a href="设置.png"><img src="设置.png" width="368" alt="The Settings window showing permissions, shortcuts, recording and narration, and file and tray options"></a>
+</p>
+
+### Mac shortcut after quitting
+
+After installing the app, quit it from the menu bar. Double-click **启用退出后快捷键.command** in the unzipped folder to install a separate helper that starts when you log in. Reopen the app. If you see 退出屏幕批注（保留快捷键） (Quit Screen Annotation and keep the shortcut) in the menu, **Control + S** will work after you quit the main app. You can leave 登录时也启动主程序 (Also start the main app at login) turned off.
+
+With just the app installed, the shortcut works while the main app is running. If you move the app or update the helper, quit the main app and run the enable script again. To disable the helper, quit the main app and double-click **停用退出后快捷键.command**. Your saved files and preferences will stay in place.
+
+When upgrading from the first release, save any files you want to keep and quit the earlier version. If you installed a separate Control + X launcher, disable it in Login Items. Check permissions for the new version separately. Your old files stay in their original folder.
 
 ### Windows
 
@@ -28,31 +46,17 @@ Press **right Alt + right Ctrl** together to cycle through modes before capture.
 
 Choose 关闭托盘并保留快捷键 (Close tray and keep shortcut) to put away the floating tray while the app continues running. After 退出屏幕批注 (Quit Screen Annotation), open `Screen-Annotation.exe` again to restore the shortcut. You can enable 登录时也启动主程序 (Start the main app at login) from the system tray menu.
 
-### Mac
-
-Version 0.2.0, the second release, requires a Mac with Apple silicon running macOS 26 or later. The package is signed locally and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
-
-屏幕录制 (Screen Recording) lets the app capture the display. 辅助功能 (Accessibility) allows it to distinguish clicks from drawing gestures during scrolling capture and recording. Allow 麦克风 (Microphone) access when you want to record your voice. Follow the macOS prompts, reopen the app and check the status at the top of Settings. The screenshot shows one possible setup. Adjust the audio switches to suit your needs.
-
-![The Settings window showing permissions, shortcuts, recording and narration, and file and tray options](设置.png)
-
-### Mac shortcut after quitting
-
-After installing the app, quit it from the menu bar. Double-click **启用退出后快捷键.command** in the unzipped folder to install a separate helper that starts when you log in. Reopen the app. If you see 退出屏幕批注（保留快捷键） (Quit Screen Annotation and keep the shortcut) in the menu, **Control + S** will work after you quit the main app. You can leave 登录时也启动主程序 (Also start the main app at login) turned off.
-
-With just the app installed, the shortcut works while the main app is running. If you move the app or update the helper, quit the main app and run the enable script again. To disable the helper, quit the main app and double-click **停用退出后快捷键.command**. Your saved files and preferences will stay in place.
-
-When upgrading from the first release, save any files you want to keep and quit the earlier version. If you installed a separate Control + X launcher, disable it in Login Items. Check permissions for the new version separately. Your old files stay in their original folder.
-
 ### Other platforms
 
-There are no supported builds for 32-bit Windows, Windows on Arm, Intel Macs, Linux, iOS, iPadOS or Android.
+There are no supported builds for Intel Macs, 32-bit Windows, Windows on Arm, Linux, iOS, iPadOS or Android.
 
 ## Taking and annotating a screenshot
 
-Move the pointer to the display you want to capture and press **Ctrl + S** on Windows or **Control + S** on Mac. The app opens a still image of that display so you can point out a sentence, a button or a gap in the layout. If the toolbar covers the area you need, drag the dotted handle on the left to another edge of the screen.
+Move the pointer to the display you want to capture and press **Control + S** on Mac or **Ctrl + S** on Windows. The app opens a still image of that display so you can point out a sentence, a button or a gap in the layout. If the toolbar covers the area you need, drag the dotted handle on the left to another edge of the screen.
 
-![The toolbar offers full-screen capture, area capture, scrolling screenshots and screen recording](主工具条.png)
+<p align="center">
+  <a href="主工具条.png"><img src="主工具条.png" width="840" alt="The toolbar offers full-screen capture, area capture, scrolling screenshots and screen recording"></a>
+</p>
 
 Draw directly on the image to keep the whole display. To capture a smaller area, click 截区域 (Capture area), drag a rectangle and click 确认选区 (Confirm selection). Choose the pen, rectangle, ellipse or arrow tool, pick a color and drag with the left mouse button. To add text, choose the text tool and click where you want to type. Press Enter (Return on Mac) to confirm or hold Shift as you press it for a new line. You can use the mosaic tool to obscure private details before sharing.
 
@@ -64,7 +68,9 @@ Imagine a chat app with a conversation list on the left and a long thread on the
 
 Click 开始长截图 (Start scrolling capture). When the button on the right changes to 完成长截图 (Finish scrolling capture), move the pointer over the thread and scroll down with two fingers or the mouse wheel. The pixel count in the toolbar shows the height of the image assembled so far.
 
-![The scrolling capture toolbar displays the current image height and the finish button](长图采集中.png)
+<p align="center">
+  <a href="长图采集中.png"><img src="长图采集中.png" width="840" alt="The scrolling capture toolbar displays the current image height and the finish button"></a>
+</p>
 
 Wait for scrolling to settle, then drag with the left mouse button to annotate. Release the button to continue scrolling. For a quick rectangle, **hold a number key, drag from one corner to the opposite corner and release the mouse button**. On a trackpad, press down and drag. The [shortcut reference](#shortcut-reference) lists the colors.
 
@@ -78,23 +84,27 @@ Switching apps hides the scrolling capture overlay. Return to the original page 
 
 Open the capture toolbar and click 录屏 (Screen recording). Starting right away records the current display. To show just one window, click 框选范围 (Select area) first and leave other windows and notifications outside the selection. The full screenshot for each mark uses the same recording area.
 
-![The recording toolbar with microphone and transcription enabled](录屏准备.png)
+<p align="center">
+  <a href="录屏准备.png"><img src="录屏准备.png" width="840" alt="The recording toolbar with microphone and transcription enabled"></a>
+</p>
 
 On a fresh install, the microphone and system audio are off by default. Open 声音 (Audio) to choose 麦克风 (Microphone) for your voice, 系统声音 (System audio) for computer playback, or both.
-
-**Windows.** Click the red circle or press **Ctrl + Enter**. Wait for the timer before speaking. Use the pause button beside the timer to pause or resume the recording. Pausing releases the microphone and resuming reconnects it if you enabled it. To stop, click the red square or press **Ctrl + Alt + Enter**. The app saves a WebM video with the selected audio mixed into one track. You can add notes manually under each marked screenshot. If the app cannot access the microphone, check the microphone privacy settings for desktop apps in Windows, or turn the microphone off and try again.
 
 **Mac.** For automatic transcription, click 麦克风关 (Microphone off) and check that the toolbar shows **麦克风开 · 转写** (Microphone on · Transcription). You can toggle 讲解转文字 (Transcribe narration) under 声音 (Audio). Automatic transcription uses only the microphone track.
 
 On Mac, click the red circle or press **Command + Return**. Wait for the timer to appear before speaking. The level meter beside the microphone responds to your voice. Click the pause button next to the timer to stop capturing video and audio temporarily. The app releases the microphone during the pause and reconnects it on resume if it was enabled for this recording. Click the red square or press **Option + Command + Return** to finish. Transcription reads the recorded audio track. The microphone stays free while you open the tray or wait for the transcript.
 
-![During recording, the timer and the pause and stop buttons appear on the right](录制中.png)
+**Windows.** Click the red circle or press **Ctrl + Enter**. Wait for the timer before speaking. Use the pause button beside the timer to pause or resume the recording. Pausing releases the microphone and resuming reconnects it if you enabled it. To stop, click the red square or press **Ctrl + Alt + Enter**. The app saves a WebM video with the selected audio mixed into one track. You can add notes manually under each marked screenshot. If the app cannot access the microphone, check the microphone privacy settings for desktop apps in Windows, or turn the microphone off and try again.
+
+<p align="center">
+  <a href="录制中.png"><img src="录制中.png" width="840" alt="During recording, the timer and the pause and stop buttons appear on the right"></a>
+</p>
 
 ### Use the screen while drawing
 
-Click to interact with the original interface, for example to pause a video. Drag with the left mouse button to draw and scroll with two fingers or the mouse wheel as usual. To select text, scrub through a video or move an item on the original page, hold **left Alt** or **Space** on Windows or **Option** on Mac before dragging. On Windows, release the key to resume drawing. This also works during scrolling capture.
+Click to interact with the original interface, for example to pause a video. Drag with the left mouse button to draw and scroll with two fingers or the mouse wheel as usual. To select text, scrub through a video or move an item on the original page, hold **Option** on Mac or **left Alt** or **Space** on Windows before dragging. On Windows, release the key to resume drawing. This also works during scrolling capture.
 
-Hold a number key from **1 to 5** and drag to draw a colored rectangle. You can also choose an ellipse or arrow. On Windows, the marks fade after about three seconds. Pause the player yourself to mark a moving object. On Mac, you can also hold a number key and click to mark a single point. Rectangles and ellipses on Mac try to follow a moving object for about three seconds before fading out. Tracking can stop earlier if the object is obscured. Numbered thumbnails in the upper right show what you’ve marked. Drag 标记 (Marks) to move the strip or click the minus sign to collapse it. The strip stays out of the finished video.
+Hold a number key from **1 to 5** and drag to draw a colored rectangle. You can also choose an ellipse or arrow. On Mac, you can also hold a number key and click to mark a single point. Rectangles and ellipses on Mac try to follow a moving object for about three seconds before fading out. Tracking can stop earlier if the object is obscured. On Windows, the marks fade after about three seconds. Pause the player yourself to mark a moving object. Numbered thumbnails in the upper right show what you’ve marked. Drag 标记 (Marks) to move the strip or click the minus sign to collapse it. The strip stays out of the finished video.
 
 ### Mac only · Pause a webpage or video while drawing a box
 
@@ -114,19 +124,23 @@ Open 屏幕批注, return to the webpage you want to record and click the extens
 
 ### Find a recent capture
 
-After you finish a screenshot or stop recording, the tray shows the two most recent items. Open one and use the left and right arrows to browse the rest of the batch. To bring back the tray, choose 显示批注托盘 (Show annotation tray) from the Windows system tray menu or the Mac menu bar. If you closed the tray or restarted the app, use 找回最近的录屏 (Restore latest recording) or 找回最近的截图 (Restore latest screenshot) in the same menu. Each command restores the most recently saved item of that type. Look in the save folder for older files.
+After you finish a screenshot or stop recording, the tray shows the two most recent items. Open one and use the left and right arrows to browse the rest of the batch. To bring back the tray, choose 显示批注托盘 (Show annotation tray) from the Mac menu bar or the Windows system tray menu. If you closed the tray or restarted the app, use 找回最近的录屏 (Restore latest recording) or 找回最近的截图 (Restore latest screenshot) in the same menu. Each command restores the most recently saved item of that type. Look in the save folder for older files.
 
-![A scrolling screenshot and a recording being transcribed appear side by side in the tray](托盘.png)
+<p align="center">
+  <a href="托盘.png"><img src="托盘.png" width="208" alt="A scrolling screenshot and a recording being transcribed appear side by side in the tray"></a>
+</p>
 
 ### How marks and speech fit together
 
 **Each new mark starts a new note.** In the product page example below, at 01:01 you draw a box around the rotating object and say, “Pause at the side view so people can see how thick it is.” At 02:02 you circle the color options on the right and say, “Move this row of colors below the preview.” All the narration from 01:01 up to 02:02 belongs to Mark 1, even if you pause for a long time between sentences.
 
-![Mark 1 covers the object's rotation and Mark 2 covers the position of the color options](录屏讲解预览.png)
-
-**Windows.** Open the recording and type your comments below the pictures. A new mark starts a new section even when the microphone is off. If you recorded audio, click a timestamp to listen back while writing.
+<p align="center">
+  <a href="录屏讲解预览.png"><img src="录屏讲解预览.png" width="840" alt="Mark 1 covers the object&#x27;s rotation and Mark 2 covers the position of the color options"></a>
+</p>
 
 **Mac with transcription enabled.** Speech before the first mark goes under 开场说明 (Introduction). The final note runs until recording stops. If you speak throughout without drawing, the transcript appears under 录屏口述 (Recording narration).
+
+**Windows.** Open the recording and type your comments below the pictures. A new mark starts a new section even when the microphone is off. If you recorded audio, click a timestamp to listen back while writing.
 
 Click the video in the tray to open 标记与讲解 (Marks and narration). Select a thumbnail to see the whole frame or a timestamp to jump to that part of the video. Edit the text directly. On Mac, you can review images while transcription runs and edit the text once it finishes. Changes save automatically. If two marks cover the same request, click “…” on the later note and choose 与上一条合并 (Merge with previous). Both images are kept. The same menu lets you adjust the timing or delete a note. To add a comment, pause at the relevant point in the video and click the plus sign in the upper right.
 
@@ -137,7 +151,7 @@ On Mac, the default is 保留全部文字 (Keep full transcript). Under 设置�
 | What you want to share | What to do | What’s included |
 | --- | --- | --- |
 | Feedback from one recording | In the video preview, choose 仅图文 (Images and text only). Drag 拖给 AI (Drag to AI) from the lower right into the chat. | Markdown notes and the marked JPGs for this recording |
-| A walkthrough showing movement | Choose 图文和视频 (Images, text and video) in the same place and drag. | The notes and images plus the WebM (Windows) or MP4 (Mac) |
+| A walkthrough showing movement | Choose 图文和视频 (Images, text and video) in the same place and drag. | The notes and images plus the MP4 (Mac) or WebM (Windows) |
 | A batch of screenshots and recordings | Drag a thumbnail directly from the floating tray. | The whole batch, including items on other pages and each recording’s accompanying notes and images |
 | Just the text | In the video preview, click 复制文字 (Copy text). | Text you can paste into a chat |
 
@@ -147,21 +161,21 @@ On Mac, the default is 保留全部文字 (Keep full transcript). Under 设置�
 
 ### Open the save folder
 
-Choose 设置… → 文件与托盘 → 打开文件夹 (Settings → Files and tray → Open folder). You can also paste the path below into the address bar of File Explorer on Windows. In Finder on Mac, press **Command + Shift + G**, paste the path and press Return.
+Choose 设置… → 文件与托盘 → 打开文件夹 (Settings → Files and tray → Open folder). In Finder on Mac, press **Command + Shift + G**, paste the path below and press Return. On Windows, paste the path into the address bar of File Explorer.
 
 Automatic cleanup is off by default. Your screenshots, recordings and companion files stay in 已保留 (Kept files) after you close the floating tray or quit.
 
 | Platform | Default save folder |
 | --- | --- |
-| Windows | `%APPDATA%\screen-annotation-preview\annotation-tray\已保留\` |
 | Mac | `~/Library/Application Support/screen-annotation-preview/annotation-tray/已保留/` |
+| Windows | `%APPDATA%\screen-annotation-preview\annotation-tray\已保留\` |
 
 When you enable automatic cleanup, new files go into the **temporary folder** for your platform. Existing files in 已保留 stay in place.
 
 | Platform | Temporary folder |
 | --- | --- |
-| Windows | `%APPDATA%\screen-annotation-preview\annotation-tray\` |
 | Mac | `~/Library/Application Support/screen-annotation-preview/annotation-tray/` |
+| Windows | `%APPDATA%\screen-annotation-preview\annotation-tray\` |
 
 If you used v0.1.0, look in the **first release’s screenshot folder** for images still on your Mac. The new version leaves old files in their original location.
 
@@ -176,10 +190,10 @@ Files for the same recording share a filename prefix. The examples use `批注-�
 | Example filename | Contents |
 | --- | --- |
 | `批注-时间戳-编号.png` | An ordinary or scrolling screenshot with annotations included |
-| `批注-时间戳-编号.webm` (Windows) or `批注-时间戳-编号.mp4` (Mac) | The full recording with the audio you chose to capture |
+| `批注-时间戳-编号.mp4` (Mac) or `批注-时间戳-编号.webm` (Windows) | The full recording with the audio you chose to capture |
 | `批注-时间戳-编号-标记1.jpg` | The full frame when you made the mark. Merged notes with several images also have an image number in each filename. |
-| `批注-时间戳-编号.webm.md` or `批注-时间戳-编号.mp4.md` | Readable Markdown notes with timestamps and links to images in the same folder |
-| `批注-时间戳-编号.webm.json` or `批注-时间戳-编号.mp4.json` | Timing, text and image data used when you edit the notes again. This file may contain private content. |
+| `批注-时间戳-编号.mp4.md` or `批注-时间戳-编号.webm.md` | Readable Markdown notes with timestamps and links to images in the same folder |
+| `批注-时间戳-编号.mp4.json` or `批注-时间戳-编号.webm.json` | Timing, text and image data used when you edit the notes again. This file may contain private content. |
 
 To back up a recording, wait for saving and any transcription to finish. Copy files with the same prefix into one folder and keep their original names. For reading the illustrated notes alone, keep the Markdown file and its JPGs. Make edits in the video preview if you want them to appear in the tray. Changes made to the Markdown file separately do not sync back to the app.
 
@@ -193,15 +207,15 @@ On Mac, dragging files into another app can leave hidden folders beginning with 
 
 ## Shortcut reference
 
-| Action | Windows | Mac |
+| Action | Mac | Windows |
 | --- | --- | --- |
-| Open the capture toolbar | **Ctrl + S** | **Control + S** (⌃S) |
-| Cycle through modes before capture | Right Alt + right Ctrl | Right Option + right Command |
+| Open the capture toolbar | **Control + S** (⌃S) | **Ctrl + S** |
+| Cycle through modes before capture | Right Option + right Command | Right Alt + right Ctrl |
 | Draw a colored rectangle | Hold 1–5 and drag | Hold 1–5 and drag |
-| Drag in the underlying app | Hold left Alt or Space and drag | Hold Option and drag during recording |
-| Start a recording in 录屏 mode | Ctrl + Enter | Command + Return |
-| Stop recording | Ctrl + Alt + Enter | Option + Command + Return |
-| Dismiss the overlay in an emergency | **Ctrl + Shift + F12** | **Control + Shift + Esc** |
+| Drag in the underlying app | Hold Option and drag during recording | Hold left Alt or Space and drag |
+| Start a recording in 录屏 mode | Command + Return | Ctrl + Enter |
+| Stop recording | Option + Command + Return | Ctrl + Alt + Enter |
+| Dismiss the overlay in an emergency | **Control + Shift + Esc** | **Ctrl + Shift + F12** |
 
 For quick rectangles, use 1 for red, 2 for blue, 3 for purple, 4 for green and 5 for yellow. To pause or resume a recording, click the button next to the timer. No pause shortcut is assigned by default.
 

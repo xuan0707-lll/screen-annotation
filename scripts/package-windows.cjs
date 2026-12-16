@@ -167,7 +167,7 @@ function stage(folder) {
   copyKoffi(app);
   for (const file of ["LICENSE", "README.md", "README.en.md", "README.de.md", "CHANGELOG.md", "CHANGELOG.en.md",
     "CHANGELOG.de.md", "docs/使用说明.md", "docs/Guide.en.md", "docs/Anleitung.de.md",
-    ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览"].map(f=>"docs/"+f+".png")]) copy(root, file);
+    ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览","批量截图托盘","批量截图预览","长截屏实例"].map(f=>"docs/"+f+".png")]) copy(root, file);
 }
 
 async function digest(input) {

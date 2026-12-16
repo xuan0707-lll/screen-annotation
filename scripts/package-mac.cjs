@@ -62,7 +62,7 @@ async function build(){
  }
  const guides=["LICENSE","README.md","README.en.md","README.de.md","CHANGELOG.md","CHANGELOG.en.md","CHANGELOG.de.md",
    "屏幕批注使用说明.html","docs/使用说明.md","docs/Guide.en.md","docs/Anleitung.de.md",
-   ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览"].map(name=>"docs/"+name+".png")];
+   ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览","批量截图托盘","批量截图预览","长截屏实例"].map(name=>"docs/"+name+".png")];
  fs.mkdirSync(path.join(folder,"docs"),{recursive:true});
  for(const file of guides)fs.copyFileSync(path.join(desktop,file),path.join(folder,file));
  const ext=path.join(folder,"网页联动");

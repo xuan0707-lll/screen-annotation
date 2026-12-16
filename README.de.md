@@ -1,31 +1,154 @@
-# 屏幕批注 – Bildschirmkommentare für Windows und macOS
+# 屏幕批注 – Bildschirmkommentare für macOS und Windows
 
 [简体中文](README.md) · [English](README.en.md) · **Deutsch**
 
-[**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
 
-Zeige einer KI direkt auf dem Bildschirm, was du ändern möchtest. Mit 屏幕批注 kannst du beim Scrollen Stellen auf einer langen Seite markieren oder einen ganzen Ablauf aufnehmen. Zu jeder Markierung speichert die App ein Bild mit Zeitangabe. Unter Windows trägst du deine Erklärung beim Ansehen des Videos ein. Auf dem Mac kannst du sie automatisch transkribieren lassen. Ziehe anschließend die kommentierten Bilder mit oder ohne Video in den Chat.
+Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest. Bei einer Aufnahme hält die App für jede Markierung ein Bild und den zugehörigen Zeitabschnitt fest. Lange Seiten kommentierst du beim Scrollen und speicherst sie als ein Bild. Bildschirmfotos aus mehreren Fenstern sammelst du in der schwebenden Ablage und ziehst sie gemeinsam in den Chat.
 
-| System | Systemvoraussetzungen | App aufrufen | Video und Kommentar |
-| --- | --- | --- | --- |
-| Windows | Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041) | **Strg + S** | WebM mit Markierungen, Text von Hand ergänzen |
-| macOS | Mac mit Apple-Chip, macOS 26 oder neuer | **Control + S** | MP4 mit Markierungen und optionaler lokaler Transkription |
+[Bildschirmaufnahme](#1-während-der-bildschirmaufnahme-markieren-und-erklären) · [Scrollaufnahme](#2-lange-seiten-beim-scrollen-kommentieren) · [Mehrere Fenster](#3-bildschirmfotos-aus-mehreren-fenstern-gemeinsam-weitergeben)
 
-Die Oberfläche ist auf Chinesisch. Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Die SHA-256-Prüfsummen stehen auf den jeweiligen Veröffentlichungsseiten für [Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1) und [Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0).
+**[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Für Macs mit Apple-Chip ab macOS 26. **Control + S** öffnet die Werkzeugleiste. Aufnahmen werden als MP4 gespeichert. Gesprochene Kommentare lassen sich lokal transkribieren.
 
-[Installation und Aufruf](#installation-und-aufruf) · [Bebilderte Anleitung](docs/Anleitung.de.md) · [Speicherorte](docs/Anleitung.de.md#speicherorte-und-bereinigung) · [Versionshinweise](CHANGELOG.de.md)
+**[Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Aufnahmen werden als WebM mit optionalem Ton gespeichert. Du ergänzt die Texte von Hand.
 
-## Wie lassen sich mehrere Änderungswünsche in einer Aufnahme erklären?
+Die Oberfläche ist auf Chinesisch. Für Intel-Macs, Windows auf ARM, 32-Bit-Windows, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Über die Versionsnummern oben gelangst du zu den SHA-256-Prüfsummen.
 
-Auf einer Produktseite dreht sich ein Dekoobjekt automatisch. Du ziehst einen Rahmen um das Objekt und sagst „Halte die Drehung in der Seitenansicht kurz an, damit man die Dicke erkennt.“ Dann kreist du die Farbfelder rechts ein und sagst „Verschiebe diese Farben unter das Vorschaubild.“ Auch wenn du zwischendurch überlegst, endet die erste Erklärung erst mit dem Beginn der zweiten Markierung.
+[Installation und Aufruf](#installation-und-aufruf) · [Bebilderte Anleitung](docs/Anleitung.de.md) · [Lokale Dateien verwalten](#lokale-dateien-verwalten) · [Versionshinweise](CHANGELOG.de.md)
 
-Öffne anschließend das Video. Rechts siehst du die einzelnen Bilder mit Zeitangaben und kannst zu jedem Bild eine Erklärung eintragen oder bearbeiten. Das Beispiel zeigt die Mac-Version mit Transkription. Ein Klick auf das Vorschaubild öffnet die gesamte Ansicht zum Zeitpunkt der Markierung. Über die Zeitangabe kannst du die entsprechende Stelle abspielen.
+## 1. Während der Bildschirmaufnahme markieren und erklären
 
-![Links die Produktseite, rechts die markierten Bilder mit Zeitangaben und Kommentaren](docs/录屏讲解预览.png)
+Während der Aufnahme lassen sich Änderungen direkt auf dem Bildschirm markieren und über das Mikrofon erläutern. Die App erstellt zum Video ein Dokument mit dem Titel **„录屏说明“ (Aufnahmenotizen)**. Jeder Eintrag enthält ein markiertes Bildschirmfoto, den Zeitabschnitt und die zugehörige Erklärung.
 
-Für eine Layoutänderung wählst du „仅图文“ (nur Bilder und Text) und ziehst „拖给 AI“ (zur KI ziehen) unten rechts in den Chat. Soll auch die Geschwindigkeit der Drehung samt Pause zu sehen sein, wähle „图文和视频“ (Bilder, Text und Video). Die Dateien liegen zunächst auf deinem Computer. Du prüfst die Anhänge und sendest sie selbst ab.
+### Nummerierte Markierungen während der Aufnahme
+
+Drücke auf dem Mac **Control + S** oder unter Windows **Strg + S**. Wähle „录屏“ (Bildschirmaufnahme), lege den Aufnahmebereich fest, schalte das Mikrofon ein und klicke auf den roten Kreis. Mit einem Klick bedienst du die Seite, durch Ziehen mit gedrückter linker Maustaste zeichnest du.
+
+Nach jeder Markierung erscheint oben rechts im Bereich „标记“ (Markierungen) ein nummeriertes Vorschaubild des jeweiligen Ausschnitts. Die Nummern **1, 2, 3 …** entsprechen der Reihenfolge der Markierungen. Die App speichert außerdem den gesamten Aufnahmebereich zu diesem Zeitpunkt.
+
+Bis zu fünf Vorschaubilder sind gleichzeitig sichtbar. Über die Pfeile blätterst du durch die übrigen Markierungen. Du kannst den Bereich an der Titelleiste verschieben oder mit dem Minuszeichen einklappen. Im Video ist er nicht zu sehen.
+
+### Gesprochene Erklärungen nach Markierungen aufteilen
+
+**Auf dem Mac** aktivierst du vor der Aufnahme unter „设置 → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar) die Option „按画面标记分段转写“ (Nach Markierungen transkribieren). Sobald du die Aufnahme mit dem roten Quadrat beendest, transkribiert die App den Mikrofonton lokal und ordnet den Text den Bildern zu.
+
+Ein Abschnitt beginnt, sobald du eine Markierung ansetzt, und endet mit dem Beginn der nächsten. Sprechpausen unterteilen den Abschnitt nicht. Die letzte Markierung reicht bis zum Ende der Aufnahme.
+
+<p align="center">
+  <a href="docs/录屏讲解预览.png"><img src="docs/录屏讲解预览.png" width="840" alt="Mac-Vorschau mit der Produktseite links und den nummerierten Bildern, Zeitangaben und Transkripten rechts"></a>
+</p>
+
+Gesprochener Text vor der ersten Markierung steht unter „开场说明“ (Einleitung). Bei einer Aufnahme ohne Markierungen erscheint das gesamte Transkript unter „录屏口述“ (Gesprochener Kommentar).
+
+**Unter Windows** speichert die App ebenfalls die Bilder und Zeitabschnitte und kann den Mikrofonton aufnehmen. Den Text trägst du bei der Durchsicht von Hand ein.
+
+### Aufnahmenotizen prüfen und bearbeiten
+
+Öffne das Video in der schwebenden Ablage. Links läuft die Aufnahme, rechts stehen unter „标记与讲解“ (Markierungen und Erläuterungen) die nummerierten Einträge. Ein Klick auf das Vorschaubild zeigt den gesamten Aufnahmebereich. Über die Zeitangabe spielst du den Abschnitt ab.
+
+Änderungen am Text werden automatisch gespeichert. Für zwei zusammengehörige Einträge wählst du im Menü „…“ des zweiten Eintrags „与上一条合并“ (Mit dem vorherigen Eintrag zusammenführen). Beide Bilder bleiben erhalten. Für eine Ergänzung hältst du das Video an der gewünschten Stelle an und klickst oben rechts auf „+“.
+
+### Notizen und Bilder an die KI weitergeben
+
+Die App speichert die Aufnahmenotizen lokal als Markdown-Datei mit Verweisen auf die markierten Bilder. Wähle „仅图文“ (Nur Bilder und Text) und ziehe „拖给 AI“ (Zur KI ziehen) in den Chat. Wenn der Ablauf oder das Tempo einer Animation wichtig ist, fügt „图文和视频“ (Bilder, Text und Video) die vollständige Aufnahme hinzu.
+
+## 2. Lange Seiten beim Scrollen kommentieren
+
+In einem langen Chat liegt die zu korrigierende Antwort oft mehrere Bildschirmlängen unter der ursprünglichen Anfrage. Markiere zuerst die Anfrage, scrolle zur Antwort und kennzeichne dort die betreffende Stelle. Beide Markierungen und der Text dazwischen bleiben in einem Bild erhalten.
+
+### Aufnahmebereich auswählen
+
+Scrolle zum Anfang des gewünschten Abschnitts. Drücke auf dem Mac **Control + S** oder unter Windows **Strg + S** und wähle „长截图“ (Scrollaufnahme). Mit „框选范围“ (Bereich auswählen) kannst du die feste Seitenleiste und das Eingabefeld aussparen. Klicke auf „开始长截图“ (Scrollaufnahme starten).
+
+<p align="center">
+  <a href="docs/长图采集中.png"><img src="docs/长图采集中.png" width="840" alt="Werkzeugleiste mit der aktuellen Bildhöhe und der Schaltfläche zum Abschließen"></a>
+</p>
+
+### Beim Scrollen markieren
+
+Bewege den Zeiger über den Text und scrolle mit dem Trackpad oder Mausrad nach unten. Sobald die Seite stillsteht, kannst du Text unterstreichen oder mit gedrückter Zifferntaste **1 bis 5** einen farbigen Rahmen aufziehen. **Die Markierungen bewegen sich mit dem Inhalt**, wenn du zur nächsten Stelle scrollst.
+
+Die App setzt die Ausschnitte automatisch zusammen. „已截“ zeigt die bisherige Bildhöhe an. Eine kleine Überlappung zwischen den Ausschnitten erleichtert die Zuordnung.
+
+### Ergebnis speichern und prüfen
+
+Mit „完成长截图“ (Scrollaufnahme abschließen) landet das kommentierte PNG in der Ablage. Öffne es zum Vergrößern oder Kopieren. In der Vorschau ist Zeile 004 unterstrichen und Zeile 012 rot eingerahmt.
+
+<p align="center">
+  <a href="docs/批量截图预览.png"><img src="docs/批量截图预览.png" width="840" alt="Vorschau der Scrollaufnahme mit Markierungen und Schaltflächen zum Vergrößern und Kopieren"></a>
+</p>
+
+[Vollständige Scrollaufnahme öffnen](docs/长截屏实例.png)
+
+**Speichere die Aufnahme vor dem Zurückscrollen.** Sobald die App den Ausschnitt wieder zuordnet, schneidet sie das Bild samt Markierungen unterhalb des sichtbaren Bereichs ab.
+
+## 3. Bildschirmfotos aus mehreren Fenstern gemeinsam weitergeben
+
+Du kannst nacheinander verschiedene Anwendungen aufnehmen und jedes Bild einzeln kommentieren. Beim Fensterwechsel bleiben die Bilder als separate PNG-Dateien in derselben Sammlung.
+
+### Mehrere Fenster aufnehmen
+
+Für den Vergleich einer Webseite mit ihrem Entwurf drücke im Browser auf dem Mac **Control + S** oder unter Windows **Strg + S**. Wähle „截区域“ (Ausschnitt), bestätige die Auswahl, zeige mit einem Pfeil auf die falsch platzierte Schaltfläche und klicke auf „完成“ (Fertig). Wechsle zum Entwurf und markiere mit demselben Kurzbefehl die gewünschte Position.
+
+<p align="center">
+  <a href="docs/主工具条.png"><img src="docs/主工具条.png" width="840" alt="Werkzeugleiste für Bildschirmfotos und Ausschnitte mit Zeichenwerkzeugen, Text und Mosaik"></a>
+</p>
+
+Für ein weiteres Bild kannst du den Dialog öffnen, der nach dem Klick erscheint. Auch das Pluszeichen oben links in der Ablage startet eine neue Aufnahme.
+
+### Aufnahmen in der schwebenden Ablage prüfen und löschen
+
+Die Zahl oben gibt den Gesamtbestand an. Darunter erscheinen die beiden jüngsten Vorschaubilder. „3 项“ bedeutet hier drei Einträge. Öffne ein Bild und blättere mit den Pfeilen durch die Sammlung. „2 / 3“ in der Vorschau oben steht für das zweite von drei Bildern.
+
+<p align="center">
+  <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="248" alt="Schwebende Ablage mit drei Einträgen, zwei Vorschaubildern und den Schaltflächen für Einstellungen und Aufnahme"></a>
+</p>
+
+Klicke mit der rechten Maustaste auf ein Vorschaubild und wähle „删除这张“ (Dieses Bild löschen) oder „删除这段录屏“ (Diese Aufnahme löschen). **Die lokalen Originale werden direkt gelöscht, ohne in den Papierkorb zu gelangen.** Bei einer Aufnahme betrifft das auch die markierten Bilder, Notizen und Bearbeitungsdaten.
+
+### Einzelnes Bild kopieren oder die gesamte Sammlung ziehen
+
+Für ein einzelnes Bild wählst du in der Vorschau „复制图片“ (Bild kopieren). Schließe die Vorschau und ziehe ein beliebiges Vorschaubild aus der kleinen Ablage in den Chat, um **die gesamte Sammlung** anzuhängen. Dazu gehören auch gerade nicht sichtbare Bilder, Scrollaufnahmen, Videos und deren Begleitbilder und Notizen.
+
+Wenn du nur einzelne Bilder brauchst, kopiere sie separat. Prüfe vor dem Senden die Anhänge in der Zielanwendung.
+
+## Lokale Dateien verwalten
+
+### Gespeicherte Aufnahmen finden
+
+Standardmäßig bleiben die Dateien beim Schließen der Ablage auf dem Computer. Klicke oben links auf das Zahnrad und wähle **„设置 → 文件与托盘 → 打开文件夹“** (Einstellungen → Dateien und Ablage → Ordner öffnen). Bei geschlossener Ablage erreichst du die Einstellungen über das App-Symbol in der Mac-Menüleiste oder im Windows-Infobereich.
+
+Mit einem Rechtsklick auf die Ablage und „找回最近的截图“ (Letztes Bildschirmfoto wieder anzeigen) oder „找回最近的录屏“ (Letzte Aufnahme wieder anzeigen) holst du den jüngsten gespeicherten Eintrag des jeweiligen Typs zurück. Ältere Dateien findest du im Speicherordner.
+
+<p align="center">
+  <a href="docs/设置.png"><img src="docs/设置.png" width="368" alt="Mac-Einstellungen mit Ordnerauswahl und automatischer Bereinigung unter Dateien und Ablage"></a>
+</p>
+
+### Manuell oder automatisch aufräumen
+
+Zum manuellen Aufräumen verschiebst du entbehrliche Dateien im Speicherordner in den Papierkorb. Video, markierte Bilder, Erläuterungen und Bearbeitungsdaten einer Aufnahme tragen denselben Dateinamensanfang. Prüfe vor dem Löschen, welche Dateien zusammengehören.
+
+**Die automatische Bereinigung ist zunächst ausgeschaltet.** Aktiviere „整批拖出或关闭托盘后清理临时原件“ (Temporäre Originale nach dem Ziehen der Sammlung oder Schließen der Ablage entfernen) und speichere die Einstellungen. Neue Aufnahmen landen im temporären Ordner. Beim Schließen der Ablage oder regulären Beenden der App werden diese temporären Dateien entfernt. Vorhandene Dateien unter „已保留“ (Aufbewahrt) bleiben erhalten.
+
+Auf dem Mac werden temporäre Originale auch nach erfolgreicher Übergabe der gesamten Sammlung entfernt, wenn die Ablage nicht angeheftet ist. Hefte sie vor dem Ziehen an, um weiterzuarbeiten. Unter Windows bleibt die Ablage nach der Übergabe offen. Die Bereinigung greift beim Schließen. Bereits versendete Anhänge werden dadurch nicht zurückgerufen.
+
+[Standardordner und Begleitdateien](#wo-liegen-die-dateien) · [Details zur Bereinigung](docs/Anleitung.de.md#speicherorte-und-bereinigung)
+
+## Tipps zur Bedienung
+
+Halte während einer Scroll- oder Bildschirmaufnahme eine der Zifferntasten **1–5** gedrückt und ziehe mit der Maus, um einen farbigen Rahmen zu zeichnen. Während der Videoaufnahme bedienst du die Seite per Klick und zeichnest durch Ziehen. Um etwa den Abspielregler eines Videos zu verschieben, halte beim Ziehen auf dem Mac die **Wahltaste (Option)** gedrückt, unter Windows die **linke Alt-Taste** oder die **Leertaste**. Unter Windows kannst du mit der Leertaste auch direkt in der darunterliegenden App scrollen, falls die App auf normales Scrollen nicht reagiert.
+
+Das automatische Anhalten und die kurze Objektverfolgung gibt es nur auf dem Mac. Wähle zum Anhalten in der Mac-Menüleiste „打开网页或视频讲解…“ (Webseite oder Video zum Kommentieren öffnen) oder verwende die mitgelieferte Chrome-Erweiterung. Das Anhalten und Fortsetzen wurde auf einer realen interaktiven Webseite mit einer Rotationsanimation getestet. Welche Inhalte sich steuern lassen und wie du die Verbindung herstellst, erfährst du unter [Bildschirmaufnahme mit Kommentar](docs/Anleitung.de.md#bildschirmaufnahme-mit-kommentar). Unter Windows kannst du die Wiedergabe selbst anhalten, bevor du zeichnest.
 
 ## Installation und Aufruf
+
+### macOS
+
+Die zweite Version v0.2.0 läuft auf Macs mit Apple-Chip ab macOS 26. Lade `Screen-Annotation-v0.2.0-mac-arm64.zip` herunter, entpacke die Datei und verschiebe „屏幕批注.app“ in den Ordner „Programme“. Öffne die App per Doppelklick. Die chinesische Anleitung „屏幕批注使用说明.html“ lässt sich offline lesen, wenn sie neben dem Ordner `docs` liegt. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe die Downloadquelle oder erstelle die App aus dem Quellcode.
+
+Öffne über das App-Symbol in der Mac-Menüleiste „设置…“ (Einstellungen) und erteile die angeforderten Berechtigungen für Bildschirmaufnahme und Bedienungshilfen. Das Mikrofon benötigst du erst für gesprochene Kommentare. Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Control + S (⌃S)**.
+
+Damit der Kurzbefehl auch nach dem Beenden der App funktioniert, beende zuerst die Hauptanwendung und öffne „启用退出后快捷键.command“ im entpackten Ordner per Doppelklick. Ein separates Hilfsprogramm startet dann bei deiner Anmeldung. Ohne diesen Helfer funktioniert der Kurzbefehl nur, solange die App läuft.
 
 ### Windows
 
@@ -37,54 +160,25 @@ Drücke vor der Aufnahme die **rechte Alt-Taste und die rechte Strg-Taste** glei
 
 Mit „关闭托盘并保留快捷键“ blendest du die schwebende Ablage aus und behältst den Kurzbefehl. Nach „退出屏幕批注“ (Beenden) musst du die EXE erneut starten. Im Notfall blendest du die Zeichenebene mit **Strg + Umschalt + F12** aus. Dabei können ungespeicherte Änderungen verloren gehen. Strg + Umschalt + Esc bleibt unter Windows dem Task-Manager vorbehalten.
 
-### macOS
-
-Die zweite Version v0.2.0 läuft auf Macs mit Apple-Chip ab macOS 26. Lade `Screen-Annotation-v0.2.0-mac-arm64.zip` herunter, entpacke die Datei und verschiebe „屏幕批注.app“ in den Ordner „Programme“. Öffne die App per Doppelklick. Die chinesische Anleitung „屏幕批注使用说明.html“ lässt sich offline lesen, wenn sie neben dem Ordner `docs` liegt. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe die Downloadquelle oder erstelle die App aus dem Quellcode.
-
-Öffne über das App-Symbol in der Mac-Menüleiste „设置…“ (Einstellungen) und erteile die angeforderten Berechtigungen für Bildschirmaufnahme und Bedienungshilfen. Das Mikrofon benötigst du erst für gesprochene Kommentare. Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Control + S (⌃S)**.
-
-Damit der Kurzbefehl auch nach dem Beenden der App funktioniert, beende zuerst die Hauptanwendung und öffne „启用退出后快捷键.command“ im entpackten Ordner per Doppelklick. Ein separates Hilfsprogramm startet dann bei deiner Anmeldung. Ohne diesen Helfer funktioniert der Kurzbefehl nur, solange die App läuft.
-
-## Welche Aufnahme passt zu deinem Vorhaben?
-
-| Was du zeigen möchtest | So gehst du vor | Ergebnis |
-| --- | --- | --- |
-| Eine Stelle oder einen Text auf der Oberfläche | Zeichne direkt auf dem Bildschirmfoto oder grenze den Bereich mit „截区域“ (Ausschnitt) ein. Klicke dann auf „完成“ (Fertig). | PNG mit Markierungen |
-| Einen ganzen Chatverlauf oder einen langen Text | Wähle „长截图“ (Scrollaufnahme), rahme den Text ein und klicke auf „开始长截图“ (Scrollaufnahme starten). Scrolle mit zwei Fingern oder dem Mausrad, halte zum Zeichnen an und scrolle dann weiter. | Ein zusammenhängendes langes PNG |
-| Eine Abfolge von Aktionen oder eine Animation | Wähle „录屏“ (Bildschirmaufnahme), aktiviere bei Bedarf das Mikrofon und klicke auf den roten Kreis. Sobald die Zeit läuft, kannst du den Ablauf zeigen und kommentieren. Beende die Aufnahme mit dem roten Quadrat. | WebM (Windows) oder MP4 (Mac), Bilder der Markierungen und Erklärungen mit Zeitangaben |
-
-Halte während einer Scroll- oder Bildschirmaufnahme eine der Zifferntasten **1–5** gedrückt und ziehe mit der Maus, um einen farbigen Rahmen zu zeichnen. Während der Videoaufnahme bedienst du die Seite per Klick und zeichnest durch Ziehen. Um etwa den Abspielregler eines Videos zu verschieben, halte beim Ziehen unter Windows die **linke Alt-Taste** oder die **Leertaste** gedrückt, auf dem Mac die **Wahltaste (Option)**. Unter Windows kannst du mit der Leertaste auch direkt in der darunterliegenden App scrollen, falls die App auf normales Scrollen nicht reagiert.
-
-Wenn der Bildinhalt während des Zeichnens stillstehen soll, pausiere die Wiedergabe unter Windows zuerst selbst. Das automatische Anhalten und die kurze Objektverfolgung gibt es nur auf dem Mac. Wähle zum Anhalten in der Mac-Menüleiste „打开网页或视频讲解…“ (Webseite oder Video zum Kommentieren öffnen) oder verwende die mitgelieferte Chrome-Erweiterung. Das Anhalten und Fortsetzen wurde auf einer realen interaktiven Webseite mit einer Rotationsanimation getestet. Welche Inhalte sich steuern lassen und wie du die Verbindung herstellst, erfährst du unter [Bildschirmaufnahme mit Kommentar](docs/Anleitung.de.md#bildschirmaufnahme-mit-kommentar).
-
 ## Wo liegen die Dateien?
 
-Öffne in „设置…“ (Einstellungen) den Bereich „文件与托盘“ (Dateien und Ablage) und klicke auf „打开文件夹“ (Ordner öffnen). Standardmäßig bleiben die Originale auch nach dem Schließen der Ablage erhalten. Unter **Windows** kannst du diesen Pfad direkt in die Adressleiste des Explorers einfügen.
-
-```text
-%APPDATA%\screen-annotation-preview\annotation-tray\已保留
-```
-
-Drücke auf dem **Mac** im Finder **Command + Shift + G** und füge diesen Pfad ein.
+Öffne in „设置…“ (Einstellungen) den Bereich „文件与托盘“ (Dateien und Ablage) und klicke auf „打开文件夹“ (Ordner öffnen). Standardmäßig bleiben die Originale auch nach dem Schließen der Ablage erhalten. Drücke auf dem **Mac** im Finder **Command + Shift + G** und füge diesen Pfad ein.
 
 ```text
 ~/Library/Application Support/screen-annotation-preview/annotation-tray/已保留/
 ```
 
-Für eine Aufnahme legt die App neben dem Video die markierten JPG-Bilder, die Erklärungen und die Bearbeitungsdaten ab. Unter Windows enden die Begleitdateien auf `.webm.md` und `.webm.json`, auf dem Mac auf `.mp4.md` und `.mp4.json`. Sichere die zusammengehörigen Dateien gemeinsam. Bei aktivierter automatischer Bereinigung ändern sich Speicherort und Aufbewahrungsdauer neuer Aufnahmen. Einzelheiten findest du unter [Speicherorte und Bereinigung](docs/Anleitung.de.md#speicherorte-und-bereinigung).
+Unter **Windows** kannst du diesen Pfad direkt in die Adressleiste des Explorers einfügen.
+
+```text
+%APPDATA%\screen-annotation-preview\annotation-tray\已保留
+```
+
+Für eine Aufnahme legt die App neben dem Video die markierten JPG-Bilder, die Erklärungen und die Bearbeitungsdaten ab. Auf dem Mac enden die Begleitdateien auf `.mp4.md` und `.mp4.json`, unter Windows auf `.webm.md` und `.webm.json`. Sichere die zusammengehörigen Dateien gemeinsam. Bei aktivierter automatischer Bereinigung ändern sich Speicherort und Aufbewahrungsdauer neuer Aufnahmen. Einzelheiten findest du unter [Speicherorte und Bereinigung](docs/Anleitung.de.md#speicherorte-und-bereinigung).
 
 ## Aus dem Quellcode starten
 
 Für beide Systeme brauchst du Node.js ab Version 22.12 und npm. Öffne ein Terminal im Projektordner.
-
-### Windows x64
-
-```sh
-npm ci
-npm run dist:win
-```
-
-Das portable ZIP-Archiv entsteht im Ordner `release/`. Zum Entwickeln startest du die App nach `npm ci` mit `npm start`.
 
 ### Mac mit Apple-Chip
 
@@ -98,6 +192,15 @@ npm start
 ```
 
 Mit `npm run dist` erstellst du unter `release/` das Paket für Macs mit Apple-Chip. Es enthält die Offline-Anleitung, die Skripte zum Aktivieren und Deaktivieren des Kurzbefehl-Helfers und die optionale Chrome-Erweiterung. Beim Erstellen des Pakets wird der Helfer nicht installiert. Die Systemberechtigungen bleiben unverändert.
+
+### Windows x64
+
+```sh
+npm ci
+npm run dist:win
+```
+
+Das portable ZIP-Archiv entsteht im Ordner `release/`. Zum Entwickeln startest du die App nach `npm ci` mit `npm start`.
 
 ## Lizenz
 

@@ -20,6 +20,32 @@ app.on("browser-window-created",(_e,w)=>{
     if(info.level==="error")console.error(info.message.slice(0,250));
   });
 });
+// Observe Chromium's capture decisions without changing the selected source.
+const capture=require(path.join(root,"windows-recording.cjs"));
+const install=capture.installDisplayCapture;
+capture.installDisplayCapture=(session,desktop,current)=>{
+  const observe={
+    setDisplayMediaRequestHandler(fn) {
+      session.setDisplayMediaRequestHandler((req,reply)=>{
+        console.log("Display request",req.videoRequested,req.audioRequested,req.userGesture,"current frame",req.frame === current()?.frame);
+        return fn(req,value=>{console.log("Source returned",!!value?.video);reply(value);});
+      });
+    },
+    setPermissionRequestHandler(fn) {
+      session.setPermissionRequestHandler((wc,kind,reply,details)=>fn(wc,kind,result=>{
+        console.log("Permission request",kind,result);reply(result);
+      },details));
+    },
+    setPermissionCheckHandler(fn) {
+      session.setPermissionCheckHandler((...args)=>{
+        const allowed=fn(...args);
+        if(["display-capture","media"].includes(args[1]))console.log("Permission check",args[1],allowed);
+        return allowed;
+      });
+    }
+  };
+  return install(observe,desktop,current);
+};
 require(path.join(root,"main.cjs"));
 const find=kind=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith("?kind="+kind));
 async function until(fn,label) {
@@ -54,6 +80,7 @@ async function run(){
         throw error;
       }
     };
+    true;
   }`);
   const click = async selector => {
     const [x,y] = await evaluate(`(()=>{const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return [Math.round(b.x+b.width/2),Math.round(b.y+b.height/2)]})()`);

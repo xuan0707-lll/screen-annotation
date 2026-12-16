@@ -72,13 +72,11 @@ The app stitches the views together automatically. 已截 (Captured) shows the c
 
 ### Save and review the result
 
-Click 完成长截图 (Finish scrolling capture) to save the annotated PNG to the tray. Open its thumbnail to zoom in or copy the whole image. The preview below shows an underline on line 004 and a red box on line 012.
+Click 完成长截图 (Finish scrolling capture) to save the annotated PNG to the tray. Open its thumbnail to zoom in or copy the whole image. The full screenshot below spans lines 001–033. The red underline on line 004 and the red box on line 012 stay with the text marked while scrolling.
 
 <p align="center">
-  <a href="docs/批量截图预览.png"><img src="docs/批量截图预览.png" width="840" alt="An annotated scrolling screenshot in the tray preview with zoom and copy controls"></a>
+  <a href="docs/长截屏实例.png"><img src="docs/长截屏实例.png" width="840" alt="Full scrolling screenshot of storyboard notes, lines 001–033, with a red underline on line 004 and a red box on line 012"></a>
 </p>
-
-[Open the full scrolling screenshot](docs/长截屏实例.png)
 
 **Save before scrolling back up.** Once the app realigns the page, it trims the image and annotations below the bottom of the current view.
 
@@ -98,7 +96,7 @@ Open the dialog for another screenshot if you need to show what happens after a 
 
 ### Review or delete items in the floating tray
 
-The count at the top includes every item, while the tray shows the two latest thumbnails. In the example below, 3 项 means three items. Open a thumbnail and use the arrows to browse the batch. The “2 / 3” in the preview above indicates the second item of three.
+The count at the top includes every item, while the tray shows the two latest thumbnails. In the example below, 3 项 means three items. Open a thumbnail and use the arrows to browse the batch. In the [tray preview](docs/批量截图预览.png), “2 / 3” at the bottom left means you’re viewing the second item of three.
 
 <p align="center">
   <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="560" alt="Three items in the floating tray with two visible thumbnails and the settings and capture buttons"></a>

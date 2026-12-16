@@ -72,13 +72,11 @@ Die App setzt die Ausschnitte automatisch zusammen. „已截“ zeigt die bishe
 
 ### Ergebnis speichern und prüfen
 
-Mit „完成长截图“ (Scrollaufnahme abschließen) landet das kommentierte PNG in der Ablage. Öffne es zum Vergrößern oder Kopieren. In der Vorschau ist Zeile 004 unterstrichen und Zeile 012 rot eingerahmt.
+Mit „完成长截图“ (Scrollaufnahme abschließen) landet das kommentierte PNG in der Ablage. Öffne es zum Vergrößern oder Kopieren. Die vollständige Scrollaufnahme unten zeigt die Zeilen 001 bis 033. Der rote Strich unter Zeile 004 und der rote Rahmen um Zeile 012 bleiben beim Scrollen an den markierten Textstellen.
 
 <p align="center">
-  <a href="docs/批量截图预览.png"><img src="docs/批量截图预览.png" width="840" alt="Vorschau der Scrollaufnahme mit Markierungen und Schaltflächen zum Vergrößern und Kopieren"></a>
+  <a href="docs/长截屏实例.png"><img src="docs/长截屏实例.png" width="840" alt="Vollständige Scrollaufnahme der Storyboard-Notizen von Zeile 001 bis 033 mit einer roten Linie unter Zeile 004 und einem roten Rahmen um Zeile 012"></a>
 </p>
-
-[Vollständige Scrollaufnahme öffnen](docs/长截屏实例.png)
 
 **Speichere die Aufnahme vor dem Zurückscrollen.** Sobald die App den Ausschnitt wieder zuordnet, schneidet sie das Bild samt Markierungen unterhalb des sichtbaren Bereichs ab.
 
@@ -98,7 +96,7 @@ Für ein weiteres Bild kannst du den Dialog öffnen, der nach dem Klick erschein
 
 ### Aufnahmen in der schwebenden Ablage prüfen und löschen
 
-Die Zahl oben gibt den Gesamtbestand an. Darunter erscheinen die beiden jüngsten Vorschaubilder. „3 项“ bedeutet hier drei Einträge. Öffne ein Bild und blättere mit den Pfeilen durch die Sammlung. „2 / 3“ in der Vorschau oben steht für das zweite von drei Bildern.
+Die Zahl oben gibt den Gesamtbestand an. Darunter erscheinen die beiden jüngsten Vorschaubilder. „3 项“ bedeutet hier drei Einträge. Öffne ein Bild und blättere mit den Pfeilen durch die Sammlung. In der [Vorschau der Ablage](docs/批量截图预览.png) zeigt „2 / 3“ unten links an, dass du das zweite von drei Bildern siehst.
 
 <p align="center">
   <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="560" alt="Schwebende Ablage mit drei Einträgen, zwei Vorschaubildern und den Schaltflächen für Einstellungen und Aufnahme"></a>

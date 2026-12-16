@@ -11,6 +11,20 @@ const notes = require("../recording-notes.cjs");
 const point = (time, shape="box") => ({kind:"mark",shape,time});
 const segment = (start,end,number=1) => ({kind:"range",start,end,number});
 const speech = (start,end,text) => ({start,end,text});
+// Windows grants access through inherited NTFS ACLs. Node synthesizes mode
+// bits there, so inspect the actual inherited file access rules instead.
+async function checkPermissions(file) {
+  const stat=await fs.stat(file);
+  assert(stat.isFile());
+  if (process.platform!=="win32") return assert.equal(stat.mode & 0o077,0);
+  const result=require("node:child_process").execFileSync("powershell.exe",[
+    "-NoProfile","-NonInteractive","-Command",
+    '$ErrorActionPreference="Stop"; $acl=Get-Acl -LiteralPath $env:NOTES_FILE; ' +
+    'if ($acl.AreAccessRulesProtected -or !$acl.Access.Count) {throw "Missing inherited ACL"}; ' +
+    'if (@($acl.Access | Where-Object { -not $_.IsInherited }).Count) {throw "Unexpected explicit access grant"}; "inherited"'
+  ],{encoding:"utf8",windowsHide:true,env:{...process.env,NOTES_FILE:file}});
+  assert.equal(result.trim(),"inherited");
+}
 async function sample(t) {
   const dir=await fs.mkdtemp(path.join(__dirname,".notes-test-"));
   t.after(()=>fs.rm(dir,{force:true,recursive:true}));
@@ -119,7 +133,7 @@ test("file pair round-trips three edits, a deletion and a minute rollover withou
   assert.match(md,/1:00\.000/);
   assert.doesNotMatch(md,/未关联口述|不要保留/);
   assert.equal(await fs.readFile(file,"utf8"),"仅用于核对原文件未更改");
-  for (const item of notes.companions(file)) assert.equal((await fs.stat(item)).mode & 0o077,0);
+  for (const item of notes.companions(file)) await checkPermissions(item);
   assert.deepEqual((await fs.readdir(path.dirname(file))).sort(),[file,file+".md",file+".json"].map(f=>path.basename(f)).sort());
 });
 test("asynchronous coordinator starts with a readable draft and only requests the microphone track",async t=>{
@@ -251,7 +265,7 @@ test("merged picture cards survive edits, link to matching exports and copy only
   assert.deepEqual(pictures,output.map(item=>path.join(path.dirname(file),item.name)));
   for (const [i,filename] of pictures.entries()) {
     assert.deepEqual(await fs.readFile(filename),output[i].data);
-    assert.equal((await fs.stat(filename)).mode & 0o077,0);
+    await checkPermissions(filename);
   }
   for (const removed of oldPictures.filter(file=>!pictures.includes(file))) {
     await assert.rejects(fs.stat(removed),{code:"ENOENT"});

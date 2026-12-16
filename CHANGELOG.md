@@ -2,6 +2,16 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.1 · 新增 Windows 便携版
+
+Windows 11 x64 和 Windows 10 x64 版本 2004（内部版本 19041）及以上可以下载使用。完整解压后运行 `Screen-Annotation.exe`，按 Ctrl + S 调起，选长截图可以边滚动边圈画。按住左 Alt 或空格能临时操作原窗口，按 Ctrl + Shift + F12 可以紧急收起。
+
+录屏支持选择区域，麦克风和系统声音可分别开启。成片为 WebM，回看时能看到每处标记的截图与时间，可以手动补充讲解。自动转写、目标跟踪和网页或视频的自动暂停仍为 Mac 版功能。Windows 便携版尚未签名，详见[发布页与校验值](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1)和[Windows 使用指南](docs/使用说明.md#windows-快速上手)。
+
+Mac 继续使用 v0.2.0。当前没有面向 Windows ARM、32 位 Windows、Intel Mac、Linux、iOS、iPadOS 或 Android 的受支持版本。
+
 ## v0.2.0 · 录屏时边标边讲，回看时按图找需求
 
 第二版可以把一次演示整理成多条配图说明。你在画面上圈出一处，就可以慢慢讲清楚想改什么。直到下一笔开始，工具才把后面的口述分给下一张图。

@@ -2,7 +2,23 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-## v0.2.0 · Beim Aufnehmen markieren und erklären, später die passende Stelle im Bild finden
+[**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.1 · Erste Windows-Version
+
+Unter Windows 11 x64 und Windows 10 x64 ab Version 2004 (Build 19041) kannst du Bildschirmfotos markieren, lange Seiten beim Scrollen aufnehmen und Abläufe als Video festhalten. Mikrofon und Systemton kannst du nach Bedarf zuschalten. Entpacke das ganze ZIP-Archiv und starte `Screen-Annotation.exe` direkt im entpackten Ordner. Die Windows-Datei hat keine digitale Signatur. Die Prüfsumme findest du unter [Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1).
+
+Mit **Strg + S** öffnest du die Werkzeugleiste. Dieser systemweite Kurzbefehl belegt die übliche Tastenkombination zum Speichern in anderen Apps. Unter „设置… → 快捷键“ (Einstellungen → Kurzbefehle) kannst du eine andere Kombination wählen.
+
+Drücke die **rechte Alt-Taste und die rechte Strg-Taste** gleichzeitig, um den Modus zu wechseln. Im Videomodus startest du mit **Strg + Eingabetaste** und stoppst mit **Strg + Alt + Eingabetaste**. Für einen farbigen Rahmen hältst du eine Zifferntaste von **1 bis 5** gedrückt und ziehst mit der Maus. Mit gedrückter **linker Alt-Taste** oder **Leertaste** kannst du während der Scroll- oder Videoaufnahme die darunterliegende Anwendung direkt bedienen.
+
+Die WebM-Aufnahme enthält die eingezeichneten Markierungen. Für jede Markierung speichert die App zusätzlich das passende Bild und die Zeitangabe. In der Vorschau ergänzt du den Text von Hand. Automatische Transkription, Objektverfolgung und das automatische Anhalten von Webseiten und Videos bleiben der Mac-Version vorbehalten.
+
+Ein Rechtsklick auf das App-Symbol im Infobereich der Taskleiste öffnet das Menü. Wähle „关闭托盘并保留快捷键“, wenn du die Ablage schließen und die Tastenkombination weiterverwenden möchtest. Nach dem vollständigen Beenden musst du das Programm neu starten. **Strg + Umschalt + F12** blendet die Zeichenebene im Notfall aus. Strg + Umschalt + Esc bleibt unter Windows dem Task-Manager vorbehalten.
+
+Der Download für Macs mit Apple-Chip ab macOS 26 bleibt bei [Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0). Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Weitere Hinweise findest du unter [Installation und Aufruf](docs/Anleitung.de.md#installation-und-aufruf).
+
+## v0.2.0 · Mac-Aufnahmen kommentieren und einzelne Stellen anhand der Bilder wiederfinden
 
 Mit der zweiten Version kannst du aus einer einzigen Vorführung mehrere bebilderte Anmerkungen erstellen. Kreise eine Stelle ein und erkläre in Ruhe, was du ändern möchtest. Erst wenn du die nächste Markierung beginnst, ordnet die App deinen weiteren Kommentar dem nächsten Bild zu.
 

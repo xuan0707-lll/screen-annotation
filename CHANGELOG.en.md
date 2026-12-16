@@ -2,7 +2,23 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Deutsch](CHANGELOG.de.md)
 
-## v0.2.0 · Record a walkthrough and review feedback by screenshot
+[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.1 · First Windows release
+
+This release adds a portable build for Windows 10 x64 version 2004 (build 19041) or later and Windows 11 x64. The Mac download remains at v0.2.0 for Apple silicon running macOS 26 or later.
+
+Extract the entire Windows ZIP and run `Screen-Annotation.exe` from its folder. This build is unsigned. Check the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1) for the ZIP checksum and see the [Windows setup instructions](docs/Guide.en.md#windows) before opening it.
+
+Press **Ctrl + S** to open the capture toolbar. This global shortcut takes over the usual Save command in other apps. To change it, open 设置… → 快捷键 (Settings → Shortcuts).
+
+Use **right Alt + right Ctrl** to switch modes before capture. In recording mode, **Ctrl + Enter** starts the video and **Ctrl + Alt + Enter** stops it. You can draw while scrolling and hold **1–5** while dragging to draw a colored rectangle. Hold **left Alt** or **Space** when you need to drag something in the underlying app. Press **Ctrl + Shift + F12** to dismiss the overlay in an emergency. Windows reserves Ctrl + Shift + Esc for Task Manager.
+
+Windows recordings use WebM. You can record your microphone and computer audio together or separately. Each mark adds a screenshot and a timestamp so you can replay that section and type a note. Automatic transcription, object tracking and automatic pausing of supported webpages and videos are Mac features.
+
+Right-click the app icon in the Windows system tray to open settings or restore a recent capture. Closing the floating tray leaves the shortcut active until you quit the app. For storage paths and file types, see [File locations and cleanup](docs/Guide.en.md#file-locations-and-cleanup).
+
+## v0.2.0 · Mac recording and review by screenshot
 
 The second release turns a single walkthrough into a series of illustrated notes. Circle something on the screen and take as long as you need to explain the change. When you start drawing the next mark, the app starts a new note with a fresh screenshot.
 

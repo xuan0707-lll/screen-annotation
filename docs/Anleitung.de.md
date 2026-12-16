@@ -17,7 +17,7 @@ Für die zweite Version v0.2.0 brauchst du einen Mac mit Apple-Chip und macOS 26
 Mit der Berechtigung „屏幕录制“ (Bildschirmaufnahme) kann die App Bildschirminhalte aufnehmen. „辅助功能“ (Bedienungshilfen) ermöglicht es ihr, beim Aufnehmen zwischen einem Klick und einer Zeichenbewegung zu unterscheiden. Die Berechtigung „麦克风“ (Mikrofon) brauchst du für gesprochene Kommentare. Folge den Anweisungen von macOS und öffne die App erneut. Ob die Freigaben aktiv sind, siehst du oben in den Einstellungen. Das folgende Beispiel zeigt eine mögliche Konfiguration. Die Tonoptionen kannst du anpassen.
 
 <p align="center">
-  <a href="设置.png"><img src="设置.png" width="368" alt="Einstellungen für Berechtigungen, Kurzbefehle, Aufnahme und Kommentar sowie Dateien und Ablage"></a>
+  <a href="设置.png"><img src="设置.png" width="495" alt="Einstellungen für Berechtigungen, Kurzbefehle, Aufnahme und Kommentar sowie Dateien und Ablage"></a>
 </p>
 
 ### Mac-Hilfsprogramm für den Kurzbefehl nach dem Beenden
@@ -131,7 +131,7 @@ Nach einem Bildschirmfoto oder einer Videoaufnahme zeigt die schwebende Ablage d
 Hast du die Ablage geschlossen oder die App neu gestartet, wähle im selben Menü „找回最近的录屏“ (letzte Bildschirmaufnahme zurückholen) oder „找回最近的截图“ (letztes Bildschirmfoto zurückholen). Damit öffnest du jeweils die neueste noch vorhandene Datei der gewählten Art. Ältere Aufnahmen findest du im Speicherordner.
 
 <p align="center">
-  <a href="托盘.png"><img src="托盘.png" width="208" alt="Ein langes Bildschirmfoto und eine Bildschirmaufnahme während der Transkription in der Ablage"></a>
+  <a href="托盘.png"><img src="托盘.png" width="560" alt="Ein langes Bildschirmfoto und eine Bildschirmaufnahme während der Transkription in der Ablage"></a>
 </p>
 
 ### Welche Erklärung gehört zu welchem Bild?

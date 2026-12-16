@@ -101,8 +101,10 @@ Open the dialog for another screenshot if you need to show what happens after a 
 The count at the top includes every item, while the tray shows the two latest thumbnails. In the example below, 3 项 means three items. Open a thumbnail and use the arrows to browse the batch. The “2 / 3” in the preview above indicates the second item of three.
 
 <p align="center">
-  <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="248" alt="Three items in the floating tray with two visible thumbnails and the settings and capture buttons"></a>
+  <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="560" alt="Three items in the floating tray with two visible thumbnails and the settings and capture buttons"></a>
 </p>
+
+[Full scrolling screenshot (left)](docs/长截屏实例.png) · [Full recording review (right)](docs/录屏讲解预览.png)
 
 Right-click a thumbnail and choose 删除这张 (Delete this image) or 删除这段录屏 (Delete this recording). **This deletes the local originals immediately, bypassing the Trash or Recycle Bin.** Deleting a recording also removes its marked screenshots, notes and editing data.
 
@@ -121,7 +123,7 @@ By default, closing the tray leaves your files on the computer. Click the gear i
 Right-click the tray and choose 找回最近的截图 (Restore latest screenshot) or 找回最近的录屏 (Restore latest recording) to bring back the latest saved item of that type. Look in the save folder for older files.
 
 <p align="center">
-  <a href="docs/设置.png"><img src="docs/设置.png" width="368" alt="The Files and tray section of Mac Settings with the folder button and automatic cleanup switch"></a>
+  <a href="docs/设置.png"><img src="docs/设置.png" width="495" alt="The Files and tray section of Mac Settings with the folder button and automatic cleanup switch"></a>
 </p>
 
 ### Manual and automatic cleanup

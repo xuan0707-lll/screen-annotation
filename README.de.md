@@ -101,8 +101,10 @@ Für ein weiteres Bild kannst du den Dialog öffnen, der nach dem Klick erschein
 Die Zahl oben gibt den Gesamtbestand an. Darunter erscheinen die beiden jüngsten Vorschaubilder. „3 项“ bedeutet hier drei Einträge. Öffne ein Bild und blättere mit den Pfeilen durch die Sammlung. „2 / 3“ in der Vorschau oben steht für das zweite von drei Bildern.
 
 <p align="center">
-  <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="248" alt="Schwebende Ablage mit drei Einträgen, zwei Vorschaubildern und den Schaltflächen für Einstellungen und Aufnahme"></a>
+  <a href="docs/批量截图托盘.png"><img src="docs/批量截图托盘.png" width="560" alt="Schwebende Ablage mit drei Einträgen, zwei Vorschaubildern und den Schaltflächen für Einstellungen und Aufnahme"></a>
 </p>
+
+[Ganze Scrollaufnahme (links)](docs/长截屏实例.png) · [Aufnahme mit Erklärungen in voller Größe (rechts)](docs/录屏讲解预览.png)
 
 Klicke mit der rechten Maustaste auf ein Vorschaubild und wähle „删除这张“ (Dieses Bild löschen) oder „删除这段录屏“ (Diese Aufnahme löschen). **Die lokalen Originale werden direkt gelöscht, ohne in den Papierkorb zu gelangen.** Bei einer Aufnahme betrifft das auch die markierten Bilder, Notizen und Bearbeitungsdaten.
 
@@ -121,7 +123,7 @@ Standardmäßig bleiben die Dateien beim Schließen der Ablage auf dem Computer.
 Mit einem Rechtsklick auf die Ablage und „找回最近的截图“ (Letztes Bildschirmfoto wieder anzeigen) oder „找回最近的录屏“ (Letzte Aufnahme wieder anzeigen) holst du den jüngsten gespeicherten Eintrag des jeweiligen Typs zurück. Ältere Dateien findest du im Speicherordner.
 
 <p align="center">
-  <a href="docs/设置.png"><img src="docs/设置.png" width="368" alt="Mac-Einstellungen mit Ordnerauswahl und automatischer Bereinigung unter Dateien und Ablage"></a>
+  <a href="docs/设置.png"><img src="docs/设置.png" width="495" alt="Mac-Einstellungen mit Ordnerauswahl und automatischer Bereinigung unter Dateien und Ablage"></a>
 </p>
 
 ### Manuell oder automatisch aufräumen

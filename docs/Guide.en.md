@@ -17,7 +17,7 @@ Version 0.2.0, the second release, requires a Mac with Apple silicon running mac
 屏幕录制 (Screen Recording) lets the app capture the display. 辅助功能 (Accessibility) allows it to distinguish clicks from drawing gestures during scrolling capture and recording. Allow 麦克风 (Microphone) access when you want to record your voice. Follow the macOS prompts, reopen the app and check the status at the top of Settings. The screenshot shows one possible setup. Adjust the audio switches to suit your needs.
 
 <p align="center">
-  <a href="设置.png"><img src="设置.png" width="368" alt="The Settings window showing permissions, shortcuts, recording and narration, and file and tray options"></a>
+  <a href="设置.png"><img src="设置.png" width="495" alt="The Settings window showing permissions, shortcuts, recording and narration, and file and tray options"></a>
 </p>
 
 ### Mac shortcut after quitting
@@ -127,7 +127,7 @@ Open 屏幕批注, return to the webpage you want to record and click the extens
 After you finish a screenshot or stop recording, the tray shows the two most recent items. Open one and use the left and right arrows to browse the rest of the batch. To bring back the tray, choose 显示批注托盘 (Show annotation tray) from the Mac menu bar or the Windows system tray menu. If you closed the tray or restarted the app, use 找回最近的录屏 (Restore latest recording) or 找回最近的截图 (Restore latest screenshot) in the same menu. Each command restores the most recently saved item of that type. Look in the save folder for older files.
 
 <p align="center">
-  <a href="托盘.png"><img src="托盘.png" width="208" alt="A scrolling screenshot and a recording being transcribed appear side by side in the tray"></a>
+  <a href="托盘.png"><img src="托盘.png" width="560" alt="A scrolling screenshot and a recording being transcribed appear side by side in the tray"></a>
 </p>
 
 ### How marks and speech fit together

@@ -44,12 +44,27 @@ async function run(){
   await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".png")) && tray.isVisible() && !find("editor"),"saved still");
   console.log("PNG saved; tray restored");
   await open();
-  await evaluate("document.querySelector('[data-mode=long]').click()");
+  await evaluate(`{
+    const devices = navigator.mediaDevices;
+    const get = devices.getDisplayMedia.bind(devices);
+    devices.getDisplayMedia = async options => {
+      try { return await get(options); }
+      catch (error) {
+        console.error([error.name,error.message,"focused",document.hasFocus(),"active",navigator.userActivation.isActive].join(" "));
+        throw error;
+      }
+    };
+  }`);
+  const click = async selector => {
+    const [x,y] = await evaluate(`(()=>{const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return [Math.round(b.x+b.width/2),Math.round(b.y+b.height/2)]})()`);
+    for (const type of ["mouseDown","mouseUp"]) view.webContents.sendInputEvent({type,button:"left",x,y,clickCount:1});
+  };
+  await click("[data-mode=long]");
   await until(()=>evaluate("document.body.classList.contains('live-capture') && !document.getElementById('save').disabled"),"live long preview");
   console.log("Live scrolling source ready");
   await evaluate("document.querySelector('#back-to-modes').click()");
   await until(()=>evaluate("!document.body.classList.contains('live-capture')"),"close long preview");
-  await evaluate("document.querySelector('[data-mode=record]').click()");
+  await click("[data-mode=record]");
   await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.querySelector('#record-transport').hidden"),"video preview");
   await evaluate("document.getElementById('record-toggle').click()");
   await until(()=>evaluate("!document.getElementById('recording-status').hidden"),"recording");

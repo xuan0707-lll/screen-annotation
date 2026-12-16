@@ -24,6 +24,8 @@ jobs:
       - name: Test Windows input, media, recording and handoff
         run: node --test tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
       - name: Verify Windows runtime and build portable package
+        id: package
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).devDependencies.electron
@@ -37,6 +39,7 @@ jobs:
           $archive = (Get-ChildItem release/*-win-x64.zip).FullName
           Expand-Archive $archive -DestinationPath "$env:RUNNER_TEMP/unpacked"
       - name: Open the extracted EXE and check the global shortcut
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         shell: pwsh
         run: |
           $exe = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/Screen-Annotation.exe").FullName
@@ -57,6 +60,7 @@ jobs:
             Write-Host "Ready $($state.version) $($state.accelerator)"
           } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
       - name: Exercise the packaged editor on an isolated runner desktop
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         shell: pwsh
         run: |
           $env:TEST_WIN_APP = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/resources/app" -Directory).FullName

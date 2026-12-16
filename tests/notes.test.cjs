@@ -19,9 +19,9 @@ async function checkPermissions(file) {
   if (process.platform!=="win32") return assert.equal(stat.mode & 0o077,0);
   const result=require("node:child_process").execFileSync("powershell.exe",[
     "-NoProfile","-NonInteractive","-Command",
-    '$ErrorActionPreference="Stop"; $acl=Get-Acl -LiteralPath $env:NOTES_FILE; ' +
-    'if ($acl.AreAccessRulesProtected -or !$acl.Access.Count) {throw "Missing inherited ACL"}; ' +
-    'if (@($acl.Access | Where-Object { -not $_.IsInherited }).Count) {throw "Unexpected explicit access grant"}; "inherited"'
+    '$ErrorActionPreference="Stop"; $acl=[System.IO.File]::GetAccessControl($env:NOTES_FILE); $sid=[System.Security.Principal.SecurityIdentifier]; ' +
+    'if ($acl.AreAccessRulesProtected -or ($acl.GetAccessRules($false,$true,$sid).Count -lt 1)) {throw "Missing inherited ACL"}; ' +
+    'if ($acl.GetAccessRules($true,$false,$sid).Count) {throw "Unexpected explicit access grant"}; "inherited"'
   ],{encoding:"utf8",windowsHide:true,env:{...process.env,NOTES_FILE:file}});
   assert.equal(result.trim(),"inherited");
 }

@@ -105,7 +105,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     return loosePage;
   }
   let direction = 0, directionUntil = 0, scrollAt = -Infinity, reportedLoss = false, recordingSince;
-  let area, pendingRegion = false, audio = true, switchKey = "AltRight+MetaRight";
+  let area, pendingRegion = false, audio = true, switchKey = windows ? "AltRight+ControlRight" : "AltRight+MetaRight";
   let targets = new Map(), nativeSize, timer, keyHeld = new Set(), chordPressed = false;
   let longStarted = false, longRangeChosen = false, regionConfirmed = false;
   let mic = false, transcribe = !windows, transcriptMode = "full";
@@ -1020,8 +1020,8 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     if (event.isComposing || (event.target.matches("input, textarea") && event.code === "Space")) return;
     keyHeld.add(event.code);
     const codes = switchKey.split("+");
-    const rightChord = codes.includes("AltRight") && codes.includes("MetaRight");
-    const complete = rightChord ? codes.every(code => keyHeld.has(code)) :
+    const rightChord = codes.includes("AltRight") && codes.includes(windows ? "ControlRight" : "MetaRight");
+    const complete = rightChord ? codes.includes(event.code) && codes.every(code => keyHeld.has(code)) :
       codes.at(-1) === event.code && event.ctrlKey === codes.includes("Control") &&
       event.altKey === codes.includes("Alt") && event.shiftKey === codes.includes("Shift") &&
       event.metaKey === codes.includes("Meta");

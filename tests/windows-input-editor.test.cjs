@@ -47,7 +47,7 @@ function fixture(beginLive=async()=>{}){
   const tray={
     isWindows:true,isMac:false,image(cb){cb({source:"still"})},
     longStroke(){},recordCommand(){},inputRestored(){},finalizing(){},editorGeometry(){},
-    editorSettings(cb){cb({audio:false,microphone:true,transcribe:true})},
+    editorSettings(cb){cb({audio:false,microphone:true,transcribe:true,recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"})},
     cancel(){logs.canceled=true},beginLive,endLive(){},hasScrollAccess:async()=>true,
     frame:async()=>({bitmap:init(),serial:++serial,context:1,elapsed:0}),
     prepareMic:async()=>true,recordStart:async opts=>{logs.start=opts},
@@ -83,9 +83,9 @@ function fixture(beginLive=async()=>{}){
     timers.delete(index);
     await fn();
   }
-  function key(code,up=false){
+  function key(code,up=false,mods={}){
     for (const fn of keys[up?"keyup":"keydown"])fn({code,key:code,target:canvas,preventDefault(){},
-      stopImmediatePropagation(){},ctrlKey:false,altKey:false,shiftKey:false,metaKey:false});
+      stopImmediatePropagation(){},ctrlKey:false,altKey:false,shiftKey:false,metaKey:false,...mods});
   }
   function pointer(action,x,y){canvas["onpointer"+action]({clientX:x,clientY:y,pointerId:8,button:0})}
   function roll(y,buttons=0,wheelDeltaY){return canvas.emit("wheel",{buttons,clientX:240,clientY:240,deltaMode:0,wheelDeltaY,
@@ -170,4 +170,22 @@ test("Windows scrolling remains live during capture and exports a stitched image
   c.drawImage(out,0,0);
   const [r,,b]=c.getImageData(20,250,1,1).data;
   assert.ok(b>r+80,"the blue box remains anchored to original content");
+});
+
+test("Windows right Alt + right Ctrl cycles modes and Ctrl/Alt mirror Mac recording commands",async()=>{
+  const {get,logs,key,poll}=fixture();
+  function chord() {
+    key("AltRight");key("ControlRight");key("AltRight",true);key("ControlRight",true);
+  }
+  chord();await settle();
+  assert.match(get("save").textContent,/确认选区/);
+  chord();await settle();await poll();
+  assert.match(get("save").textContent,/开始长截图/);
+  chord();await settle();await poll();
+  assert.equal(get("record-transport").hidden,false);
+  key("Enter",false,{ctrlKey:true});await settle();
+  assert.ok(logs.start);
+  key("Enter",true);
+  key("Enter",false,{ctrlKey:true,altKey:true});await settle();
+  assert.ok(logs.stop);
 });

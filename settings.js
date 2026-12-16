@@ -11,8 +11,8 @@ function startSettings() {
     MetaRight:"右 Command", Shift:"Shift", Enter:"回车"};
   const windows = window.tray.isWindows;
   if (windows) {
-    Object.assign(defaults,{openKey:"Control+Alt+Digit4",switchKey:"Control+Shift+KeyM",recordStart:"Control+Enter",recordStop:"Control+Shift+Enter"});
-    Object.assign(keyLabels,{Control:"Ctrl",Alt:"Alt",Meta:"Win"});
+    Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"});
+    Object.assign(keyLabels,{Control:"Ctrl",ControlRight:"右 Ctrl",Alt:"Alt",AltRight:"右 Alt",Meta:"Win"});
     for (const id of ["auto-transcribe","transcript-mode"]) get(id).closest(".setting-row").hidden=true;
   }
   const shortcutLabel = key => !key ? "未设置" : key.split("+")
@@ -52,7 +52,7 @@ function startSettings() {
     const key=shortcutLabel(code);
     const hints = {
       persistent: `退出主程序后，仍可按 ${key} 调起。`,
-      app: windows ? "关闭托盘仍可调起，退出程序后需重新打开。紧急收起用 Ctrl + Shift + F12。" : "仅在程序运行时有效。需常驻时，请运行「启用退出后快捷键」。",
+      app: windows ? (code==="Control+KeyS" ? "运行时 Ctrl + S 会调起批注，占用其他应用的保存键。可在上方更换。紧急收起用 Ctrl + Shift + F12。" : "关闭托盘仍可调起，退出程序后需重新打开。紧急收起用 Ctrl + Shift + F12。") : "仅在程序运行时有效。需常驻时，请运行「启用退出后快捷键」。",
       inactive: "后台助手未运行，退出后快捷键会失效。请检查系统的登录项与扩展。",
       other: "快捷键指向另一份应用。请核对安装位置，重新启用助手。",
       unavailable: windows ? "快捷键未注册，请从任务栏通知区域打开或换一个组合键。" : "快捷键未注册，请从菜单栏打开或换一个组合键。"
@@ -131,7 +131,7 @@ function startSettings() {
         input.blur();
       } else if (field === "recordPause" && event.code === "Backspace") {
         settings[field] = "";
-      } else if (!windows && field === "switchKey" && ["AltRight","MetaRight"].every(code => held.has(code))) {
+      } else if (field === "switchKey" && defaults.switchKey.split("+").every(code => held.has(code))) {
         settings[field] = defaults.switchKey;
       } else if ((/^(?:Key[A-Z]|Digit[0-9]|F(?:[1-9]|1[0-2]))$/.test(event.code) || (field.startsWith("record") && event.code === "Enter")) &&
                  (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) {

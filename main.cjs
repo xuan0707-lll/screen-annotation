@@ -98,13 +98,13 @@ let winInput;
 const videoExtension = isWindows ? ".webm" : ".mp4";
 const defaults = {openKey:"Control+KeyS", switchKey:"AltRight+MetaRight", autoClean:false, audio:false, microphone:false, transcribe:true,
   transcriptMode:"full", toolbarEdge:"top", recordStart:"Meta+Enter", recordStop:"Alt+Meta+Enter", recordPause:""};
-if (isWindows) Object.assign(defaults,{openKey:"Control+Alt+Digit4",switchKey:"Control+Shift+KeyM",recordStart:"Control+Enter",recordStop:"Control+Shift+Enter",transcribe:false});
+if (isWindows) Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter",transcribe:false});
 let settings = {...defaults};
 const run = promisify(execFile);
 
 const isMac = process.platform === "darwin";
-const accelerator = isMac ? "Control+S" : "Control+Alt+4";
-const shortcutLabel = isMac ? "⌃S" : "Ctrl+Alt+4";
+const accelerator = "Control+S";
+const shortcutLabel = isMac ? "⌃S" : "Ctrl+S";
 const loginOptions = {args: ["--background"]};
 const captureURL = "local-screen-annotation-preview://capture";
 const screenPermissionMessage = "在系统设置的「隐私与安全性 → 录屏与系统录音」中允许「屏幕批注」，如果系统提供「退出并重新打开」，请选择它。";

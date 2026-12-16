@@ -56,6 +56,7 @@ jobs:
             }
             if (-not $ready) { throw 'Startup timed out' }
             $state = $ready.Substring(17) | ConvertFrom-Json
+            if ($state.accelerator -ne 'Control+S') { throw 'Unexpected default shortcut' }
             if (-not $state.native -or -not $state.ink -or -not $state.registered) { throw 'Global shortcut or native input not ready' }
             Write-Host "Ready $($state.version) $($state.accelerator)"
           } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }

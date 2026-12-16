@@ -88,9 +88,13 @@ function installDisplayCapture(session, desktopCapturer, current) {
   session.setPermissionRequestHandler((contents,kind,callback,details)=>{
     const active=current();
     if(kind==="display-capture")return callback(!!active && contents===active.contents && details.isMainFrame!==false);
-    const allow=kind==="media" && !!active?.microphone && contents===active.contents &&
-      details.isMainFrame!==false && details.mediaTypes?.length===1 && details.mediaTypes[0]==="audio";
-    callback(Boolean(allow));
+    // Electron 44 sends "media" before setDisplayMediaRequestHandler. The
+    // mediaTypes list contains hardware devices only, so display capture sends
+    // an empty list. Keep the display/frame checks above and never grant video.
+    if(kind!=="media" || !active || contents!==active.contents || details?.isMainFrame===false ||
+       !Array.isArray(details?.mediaTypes)) return callback(false);
+    const devices=details.mediaTypes;
+    callback(devices.length===0 || (devices.length===1 && devices[0]==="audio" && !!active.microphone));
   });
 }
 module.exports={firstBlock,openMovie,installDisplayCapture};

@@ -54,7 +54,7 @@ contextBridge.exposeInMainWorld("tray", {
   scroll: (y, x, point) => ipcRenderer.invoke("live-scroll", y, x, point),
   forwardClick: point => ipcRenderer.invoke("live-click", point),
   inputRestored: callback => ipcRenderer.on("live-input-restored", () => callback()),
-  passThrough: active => ipcRenderer.send("live-pass-through", active),
+  passThrough: (active,key) => ipcRenderer.send("live-pass-through", active, key === "AltLeft" ? key : "Space"),
   save: (png) => ipcRenderer.invoke("save", png),
   image: (listener) => ipcRenderer.on("screen-image", (_, source) => listener(source)),
   state: (listener) => {

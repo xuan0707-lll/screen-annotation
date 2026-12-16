@@ -89,8 +89,12 @@ async function run(){
   await click("[data-mode=long]");
   await until(()=>evaluate("document.body.classList.contains('live-capture') && !document.getElementById('save').disabled"),"live long preview");
   console.log("Live scrolling source ready");
-  await evaluate("document.querySelector('#back-to-modes').click()");
-  await until(()=>evaluate("!document.body.classList.contains('live-capture')"),"close long preview");
+  await evaluate("document.getElementById('save').click()");
+  await until(()=>evaluate("document.getElementById('save').textContent.includes('完成长截图')"),"long capture");
+  await evaluate("document.getElementById('save').click()");
+  await until(()=>fs.readdirSync(dir).filter(n=>n.endsWith(".png")).length>=2 && tray.isVisible() && !find("editor"),"saved long capture");
+  console.log("Long capture saved; tray restored");
+  await open();
   await click("[data-mode=record]");
   await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.querySelector('#record-transport').hidden"),"video preview");
   await evaluate("document.getElementById('record-toggle').click()");

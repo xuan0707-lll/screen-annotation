@@ -76,7 +76,11 @@ test("Windows: do not retry a rejected mouse-down or send a stray mouse-up",()=>
   assert.equal(posts.length,1);
   assert.equal(posts[0][1],0x201);
   assert.equal(input.isSpaceDown(),true);
+  api.key=vk=>vk===0xa4?0x8000:0;
+  assert.equal(input.isLeftAltDown(),true);
+  assert.equal(input.isSpaceDown(),false);
   api.key=()=>1;
+  assert.equal(input.isLeftAltDown(),false);
   assert.equal(input.isSpaceDown(),false);
 });
 

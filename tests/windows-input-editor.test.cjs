@@ -130,6 +130,11 @@ test("Windows recording distinguishes clicks, canceled drags and numbered stroke
   await roll(1,1);await roll(60);assert.deepEqual(logs.scroll,[[60,0]]);
   key("Space");await roll(80);key("Space",true);
   assert.deepEqual(logs.pass,[true,false]);
+  key("AltLeft",false,{altKey:true,ctrlKey:true});key("AltLeft",true);
+  key("AltRight");key("AltRight",true);
+  assert.deepEqual(logs.pass,[true,false]);
+  key("AltLeft",false,{altKey:true});await roll(75);key("AltLeft",true);
+  assert.deepEqual(logs.pass,[true,false,true,false]);
   assert.equal(logs.scroll.length,1);
   get("record-toggle").onclick();await settle();
   assert.equal(logs.stop.length,4);

@@ -624,7 +624,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       document.body.classList.toggle("live-capture", isLive());
       if (mode === "long") showMessage("默认截全屏，也可以框出正文再开始。");
       if (mode === "region") showMessage("拖出要截取的区域，然后确认选区。");
-      if (mode === "record") showMessage(windows ? "开始录屏后，单击操作，拖动画图。按住空格可直接操作原窗口。" : "单击操作，按住数字 1–5 拖动可以画彩色框。");
+      if (mode === "record") showMessage(windows ? "开始录屏后，单击操作，拖动画图。按住左 Alt 或空格可操作原窗口。" : "单击操作，按住数字 1–5 拖动可以画彩色框。");
       render();
     } catch (error) {
       showMessage(error.message);
@@ -752,7 +752,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       offsetBeforeArea = 0;
       scroll.update(frame, selectedArea(), 0, true);
       setControls();
-      showMessage(windows ? "滚轮或双指滚动，按住 1–5 拖动画彩框。按住空格可操作原窗口。" : "双指正常滑动，按住 1–5 拖动画彩框。");
+      showMessage(windows ? "滚轮或双指滚动，按住 1–5 拖动画彩框。按住左 Alt 或空格可操作原窗口。" : "双指正常滑动，按住 1–5 拖动画彩框。");
       return;
     }
     changing = true;
@@ -1038,14 +1038,16 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       else noteScroll(delta);
       const rect = selectedArea();
       void forwardScroll(delta, 0, {x:(rect.x+rect.width/2)/canvas.width, y:(rect.y+rect.height/2)/canvas.height});
-    } else if (isLive() && (!routing() || windows) && !pendingRegion && event.code === "Space") {
+    } else if (isLive() && (!routing() || windows) && !pendingRegion &&
+        (event.code === "Space" || (windows && (recording || longStarted) && event.code === "AltLeft" &&
+          !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.target.matches("input, textarea")))) {
       event.preventDefault();
       if (windows && (changing || drawing())) return;
       if (!passThrough) {
-        passThrough = true;
+        passThrough = event.code;
         noteScroll(0);
-        trayBridge.passThrough(true);
-        showMessage("松开空格继续批注");
+        trayBridge.passThrough(true,event.code);
+        showMessage(event.code==="AltLeft" ? "松开左 Alt 继续批注" : "松开空格继续批注");
       }
     } else if (mode === "record" && !event.isComposing && !event.repeat) {
       const binding = [
@@ -1062,7 +1064,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     keyHeld.delete(event.code);
     if (switchKey.includes(event.code) || event.key === "Alt" || event.key === "Meta" ||
         event.key === "Control" || event.key === "Shift") chordPressed = false;
-    if (event.code === "Space" && passThrough) {
+    if (event.code === passThrough) {
       scrollAt = performance.now();
       directionUntil = 0;
       passThrough = false;

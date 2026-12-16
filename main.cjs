@@ -869,7 +869,7 @@ ipcMain.handle("live-click", (event, point) => {
       ![point?.x,point?.y].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) return false;
   return relayInput("forwardClick",point);
 });
-ipcMain.on("live-pass-through", (event, enabled) => {
+ipcMain.on("live-pass-through", (event, enabled, key) => {
   const window = liveOwner;
   if (window?.safety.detached || window?.safety.suspended || inkOwner === window ||
       event.sender !== window?.webContents || typeof enabled !== "boolean") return;
@@ -877,10 +877,12 @@ ipcMain.on("live-pass-through", (event, enabled) => {
   spaceReleaseTimer = undefined;
   window.setIgnoreMouseEvents(enabled, {forward:true});
   if (!enabled) return;
-  window.blur();
+  const leftAlt = isWindows && key==="AltLeft";
+  // Keep Alt+Tab and the record-stop chord intact until an actual click.
+  if (!leftAlt) window.blur();
   // An actual click in the underlying app can take focus away before keyup.
   spaceReleaseTimer = setInterval(() => {
-    if ((winInput||nativeDrag)?.isSpaceDown()) return;
+    if (leftAlt ? winInput.isLeftAltDown() : (winInput||nativeDrag)?.isSpaceDown()) return;
     clearInterval(spaceReleaseTimer);
     spaceReleaseTimer = undefined;
     if (window !== liveOwner || inkOwner === window || window.isDestroyed() || !window.isVisible() ||

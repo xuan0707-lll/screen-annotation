@@ -6,7 +6,7 @@
 const GW_HWNDNEXT = 2, GWL_EXSTYLE = -20, WS_EX_TRANSPARENT = 0x20;
 const WM_MOUSEWHEEL = 0x020a, WM_MOUSEHWHEEL = 0x020e;
 const WM_LBUTTONDOWN = 0x0201, WM_LBUTTONUP = 0x0202, MK_LBUTTON = 1;
-const DWMWA_CLOAKED = 14, VK_SPACE = 0x20;
+const DWMWA_CLOAKED = 14, VK_SPACE = 0x20, VK_LMENU = 0xa4;
 
 function win32() {
   if (process.platform !== "win32" || process.arch !== "x64") {
@@ -81,8 +81,9 @@ function createWindowsInput({screen}, api = win32()) {
 
   return {
     hasScrollAccess: () => true,
-    // Queried only while the user explicitly holds Space to interact directly.
+    // Queried only while the user explicitly holds Space or left Alt to interact directly.
     isSpaceDown: () => !!(api.key(VK_SPACE) & 0x8000),
+    isLeftAltDown: () => !!(api.key(VK_LMENU) & 0x8000),
     forwardClick(handle, x, y) {
       const cursor = screen.getCursorScreenPoint();
       if (Math.hypot(cursor.x - x, cursor.y - y) > 12) return false;

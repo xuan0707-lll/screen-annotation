@@ -1,6 +1,6 @@
 {
   "name": "screen-annotation-preview",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "GPL-3.0-only",
   "main": "main.cjs",
@@ -12,13 +12,18 @@
     "prepack": "npm run build:native",
     "predist": "npm run build:native",
     "test:microphone": "sh tests/microphone.sh",
-    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs"
+    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs tests/windows-recording.test.cjs tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs",
+    "dist:win": "node scripts/package-windows.cjs"
   },
   "devDependencies": {
     "@electron/asar": "3.4.1",
     "@napi-rs/canvas": "0.1.100",
     "electron": "44.9.3",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "koffi": "3.5.0",
+    "resedit": "1.7.2",
+    "yazl": "3.3.1",
+    "unzipper": "0.12.5"
   },
   "build": {
     "appId": "local.inspiration.annotation.preview",
@@ -41,7 +46,11 @@
       "live-editor.js",
       "settings.js",
       "recording-notes.cjs",
-      "icons/TrayTemplate*.png"
+      "icons/TrayTemplate*.png",
+      "windows-input.cjs",
+      "windows-media.js",
+      "windows-editor.js",
+      "windows-recording.cjs"
     ],
     "mac": {
       "target": [
@@ -77,5 +86,5 @@
     },
     "buildVersion": "2612.16.2"
   },
-  "description": "给 AI 交代画面需求的 macOS 屏幕批注工具。可边滚动边批注长截图，也可边录边讲，按标记生成配图说明。"
+  "description": "给 AI 交代画面需求的桌面屏幕批注工具。可边滚动边批注长截图，也可边录边讲，按标记生成配图说明。"
 }

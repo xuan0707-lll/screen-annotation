@@ -2,7 +2,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
 
-const companions = file => path.extname(file) === ".mp4" ? [file + ".md", file + ".json"] : [];
+const companions = file => [".mp4",".webm"].includes(path.extname(file)) ? [file + ".md", file + ".json"] : [];
 const time = value => Math.max(0, Math.min(86400, Number.isFinite(Number(value)) ? Number(value) : 0));
 const jpeg = "data:image/jpeg;base64,";
 function validJPEG(value, limit) {
@@ -123,7 +123,7 @@ function attachSpeech(notes, lines) {
 // supplied by the renderer. The links and the exported bytes share one index.
 function exportRows(rows, file) {
   if (!file) return cleanRows(rows).map(row => ({...row,images:[]}));
-  const name = path.basename(file,".mp4");
+  const name = path.basename(file,path.extname(file));
   const stem = /^[\p{L}\p{N}_-]{1,60}$/u.test(name) ? name :
     "录屏-" + createHash("sha256").update(name).digest("hex").slice(0,16);
   let number = 0;

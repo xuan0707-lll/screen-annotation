@@ -1,0 +1,73 @@
+"use strict";
+// Only in the disposable GitHub-hosted Windows VM. No user audio, files or
+// images leave the runner. The public ZIP never contains this test harness.
+const {app, BrowserWindow, dialog}=require("electron");
+const path=require("node:path"),fs=require("node:fs");
+const assert=require("node:assert/strict");
+const {setTimeout:delay}=require("node:timers/promises");
+if(process.platform!=="win32" || process.env.RUNNER_ENVIRONMENT!=="github-hosted" || process.env.GITHUB_ACTIONS!=="true")
+  throw Error("Run only via Windows x64 CI");
+const work=fs.mkdtempSync(path.join(process.env.RUNNER_TEMP,"annotate-"));
+app.setPath("appData",work);
+app.setPath("userData",work);
+const root=process.env.TEST_WIN_APP;
+const timeout=setTimeout(()=>{console.error("editor harness timeout");app.exit(1);},75000);
+function fail(e){console.error(e.message || e);app.exit(1);}
+dialog.showErrorBox=(msg,details)=>fail(msg+" "+details);
+let view;
+app.on("browser-window-created",(_e,w)=>{
+  w.webContents.on("console-message",(_,info)=>{
+    if(info.level==="error")console.error(info.message.slice(0,250));
+  });
+});
+require(path.join(root,"main.cjs"));
+const find=kind=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith("?kind="+kind));
+async function until(fn,label) {
+  for(let i=0;i<100;i++){if(await fn())return;await delay(120);}
+  const message=view && !view.isDestroyed()?await evaluate("document.getElementById('mode')?.textContent"):"";
+  throw Error(label+" timed out "+message);
+}
+function evaluate(script){return view.webContents.executeJavaScript(script,true);}
+async function run(){
+  await until(()=>find("tray")?.isVisible(),"tray");
+  const tray=find("tray");
+  const dir=path.join(work,"screen-annotation-preview","annotation-tray","已保留");
+  async function open(){
+    await tray.webContents.executeJavaScript("window.tray.capture()",true);
+    await until(()=>find("editor")?.isVisible(),"editor");
+    view=find("editor");
+    await until(()=>evaluate("document.querySelector('#screen').width>300 && !!window.windowsEditor"),"capture");
+  }
+  await open();
+  await evaluate("document.getElementById('save').click()");
+  await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".png")) && tray.isVisible() && !find("editor"),"saved still");
+  console.log("PNG saved; tray restored");
+  await open();
+  await evaluate("document.querySelector('[data-mode=long]').click()");
+  await until(()=>evaluate("document.body.classList.contains('live-capture') && !document.getElementById('save').disabled"),"live long preview");
+  console.log("Live scrolling source ready");
+  await evaluate("document.querySelector('#back-to-modes').click()");
+  await until(()=>evaluate("!document.body.classList.contains('live-capture')"),"close long preview");
+  await evaluate("document.querySelector('[data-mode=record]').click()");
+  await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.querySelector('#record-transport').hidden"),"video preview");
+  await evaluate("document.getElementById('record-toggle').click()");
+  await until(()=>evaluate("!document.getElementById('recording-status').hidden"),"recording");
+  const send=event=>view.webContents.sendInputEvent(event);
+  send({type:"mouseDown",button:"left",x:180,y:220,clickCount:1});
+  for(let i=0;i<6;i++){await delay(50);send({type:"mouseMove",x:180+i*28,y:220+i*14,button:"left",modifiers:["leftButtonDown"]});}
+  send({type:"mouseUp",button:"left",x:320,y:290,clickCount:1});
+  await delay(1500);
+  await evaluate("document.getElementById('record-toggle').click()");
+  await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".webm.json")) && tray.isVisible(),"saved video and notes");
+  const movie=path.join(dir,fs.readdirSync(dir).find(n=>n.endsWith(".webm")));
+  const data=fs.readFileSync(movie);
+  assert.equal(data.readUInt32BE(),0x1a45dfa3);
+  assert(data.length>500);
+  const notes=JSON.parse(fs.readFileSync(movie+".json","utf8"));
+  console.log("WebM saved",data.length,"bytes; notes",notes.rows.length,"tray visible");
+  assert(notes.rows.length>0,"Missing gesture note");
+  assert(fs.readdirSync(dir).some(n=>n.endsWith(".jpg")),"Missing mark thumbnail");
+  clearTimeout(timeout);
+  app.exit(0);
+}
+app.whenReady().then(run).catch(fail);

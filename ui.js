@@ -560,6 +560,10 @@ function startTray() {
 function startEditor() {
   const editor = $("editor");
   const canvas = $("screen");
+  // Windows hit-tests layered windows by alpha. Keep the transparent live
+  // canvas receptive to pointer-down, including over selectable page text.
+  // A CSS background is never exported with the canvas pixels.
+  if (window.tray.isWindows) canvas.style.backgroundColor = "#00000001";
   const ctx = canvas.getContext("2d");
   const input = $("comment");
   const colors = [
@@ -839,6 +843,7 @@ function startEditor() {
     finishStill:finish, normalize:normalizeMarks, showMessage:liveMessage, commitText, truncateMarks,
     resetInk:()=>{marks.length=history.length=0;gesture=undefined;$("undo").disabled=true;live.inkChanged();},
     paint:(mark,context)=>drawMark(mark,metrics().scale,context),
+    drawing:()=>!!gesture,
     forceInk:()=>shape==="text" || erasing || !!held.size});
   inputReady=true;
 
@@ -968,12 +973,15 @@ function startEditor() {
     const start = point(event);
     if (!live.withinArea(start)) return;
     const digit=event.digit>=1 && event.digit<=5 ? colors[event.digit-1] : colors.find(item=>item.key===[...held].at(-1));
-    if(!erasing||digit)live.session.start();
+    const tapCandidate = window.tray.isWindows && live.recording() &&
+      !digit && !erasing && shape !== "text" && !live.session.armed();
+    if(!erasing||digit)live.session.start(tapCandidate);
     if (shape === "text" && !live.forceBox() && !digit && !erasing) { beginText(start); return; }
     const brush = shape === "mosaic" && live.isRecordingMode() ? "line" : shape;
     gesture = !digit && erasing && !live.acceptingArea() ? {id:event.pointerId, kind:"erase", end:start, before:[...marks]}
       : {id:event.pointerId, kind:(digit || live.forceBox()) ? "box" : brush, color:digit?.value ?? active.value, start, end:start, points:[]};
     gesture.beganAt=live.markTime();
+    if (tapCandidate) gesture.tap = {x:event.clientX,y:event.clientY};
     if (capturePointer) canvas.setPointerCapture(event.pointerId);
     if (gesture.kind==="erase") {
       eraseThrough(start, start);
@@ -1004,7 +1012,15 @@ function startEditor() {
     }
     gesture.end = position;
     gesture.points.push(position);
-    gesture.moved ||= Math.hypot(position.x - gesture.start.x, position.y - gesture.start.y) * metrics().scale > 4;
+    if (gesture.tap) {
+      // A moving page may shift the document coordinates between down and
+      // up. Classify a tap in fixed screen coordinates, in CSS pixels.
+      if (Math.hypot(event.clientX-gesture.tap.x, event.clientY-gesture.tap.y)>4) {
+        delete gesture.tap;
+        gesture.moved=true;
+        live.session.hold();
+      }
+    } else gesture.moved ||= Math.hypot(position.x - gesture.start.x, position.y - gesture.start.y) * metrics().scale > 4;
     paintGesture();
   }
   canvas.onpointermove = updateGesture;
@@ -1022,6 +1038,7 @@ function startEditor() {
     } else if (completed.moved) {
       if (completed.kind !== "box" || !live.onBox(completed)) addMark(completed);
     }
+    else if (completed.tap) void live.forwardTap(event.clientX,event.clientY);
     else if (live.recording()) addMark({...completed,kind:"pin"});
     else if (!live.isRecordingMode() && completed.kind === "line" && !live.acceptingArea()) beginText(completed.start);
     live.session.release();live.inkChanged();
@@ -1033,6 +1050,11 @@ function startEditor() {
     gesture = undefined;live.session.release();live.inkChanged();
     redraw();
   };
+  if (window.tray.isWindows) {
+    canvas.onlostpointercapture = event => {
+      if (gesture?.id === event.pointerId) canvas.onpointercancel();
+    };
+  }
 
   // Native input owns the stroke through release, even when the panel has no focus.
   window.tray.longStroke((phase, x, y, digit) => {
@@ -1112,6 +1134,7 @@ function startEditor() {
         if (!event.repeat) {
           live.session.hold();held.add(color.key);
           if(gesture && !gesture.moved && gesture.kind!=="erase"){
+            delete gesture.tap;
             gesture.kind="box";gesture.color=color.value;
           }
           selectColor(color);
@@ -1120,7 +1143,11 @@ function startEditor() {
     }
   });
   addEventListener("keyup", event => {if(held.delete(digitOf(event))){live.session.keyUp();live.inputLayoutChanged()}});
-  addEventListener("blur", () => {held.clear();live.inputLayoutChanged();});
+  addEventListener("blur", () => {
+    held.clear();
+    if(window.tray.isWindows && gesture)canvas.onpointercancel();
+    live.inputLayoutChanged();
+  });
   addEventListener("resize", () => { locateInput(); redraw(); });
   window.tray.image(({source, target}) => {
     receipt = target;

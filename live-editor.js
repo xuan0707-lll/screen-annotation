@@ -1,6 +1,8 @@
 "use strict";
 
-function annotationLive({canvas, marks, render, overlay, finishStill, normalize, showMessage, commitText, truncateMarks, resetInk, forceInk, paint}) {
+function annotationLive({canvas, marks, render, overlay, finishStill, normalize, showMessage, commitText, truncateMarks, resetInk, forceInk, paint, drawing}) {
+  const trayBridge = window.windowsEditor || window.tray;
+  const windows = Boolean(trayBridge.isWindows);
   const modeButtons = [...document.querySelectorAll("[data-mode]")].filter(node => node.tagName === "BUTTON");
   const fullButton = document.getElementById("capture-full");
   const pauseButton = document.getElementById("record-pause");
@@ -81,7 +83,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     return changed>previous.length*.10;
   }
   let mode = "still", running = false, changing = false, recording = false, closed = false;
-  let preparing=false, cancelStart=false;
+  let preparing=false, cancelStart=false, openingDisplay=false;
   let unmatchedSince = null, longSignature, pressedControl;
   // A mark on an unaligned frame belongs to that exact view, never to the
   // last good strip. Retain pixels only for views the user actually marks.
@@ -106,7 +108,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   let area, pendingRegion = false, audio = true, switchKey = "AltRight+MetaRight";
   let targets = new Map(), nativeSize, timer, keyHeld = new Set(), chordPressed = false;
   let longStarted = false, longRangeChosen = false, regionConfirmed = false;
-  let mic = false, transcribe = true, transcriptMode = "full";
+  let mic = false, transcribe = !windows, transcriptMode = "full";
   let pauseSince = null, pausedDuration = 0, recordEvents = [];
   let canForwardScroll, directLongInk;
   let wheelRemainder = {x:0, y:0};
@@ -163,13 +165,16 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     const key=mode==="record" && !typing ? JSON.stringify([bar,options]) : null;
     if(key && activeInk && activeLayout===key)return Promise.resolve(true);
     activeLayout=key;
-    return window.tray.longInput(bar,typing,options);
+    return trayBridge.longInput(bar,typing,options);
   }
   async function enableInk() {
+    // Windows keeps pointer capture on the editor canvas. Only finished
+    // clicks and wheel deltas are forwarded to another window.
+    if (windows) return true;
     directLongInk=await updateLongInput();
     activeInk=directLongInk;
     if(!directLongInk) {
-      await window.tray.longInput(null);
+      await trayBridge.longInput(null);
       setControls();
       showMessage("画笔未能接通。请点「允许圈画」检查屏幕批注的辅助功能权限。");
     }
@@ -177,7 +182,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   }
   async function releaseInk() {
     session.release();activeInk=false;pressedControl=null;activeLayout=null;
-    await window.tray.longInput(null);
+    if (!windows) await trayBridge.longInput(null);
   }
   const inputLayoutChanged = () => {
     if (routing() && activeInk) void updateLongInput().then(ok=>{if(!ok&&routing()&&activeInk) inputFailure();});
@@ -190,9 +195,9 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     setControls();
     showMessage("手势已断开，正在收起批注。");
     if(recording){
-      if(!stopPending)void stopRecording().finally(()=>window.tray.cancel());
+      if(!stopPending)void stopRecording().finally(()=>trayBridge.cancel());
     }else if(longStarted){
-      void saveLong().finally(()=>window.tray.cancel());
+      void saveLong().finally(()=>trayBridge.cancel());
     }
   }
   const layout = new ResizeObserver(inputLayoutChanged);
@@ -209,7 +214,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
 
   function setControls() {
     toolbar.dataset.mode = mode;
-    scrollPermission.hidden = !isLive() || (directLongInk!==false && canForwardScroll!==false);
+    scrollPermission.hidden = windows || !isLive() || (directLongInk!==false && canForwardScroll!==false);
     scrollPermission.textContent = "允许圈画";
     longProgress.hidden=mode!=="long"||!longStarted;
     if(!longProgress.hidden)showLength();
@@ -277,7 +282,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   }
 
   function submitTargets() {
-    window.tray.targets([...targets.values()]);
+    if (!windows) trayBridge.targets([...targets.values()]);
   }
 
   function locateTargets(results) {
@@ -324,7 +329,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   }
   function clearOverlay(){
     invalidateOverlay();
-    if(inkVisible)window.tray.recordMarks("");
+    if(inkVisible)trayBridge.recordMarks("");
     inkVisible=false;
   }
   // Never enqueue a screen-sized PNG per mouse event. There is at most
@@ -337,7 +342,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       if(!blob)throw new Error("PNG encoding failed");
       const bytes=new Uint8Array(await blob.arrayBuffer());
       if(epoch!==inkEpoch || closed)return;
-      window.tray.recordMarks(bytes);inkVisible=true;
+      trayBridge.recordMarks(bytes);inkVisible=true;
     }catch{
       // Canvas export can fail on a memory-constrained display. Retry
       // the latest state synchronously, not an obsolete bitmap.
@@ -355,10 +360,17 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       const layer=overlay(nativeSize);
       if(!layer){clearOverlay();return}
       lastInkRefresh=performance.now();
+      if (windows) {
+        // The Windows recorder composites in this renderer, so no PNG
+        // encoding or cross-process bitmap copy is needed.
+        trayBridge.recordMarks(layer);
+        inkVisible=true;
+        return;
+      }
       if(final){
         // Pause and stop must reach the native writer *after* the last
         // completed stroke. No outstanding blob may overwrite this frame.
-        window.tray.recordMarks(layer.toDataURL("image/png"));inkVisible=true;
+        trayBridge.recordMarks(layer.toDataURL("image/png"));inkVisible=true;
       }else void encodeInk(layer,inkEpoch);
     }catch(error){
       // Even a failed canvas allocation must not prevent recording stop.
@@ -447,8 +459,12 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     if (closed || !running) return;
     const start=performance.now();
     try {
-      const next = await window.tray.frame(hasFrame ? serial : undefined,lastContext);
-      if(!running || closed || !isLive())return;
+      if (windows && document.hidden && !recording) {
+        lastFrameClock=start;
+        return;
+      }
+      const next = await trayBridge.frame(hasFrame ? serial : undefined,lastContext);
+      if(!running || closed || !isLive()){next?.bitmap?.close?.();return}
       if(!next) {
         if(document.hidden)lastFrameClock=start;
         if(!hasFrame && start-lastFrameClock>7000)throw new Error("尚未取得实时画面，请检查屏幕批注的录屏权限。");
@@ -461,9 +477,11 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       }
       // Idle IPC replies keep the audio meter and clock current without decoding
       // a duplicate image. An app switch can still reuse the same frame serial.
-      if(hasFrame && serial!=null && next.serial===serial && next.context===lastContext)return;
+      if(hasFrame && serial!=null && next.serial===serial && next.context===lastContext){next.bitmap?.close?.();return}
       let image;
-      if (next.jpeg?.byteLength) {
+      if (next.bitmap) {
+        image=next.bitmap;
+      } else if (next.jpeg?.byteLength) {
         image=await createImageBitmap(new Blob([next.jpeg],{type:"image/jpeg"}));
       } else if (next.source) {
         image=new Image();
@@ -526,14 +544,14 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     } catch (error) {
       if (!closed) {
         if (recording) {
-          if (!stopPending && await stopRecording()) window.tray.cancel();
+          if (!stopPending && await stopRecording()) trayBridge.cancel();
           return;
         }
         if(longStarted && (hasLongContent() || marks.length))await saveLong();
-        window.tray.endLive();
+        trayBridge.endLive();
         running = false;longStarted=false;activeInk=false;
         console.error("屏幕采集已中断",error.message);
-        window.tray.cancel();
+        trayBridge.cancel();
       }
     } finally {
       // Tracking still polls independently of the JPEG preview. The idle
@@ -560,11 +578,14 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       const incomingLive = next === "long" || next === "record";
       if(!incomingLive && running){
         clearTimeout(timer);
-        window.tray.endLive(); running=false; hasFrame=false;
+        trayBridge.endLive(); running=false; hasFrame=false;
         resetInk(); scroll.reset();offsetBeforeArea=0;
       }
       if (!running && incomingLive) {
-        await window.tray.beginLive();
+        openingDisplay=true;
+        try { await trayBridge.beginLive(); }
+        finally { openingDisplay=false; }
+        if(closed)return;
         running = true;lastFrameClock=performance.now();
         void checkScrollAccess();
         setTimeout(poll, 0);
@@ -603,7 +624,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       document.body.classList.toggle("live-capture", isLive());
       if (mode === "long") showMessage("默认截全屏，也可以框出正文再开始。");
       if (mode === "region") showMessage("拖出要截取的区域，然后确认选区。");
-      if (mode === "record") showMessage("单击操作，按住数字 1–5 拖动可以画彩色框。");
+      if (mode === "record") showMessage(windows ? "开始录屏后，单击操作，拖动画图。按住空格可直接操作原窗口。" : "单击操作，按住数字 1–5 拖动可以画彩色框。");
       render();
     } catch (error) {
       showMessage(error.message);
@@ -630,7 +651,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     setControls();
     try {
       audioPopover.hidden=true; sound.setAttribute("aria-expanded","false");
-      if(mic && !await window.tray.prepareMic()){
+      if(mic && !await trayBridge.prepareMic()){
         showMessage("屏幕批注没有麦克风权限。请允许录入讲解，或点麦克风关闭后再录。");
         return;
       }
@@ -639,12 +660,12 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       if(!await enableInk() || cancelStart || closed)return;
       const rect = selectedArea();
       const inputs = {system:audio, microphone:mic, transcribe, transcriptMode};
-      await window.tray.recordStart(inputs, [rect.x / canvas.width, rect.y / canvas.height,
+      await trayBridge.recordStart(inputs, [rect.x / canvas.width, rect.y / canvas.height,
         rect.width / canvas.width, rect.height / canvas.height]);
       if(cancelStart || closed){
         // Closing while the native writer starts detaches the editor in
         // main immediately. Finish the pending request without rearming it.
-        if(!closed)await window.tray.recordStop([],0).catch(()=>{});
+        if(!closed)await trayBridge.recordStop([],0).catch(()=>{});
         return;
       }
       recordingSince = performance.now();lastLevel=recordingSince;
@@ -660,7 +681,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       showMessage(mic ? "录制已开始，说话时可以查看麦克风电平。" : "麦克风已关闭，这次不会录入讲解。");
       render();
     } catch (error) {
-      if(!recording)await releaseInk().catch(()=>window.tray.cancel());
+      if(!recording)await releaseInk().catch(()=>trayBridge.cancel());
       showMessage(error.message);
     } finally {
       preparing=false;
@@ -677,11 +698,11 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       // Native finalization also tears down the input tap. Never block
       // saving on an acknowledgement from the terminating input layer.
       void releaseInk().catch(error=>console.warn("释放画笔时出错",error.message));
-      await window.tray.recordStop(recordEvents,elapsedSeconds());
+      await trayBridge.recordStop(recordEvents,elapsedSeconds());
       showMessage("录屏已收进托盘。");
       return true;
     } catch (error) {
-      window.tray.cancel();
+      trayBridge.cancel();
       showMessage(error.message);
       return false;
     } finally {
@@ -714,7 +735,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       const saved = await stopRecording();
       changing = false;
       setControls();
-      if (saved) window.tray.cancel();
+      if (saved) trayBridge.cancel();
       return;
     }
     if (!longStarted) {
@@ -731,7 +752,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       offsetBeforeArea = 0;
       scroll.update(frame, selectedArea(), 0, true);
       setControls();
-      showMessage("双指正常滑动，按住 1–5 拖动画彩框。");
+      showMessage(windows ? "滚轮或双指滚动，按住 1–5 拖动画彩框。按住空格可操作原窗口。" : "双指正常滑动，按住 1–5 拖动画彩框。");
       return;
     }
     changing = true;
@@ -739,7 +760,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     const saved = await saveLong();
     changing = false;
     setControls();
-    if (saved) window.tray.cancel();
+    if (saved) trayBridge.cancel();
   }
 
   function hasLongContent() { return scroll.bottom - scroll.top > selectedArea().height; }
@@ -766,8 +787,8 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       scroll.draw(context);
       overlay(null, context, selectedArea().x, selectedArea().y + offsetBeforeArea + scroll.top);
       const result=combined.toDataURL("image/png");
-      for(const extra of extras)await window.tray.save(extra);
-      await window.tray.save(result);
+      for(const extra of extras)await trayBridge.save(extra);
+      await trayBridge.save(result);
       return true;
     } catch (error) { showMessage(error.message); return false; }
   }
@@ -780,7 +801,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     const paused = pauseSince === null;
     try {
       if(paused)flushInk(true);
-      await window.tray.recordPause(paused);
+      await trayBridge.recordPause(paused);
       if (paused) pauseSince = performance.now();
       else {
         pausedDuration += performance.now() - pauseSince;
@@ -802,7 +823,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     const event={id,kind:"mark", time, shape:mark.kind,label:mark.value ?? ""};
     recordEvents.push(event);
     // Anchor Vision to the still frame before allowing the page to move.
-    if(mark.kind==="box"||mark.kind==="ellipse")follow(mark);
+    if(!windows && (mark.kind==="box"||mark.kind==="ellipse"))follow(mark);
     try{session.capture(mark,event)}catch{showMessage("已记录时间，未能生成这张标记图。")}
     finally{session.release()}
   }
@@ -847,7 +868,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   }
 
   for (const button of modeButtons) {
-    button.hidden = !window.tray.isMac && ["long", "record"].includes(button.dataset.mode);
+    button.hidden = !windows && !trayBridge.isMac && ["long", "record"].includes(button.dataset.mode);
     button.onclick = () => void switchMode(button.dataset.mode);
   }
   save.onclick = recordToggle.onclick = () => void finish();
@@ -865,7 +886,12 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     ["session-mic", value => { mic = value; }],
     ["session-transcribe", value => { transcribe = value; }]
   ]) byId(id).onchange = event => { update(event.target.checked); setControls(); };
-  micButton.onclick = () => { mic = !mic; if (mic) transcribe = true; setControls(); };
+  if (windows) {
+    sound.title = "系统声音与麦克风";
+    byId("session-transcribe").closest("label").hidden = true;
+    audioPopover.querySelector("p").textContent = "麦克风可录入讲解，系统声音可录入电脑播放的声音。录完可在标记图下补充文字。";
+  }
+  micButton.onclick = () => { mic = !mic; if (mic && !windows) transcribe = true; setControls(); };
   sound.onclick = () => {
     audioPopover.hidden = !audioPopover.hidden;
     sound.setAttribute("aria-expanded", String(!audioPopover.hidden));
@@ -880,17 +906,17 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     const nearest = Object.keys(distances).sort((a,b) => distances[a]-distances[b])[0];
     dock(nearest);
     inputLayoutChanged();
-    window.tray.dockToolbar(nearest);
+    trayBridge.dockToolbar(nearest);
   };
   addEventListener("resize", () => {
     dock(edge);if(recording)session.resize();
   });
-  window.tray.editorGeometry(values => { safe = values; dock(edge); });
+  trayBridge.editorGeometry(values => { safe = values; dock(edge); });
   dock(edge);
   async function checkScrollAccess() {
     try {
-      canForwardScroll = await window.tray.hasScrollAccess();
-      if (routing() && !activeInk && canForwardScroll) await enableInk();
+      canForwardScroll = await trayBridge.hasScrollAccess();
+      if (!windows && routing() && !activeInk && canForwardScroll) await enableInk();
       if (isLive()) setControls();
     } catch (error) { if (isLive()) showMessage(error.message); }
   }
@@ -903,16 +929,16 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
         showMessage("请先保存本段，再从设置检查辅助功能权限。");
         return;
       }
-      if(!await window.tray.hasScrollAccess() || directLongInk===false){
-        await window.tray.openScrollPermission();return;
+      if(!await trayBridge.hasScrollAccess() || directLongInk===false){
+        await trayBridge.openScrollPermission();return;
       }
       directLongInk=undefined;
       await checkScrollAccess();
     } catch(error){showMessage(error.message);}
   };
   let deferredStop=false;
-  window.tray.recordCommand(key=>{
-    if(preparing && key==="stop"){cancelStart=true;window.tray.cancel();return}
+  trayBridge.recordCommand(key=>{
+    if(preparing && key==="stop"){cancelStart=true;trayBridge.cancel();return}
     if(!recording||stopPending)return;
     if(changing){
       if(key==="stop")deferredStop=true;
@@ -921,33 +947,48 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     if(key==="stop")void finish();
     if(key==="pause")void togglePause();
   });
-  window.tray.finalizing(()=>{
+  trayBridge.finalizing(()=>{
     indicator.textContent="正在保存…";running=false;clearTimeout(timer);
     invalidateOverlay();discardPreview();
   });
-  byId("editor-settings-button").onclick = () => window.tray.openSettings();
+  byId("editor-settings-button").onclick = () => trayBridge.openSettings();
 
+  let lastInputNotice=-Infinity;
+  function inputNotice(){
+    if(performance.now()-lastInputNotice<4000)return;
+    lastInputNotice=performance.now();
+    showMessage("这个窗口没有接收操作，按住空格可以直接操作它。");
+  }
+  async function forwardTap(x,y){
+    if(!windows || !recording || stopPending || passThrough || pauseSince!==null)return;
+    const point={x:x/innerWidth,y:y/innerHeight};
+    feedback(4,point.x,point.y);
+    try {
+      if(await trayBridge.forwardClick(point)!=="forwarded")inputNotice();
+    } catch { inputNotice(); }
+  }
   async function forwardScroll(y, x, point) {
     try {
-      const result = await window.tray.scroll(y, x, point);
+      const result = await trayBridge.scroll(y, x, point);
       if (result === "forwarded") {
         if (canForwardScroll !== true) {
           canForwardScroll = true;
           setControls();
         }
-      } else if (result === "needs-access") {
+      } else if (windows) inputNotice();
+      else if (result === "needs-access") {
         canForwardScroll = false;
         setControls();
         showMessage("允许直接滚动后可照常滑动。也可以按住空格临时操作原页面。");
       }
     } catch (error) { showMessage(error.message); }
   }
-  window.tray.editorSettings(settings => {
+  trayBridge.editorSettings(settings => {
     if(!routing()){
       audio=settings.audio;
-    mic = settings.microphone ?? false;
-    transcribe = settings.transcribe ?? true;
-    transcriptMode = settings.transcriptMode ?? "full";
+      mic = settings.microphone ?? false;
+      transcribe = !windows && (settings.transcribe ?? true);
+      transcriptMode = settings.transcriptMode ?? "full";
     }
     hotkeys = settings;
     switchKey = settings.switchKey ?? switchKey;
@@ -955,17 +996,24 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     setControls();
   });
   canvas.addEventListener("wheel", async event => {
-    if (!isLive() || routing() || passThrough || pendingRegion) return;
+    if (!isLive() || (routing() && !windows) || passThrough || pendingRegion || stopPending) return;
     event.preventDefault();
     event.stopPropagation();
+    if (windows && (event.buttons || changing || drawing())) return;
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
-    wheelRemainder.y += event.deltaY * multiplier;
-    wheelRemainder.x += event.deltaX * multiplier;
+    // Chromium's pixel distance for a physical wheel notch can differ from
+    // the 120 units expected by Win32. Preserve discrete ticks when available.
+    const wheelUnits=(delta,ticks)=> windows && delta && Number.isFinite(ticks) &&
+      ticks && ticks%120===0 && Math.abs(ticks)<=Math.abs(delta*multiplier)*3
+      ? Math.sign(delta)*Math.abs(ticks) : delta*multiplier;
+    wheelRemainder.y += wheelUnits(event.deltaY,event.wheelDeltaY);
+    wheelRemainder.x += wheelUnits(event.deltaX,event.wheelDeltaX);
     const y = Math.trunc(wheelRemainder.y), x = Math.trunc(wheelRemainder.x);
     wheelRemainder.y -= y;
     wheelRemainder.x -= x;
     if (!y && !x) return;
-    noteScroll(y);
+    if (windows) feedback(5,0,0,y);
+    else noteScroll(y);
     await forwardScroll(y, x, {x:event.clientX / innerWidth, y:event.clientY / innerHeight});
   }, {passive:false});
   addEventListener("keydown", event => {
@@ -977,23 +1025,26 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       codes.at(-1) === event.code && event.ctrlKey === codes.includes("Control") &&
       event.altKey === codes.includes("Alt") && event.shiftKey === codes.includes("Shift") &&
       event.metaKey === codes.includes("Meta");
-    if (window.tray.isMac && complete) {
+    if ((trayBridge.isMac || (windows && !event.target.matches("input, textarea"))) && complete) {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (!chordPressed && !event.repeat) cycle();
       chordPressed = true;
-    } else if (isLive() && !routing() && !pendingRegion && !event.target.matches("input, textarea") && ["ArrowDown","ArrowUp"].includes(event.code)) {
+    } else if (isLive() && (!routing() || windows) && !pendingRegion && !event.target.matches("input, textarea") && ["ArrowDown","ArrowUp"].includes(event.code)) {
       event.preventDefault();
+      if (windows && (changing || drawing())) return;
       const delta = event.code === "ArrowDown" ? 42 : -42;
-      noteScroll(delta);
+      if(windows)feedback(5,0,0,delta);
+      else noteScroll(delta);
       const rect = selectedArea();
       void forwardScroll(delta, 0, {x:(rect.x+rect.width/2)/canvas.width, y:(rect.y+rect.height/2)/canvas.height});
-    } else if (isLive() && !routing() && !pendingRegion && event.code === "Space") {
+    } else if (isLive() && (!routing() || windows) && !pendingRegion && event.code === "Space") {
       event.preventDefault();
+      if (windows && (changing || drawing())) return;
       if (!passThrough) {
         passThrough = true;
         noteScroll(0);
-        window.tray.passThrough(true);
+        trayBridge.passThrough(true);
         showMessage("松开空格继续批注");
       }
     } else if (mode === "record" && !event.isComposing && !event.repeat) {
@@ -1015,10 +1066,10 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       scrollAt = performance.now();
       directionUntil = 0;
       passThrough = false;
-      window.tray.passThrough(false);
+      trayBridge.passThrough(false);
     }
   });
-  window.tray.inputRestored(() => { passThrough = false; });
+  trayBridge.inputRestored(() => { passThrough = false; });
   addEventListener("blur", () => {
     keyHeld.clear();
     chordPressed = false;
@@ -1031,7 +1082,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   setControls();
 
   return {
-    finish, offset, onBox, useFrame, noteMark, placeNearToolbar, region: () => area,
+    finish, offset, onBox, useFrame, noteMark, placeNearToolbar, forwardTap, region: () => area,
     forceBox: () => pendingRegion,
     session,forget,recording:()=>recording,
     armTool:()=>session.hold(true),
@@ -1064,13 +1115,18 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     isRecordingMode: () => mode === "record",
     busy: () => changing || recording && pauseSince!==null,
     cancel: async () => {
+      if (windows && openingDisplay) {
+        closed=true;
+        trayBridge.cancel();
+        return;
+      }
       if(preparing){
-        if(!cancelStart){cancelStart=true;window.tray.cancel()}
+        if(!cancelStart){cancelStart=true;trayBridge.cancel()}
         return;
       }
       if (changing) return;
       if(recording)return finish();
-      window.tray.cancel();
+      trayBridge.cancel();
     },
     syncTargets: () => {
       for (const mark of marks) if (mark.target && !targets.has(mark.target)) {

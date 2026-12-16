@@ -1,0 +1,65 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'tests/windows*', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test Windows input, media, recording and handoff
+        run: node --test tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
+      - name: Verify Windows runtime and build portable package
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).devDependencies.electron
+          $zip = "electron-v$v-win32-x64.zip"
+          $expected = (Get-Content node_modules/electron/checksums.json -Raw | ConvertFrom-Json).$zip
+          Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$v/$zip" -OutFile "$env:RUNNER_TEMP/runtime.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/runtime.zip").Hash -ne $expected) { throw 'Incorrect Electron digest' }
+          Expand-Archive "$env:RUNNER_TEMP/runtime.zip" -DestinationPath node_modules/electron/dist
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = (Get-ChildItem release/*-win-x64.zip).FullName
+          Expand-Archive $archive -DestinationPath "$env:RUNNER_TEMP/unpacked"
+      - name: Open the extracted EXE and check the global shortcut
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/Screen-Annotation.exe").FullName
+          $log = "$env:RUNNER_TEMP/launch.log"
+          $proc = Start-Process -PassThru -FilePath $exe -ArgumentList '--startup-check' -RedirectStandardOutput $log
+          try {
+            for ($i=0; $i -lt 40; $i++) {
+              Start-Sleep -Milliseconds 500
+              if ($proc.HasExited) { throw "EXE stopped with code $($proc.ExitCode)" }
+              if (Test-Path $log) {
+                $ready = Get-Content $log | Where-Object { $_ -match '^ANNOTATION_READY ' }
+                if ($ready) { break }
+              }
+            }
+            if (-not $ready) { throw 'Startup timed out' }
+            $state = $ready.Substring(17) | ConvertFrom-Json
+            if (-not $state.native -or -not $state.ink -or -not $state.registered) { throw 'Global shortcut or native input not ready' }
+            Write-Host "Ready $($state.version) $($state.accelerator)"
+          } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
+      - name: Exercise the packaged editor on an isolated runner desktop
+        shell: pwsh
+        run: |
+          $env:TEST_WIN_APP = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/resources/app" -Directory).FullName
+          $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList 'tests/windows-desktop.cjs' -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
+          Get-Content "$env:RUNNER_TEMP/editor.log"
+          if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }

@@ -1,5 +1,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("tray", {
+  isWindows: process.platform === "win32",
+  windowsChunk: bytes => ipcRenderer.invoke("windows-chunk", bytes),
+  windowsAbort: () => ipcRenderer.invoke("windows-abort"),
   isMac: process.platform === "darwin",
   capture: () => ipcRenderer.send("capture"),
   openScreenSettings: () => ipcRenderer.send("open-screen-settings"),
@@ -44,7 +47,7 @@ contextBridge.exposeInMainWorld("tray", {
     Number.isInteger(context) && context >= 0 && context <= 0xffffffff ? context : undefined),
   prepareMic:()=>ipcRenderer.invoke("prepare-mic"),
   recordStart: (audio, bounds) => ipcRenderer.invoke("record-start", audio, bounds),
-  recordStop: (events,duration) => ipcRenderer.invoke("record-stop", events,duration),
+  recordStop: (events,duration,warning) => ipcRenderer.invoke("record-stop", events,duration,warning),
   recordPause: paused => ipcRenderer.invoke("record-pause", paused),
   recordMarks: image => ipcRenderer.send("record-marks", image),
   targets: targets => ipcRenderer.send("live-targets", targets),

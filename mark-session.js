@@ -55,6 +55,21 @@ function markSession({panel,copyPreview,paint,area,offset,safe,toolbar,layout,ac
     }
     return false;
   }
+  if (window.tray.isWindows) {
+    handle.style.touchAction="none";
+    handle.onpointerdown=e=>{
+      if(e.button!==0 || !e.isPrimary)return;
+      handle.setPointerCapture(e.pointerId);
+      control(8,handle,e.clientX,e.clientY);
+    };
+    handle.onpointermove=e=>{
+      if(handle.hasPointerCapture(e.pointerId))control(12,handle,e.clientX,e.clientY);
+    };
+    handle.onpointerup=e=>{
+      if(handle.hasPointerCapture(e.pointerId))control(9,handle,e.clientX,e.clientY);
+    };
+    handle.onlostpointercapture=()=>{drag=null};
+  }
   function release(){
     firstFrame=null;armed=down=false;
     if(!holding)return;
@@ -74,9 +89,12 @@ function markSession({panel,copyPreview,paint,area,offset,safe,toolbar,layout,ac
       if(ok){state.hidden=false;renderList()}
     }).catch(()=>{});
   }
-  function start(){
+  function start(deferHold=false){
     if(!active())return;
-    hold();down=true;
+    // On Windows, an unarmed down could still become a normal video click.
+    // Preserve the frame now and defer pausing until we see an actual stroke.
+    if(!deferHold)hold();
+    down=true;
     // Freeze only the evidence for this requirement, never replace the live
     // desktop. In an unconnected app the evidence belongs to pen-down time.
     const a=area();

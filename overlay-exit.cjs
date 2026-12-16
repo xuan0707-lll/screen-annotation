@@ -2,8 +2,7 @@
 
 // Attach to a single editor. The main process can always drop the input
 // surface without waiting for a renderer IPC or a video export to complete.
-function protectEditor(window, shortcuts, release, finalize) {
-  const escapeKey = "Control+Shift+Escape";
+function protectEditor(window, shortcuts, release, finalize, escapeKey = "Control+Shift+Escape") {
   let detached = false, suspended = false, finalized = false;
   // A blurred still/selection window must stop covering another app. Keep
   // its unsaved canvas alive and reopen it only on an explicit request.
@@ -44,7 +43,7 @@ function protectEditor(window, shortcuts, release, finalize) {
   window.on("unresponsive", dismiss);
   window.webContents.on("before-input-event", (event, input) => {
     if (input.type !== "keyDown" || input.isAutoRepeat || input.isComposing) return;
-    if ((input.code === "Escape" && input.control && input.shift && !input.alt && !input.meta) ||
+    if ((input.code === (escapeKey.endsWith("F12") ? "F12" : "Escape") && input.control && input.shift && !input.alt && !input.meta) ||
         (input.code === "KeyW" && input.meta && !input.control && !input.alt && !input.shift)) {
       event.preventDefault();
       dismiss();

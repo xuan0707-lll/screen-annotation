@@ -92,8 +92,13 @@ let quitting = false, quitRequested = false, exitWork;
 let settingsWindow, settingsFile, archive, editorDisplay, liveOwner, recordingFile;
 let settingsWrite = Promise.resolve();
 let spaceReleaseTimer, inkOwner;
+const isWindows = process.platform === "win32";
+const windowsRecording = isWindows ? require("./windows-recording.cjs") : null;
+let winInput;
+const videoExtension = isWindows ? ".webm" : ".mp4";
 const defaults = {openKey:"Control+KeyS", switchKey:"AltRight+MetaRight", autoClean:false, audio:false, microphone:false, transcribe:true,
   transcriptMode:"full", toolbarEdge:"top", recordStart:"Meta+Enter", recordStop:"Alt+Meta+Enter", recordPause:""};
+if (isWindows) Object.assign(defaults,{openKey:"Control+Alt+Digit4",switchKey:"Control+Shift+KeyM",recordStart:"Control+Enter",recordStop:"Control+Shift+Enter",transcribe:false});
 let settings = {...defaults};
 const run = promisify(execFile);
 
@@ -105,8 +110,8 @@ const captureURL = "local-screen-annotation-preview://capture";
 const screenPermissionMessage = "在系统设置的「隐私与安全性 → 录屏与系统录音」中允许「屏幕批注」，如果系统提供「退出并重新打开」，请选择它。";
 const trayWidth = 208;
 let trayWanted = false, trayRevision = 0, trayDisplayId;
-const acceleratorFor = code => code.replace(/Key|Digit/g,"").replace(/Meta/g,"Command").replace(/Alt/g,"Option").replace(/Enter/g,"Return");
-const displayKey = code => code.replace(/Control\+/g, "⌃").replace(/Shift\+/g,"⇧").replace(/Alt\+/g,"⌥").replace(/Meta\+/g,"⌘").replace(/Key|Digit/g,"");
+const acceleratorFor = code => isWindows ? code.replace(/Key|Digit/g,"").replace(/Meta/g,"Super") : code.replace(/Key|Digit/g,"").replace(/Meta/g,"Command").replace(/Alt/g,"Option").replace(/Enter/g,"Return");
+const displayKey = code => isWindows ? code.replace(/Control/g,"Ctrl").replace(/Meta/g,"Win").replace(/Key|Digit/g,"") : code.replace(/Control\+/g, "⌃").replace(/Shift\+/g,"⇧").replace(/Alt\+/g,"⌥").replace(/Meta\+/g,"⌘").replace(/Key|Digit/g,"");
 let openBinding;
 const liveBindings = new Set();
 const shortcutHome=path.join(app.getPath("userData"),"shortcut");
@@ -139,6 +144,7 @@ function ownsOpenKey(code) {
 }
 function registerOpen(code) {
   const name = acceleratorFor(code);
+  if(isWindows && name==="Control+Shift+F12")return false;
   const state = activeHelper();
   if (state) {
     // Carbon owns the binding for the entire login session, including
@@ -155,11 +161,11 @@ function registerOpen(code) {
   return true;
 }
 function retryOpenBinding() {
-  if (!isMac || quitRequested || (shortcut && ownsOpenKey(settings.openKey))) return;
+  if ((!isMac && !isWindows) || quitRequested || (shortcut && ownsOpenKey(settings.openKey))) return;
   if (registerOpen(settings.openKey)) {
     if (status.startsWith("快捷键")) status="";
   } else status="快捷键暂不可用，点这里截图。";
-  createMacMenu();
+  createAppMenu();
 }
 async function awaitBinding(key) {
   for(let n=0;n<35;n++){
@@ -245,7 +251,7 @@ function refresh(message = status) {
   if (tray && !tray.isDestroyed()) {
     if (!previewing) fitTray();
     const items = files.map(file => {
-      const video = path.extname(file) === ".mp4";
+      const video = path.extname(file) === videoExtension;
       const source = video ? pictures.get(file)?.[0] : file;
       if (source && !thumbnails.has(file)) {
         const image = nativeImage.createFromPath(source);
@@ -370,23 +376,25 @@ function removeHandoff(directory) {
 }
 
 // Handoffs are hard links. A chat may keep the original URL indefinitely.
-function createMacMenu() {
+function createAppMenu() {
   const closeItem = {label: "关闭托盘并保留快捷键", click: () => void closeTray()};
   if (!menuBar) {
-    const icon = nativeImage.createFromPath(path.join(__dirname, "icons", "TrayTemplate.png"));
-    icon.setTemplateImage(true);
+    let icon = nativeImage.createFromPath(path.join(__dirname, "icons", isWindows ? "Annotation.png" : "TrayTemplate.png"));
+    if(isWindows && icon.isEmpty()) icon=nativeImage.createFromPath(path.join(__dirname,"icons","TrayTemplate.png"));
+    if(isMac) icon.setTemplateImage(true);
     menuBar = new Tray(icon);
+    if(isWindows) menuBar.on("click",showTray);
   }
   menuBar.setToolTip(shortcut ? `屏幕批注 ${shortcut}` : `${displayKey(settings.openKey)} 注册失败，可从菜单框选`);
   menuBar.setContextMenu(Menu.buildFromTemplate([
     {label: shortcut ? `屏幕批注  ${shortcut}` : `快捷键 ${displayKey(settings.openKey)} 被占用，点此截图`, click: () => void capture()},
     {label: "紧急收起批注层", click: () => editor?.safety?.dismiss()},
-    {label: "打开网页或视频讲解…", click: () => {if(!editor&&!recordingFile)material.choose();}},
+    ...(isMac ? [{label: "打开网页或视频讲解…", click: () => {if(!editor&&!recordingFile)material.choose();}}] : []),
     {label: "显示批注托盘", click: showTray},
     ...recentMenu(),
     {label: "设置…", click: () => void showSettings()},
     closeItem,
-    {label: "录屏权限…", click: () => void openScreenSettings()},
+    ...(isMac ? [{label: "录屏权限…", click: () => void openScreenSettings()}] : []),
     {label: "登录时也启动主程序", type: "checkbox", enabled: app.isPackaged,
       checked: app.isPackaged && app.getLoginItemSettings(loginOptions).openAtLogin,
       click: item => {
@@ -426,9 +434,10 @@ async function openEditor(display, snapshot) {
   try {
     overlay = windowFor({
       ...bounds, ...(isMac ? {type:"panel"} : {}), frame: false, resizable: false, movable: false, alwaysOnTop: true,
-      skipTaskbar:true, fullscreenable:false, transparent:isMac, enableLargerThanScreen:isMac, acceptFirstMouse:isMac,
-      backgroundColor:isMac ? "#00000000" : "#16191f"
+      skipTaskbar:true, fullscreenable:false, transparent:isMac||isWindows, enableLargerThanScreen:isMac||isWindows, acceptFirstMouse:isMac,
+      backgroundColor:isMac||isWindows ? "#00000000" : "#16191f"
     });
+    if(isWindows){overlay.setContentProtection(true);overlay.setBounds(bounds);}
     editor = overlay;
     editorDisplay = display;
     overlay.on("closed", () => {
@@ -448,10 +457,11 @@ async function openEditor(display, snapshot) {
       if (liveOwner===overlay) {
         releaseSource();
         inkOwner=null;
-        nativeDrag.longInput();
+        nativeDrag?.longInput();
       }
     }, () => {
       if (liveOwner===overlay && recordingFile) {
+        if (isWindows) { stopFromMain(overlay); return; }
         // Stop the native writer directly, including when the renderer hangs.
         // The recording already contains the composited ink and microphone.
         if (!recordingFile.stopping)
@@ -461,7 +471,7 @@ async function openEditor(display, snapshot) {
         return;
       }
       overlay.destroy();
-    });
+    },isWindows ? "Control+Shift+F12" : "Control+Shift+Escape");
     overlay.webContents.setBackgroundThrottling(false);
     if (isMac) overlay.setAlwaysOnTop(true, "status");
     overlay.webContents.setIgnoreMenuShortcuts(true);
@@ -495,6 +505,7 @@ async function openEditor(display, snapshot) {
     overlay.webContents.send("editor-settings", settings);
     refresh("");
     if (overlay.isDestroyed() || overlay.safety.detached || quitRequested) return;
+    if(isWindows && !overlay.safety.registered)throw Error("紧急收起键 Ctrl + Shift + F12 被占用，请先关闭冲突的程序。");
     if(isMac && !overlay.safety.registered){
       throw new Error("紧急退出键 ⌃⇧Esc 被占用。请先收起另一处批注，再调起屏幕批注。");
     }
@@ -582,6 +593,7 @@ app.on("open-url", (event, input) => {
 ipcMain.on("request-state", event => { if (event.sender === tray?.webContents) refresh(); });
 ipcMain.on("capture", event => { if (event.sender === tray?.webContents) void capture(); });
 async function openScreenSettings() {
+  if (!isMac) return;
   try {
     await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
   } catch {
@@ -615,11 +627,12 @@ function settingsValues(candidate) {
   const recordStop = shortcutValue(candidate.recordStop, false, true);
   const recordPause = candidate.recordPause ? shortcutValue(candidate.recordPause, false, true) : "";
   const bindings = [openKey, switchKey, recordStart, recordStop, ...(recordPause ? [recordPause] : [])];
+  if(isWindows && bindings.includes("Control+Shift+F12"))throw Error("Ctrl + Shift + F12 是紧急收起键，请换一个组合。");
   if (bindings.some(key => !key) || (candidate.recordPause && !recordPause) || new Set(bindings).size !== bindings.length) {
     throw new Error("请为各个操作设置不同的有效组合键。");
   }
   return {openKey, switchKey, recordStart, recordStop, recordPause, autoClean:candidate.autoClean !== false,
-    audio:candidate.audio !== false, microphone:candidate.microphone === true, transcribe:candidate.transcribe !== false,
+    audio:candidate.audio !== false, microphone:candidate.microphone === true, transcribe:!isWindows && candidate.transcribe !== false,
     transcriptMode:candidate.transcriptMode === "organized" ? "organized" : "full",
     toolbarEdge:candidate.toolbarLayout === 2 && ["top","bottom","left","right"].includes(candidate.toolbarEdge)
       ? candidate.toolbarEdge : "top", toolbarLayout:2};
@@ -631,7 +644,7 @@ function storeSettings(patch,notifyEditor=true) {
     const temporary = `${settingsFile}.${randomUUID()}.tmp`;
     const oldBinding = settings.openKey;
     const external=activeHelper();
-    const rebind=isMac && next.openKey!==oldBinding;
+    const rebind=(isMac||isWindows) && next.openKey!==oldBinding;
     if(rebind && !external && !registerOpen(next.openKey))throw Error("这个快捷键已被占用，请换一个组合。");
     let changed=false;
     try {
@@ -648,9 +661,9 @@ function storeSettings(patch,notifyEditor=true) {
       await fs.rm(temporary,{force:true});throw error;
     }
     settings = next;
-    if (isMac) {
+    if (isMac || isWindows) {
       shortcut = ownsOpenKey(settings.openKey) ? displayKey(settings.openKey) : "";
-      createMacMenu();
+      createAppMenu();
     }
     if(notifyEditor)editor?.webContents.send("editor-settings", settings);
     refresh();
@@ -697,8 +710,9 @@ ipcMain.on("dock-toolbar", (event, edge) => {
   }
 });
 ipcMain.handle("live-scroll-status", event =>
-  event.sender === liveOwner?.webContents && Boolean(nativeDrag.hasScrollAccess()));
+  event.sender === liveOwner?.webContents && Boolean((winInput||nativeDrag)?.hasScrollAccess()));
 async function showInkAccess() {
+  if(!isMac)return !!winInput;
   const before=nativeDrag?.hasScrollAccess();
   if(!before && nativeDrag?.requestScrollAccess())return true;
   await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility");
@@ -721,7 +735,7 @@ ipcMain.handle("access-status",event=>{
     openKeyMode:openKeyMode(),openKey:settings.openKey};
 });
 ipcMain.handle("access-request",async(event,kind)=>{
-  if(event.sender!==settingsWindow?.webContents || recordingFile || editor)return false;
+  if(!isMac || event.sender!==settingsWindow?.webContents || recordingFile || editor)return false;
   if(kind==="ink") return showInkAccess();
   if(kind==="screen"){
     if(!hasScreenAccess() && !requestedScreenPermission){requestedScreenPermission=true;return nativeDrag?.requestScreenAccess();}
@@ -745,14 +759,15 @@ function endLive(window) {
   spaceReleaseTimer = undefined;
   inkOwner = null;
   liveOwner = null;
-  try { nativeDrag.longInput(); } catch (error) { console.error(error); }
-  try { nativeDrag.stopCapture(); } catch (error) { console.error(error); }
+  try { nativeDrag?.longInput(); } catch (error) { console.error(error); }
+  try { nativeDrag?.stopCapture(); } catch (error) { console.error(error); }
   // Only a deliberate return to the visible still editor needs mouse input.
   if (!window.isDestroyed() && window.isVisible() && !window.safety.detached && !window.safety.suspended)
     window.setIgnoreMouseEvents(false);
   if (recordingFile) {
     closeLinks(recordingFile);
     const {staged} = recordingFile;
+    if(isWindows) void recordingFile.starting.then(writer=>writer.finish()).catch(console.error);
     recordingFile = null;
     // Keep any recoverable interrupted clip, never discard it on a renderer crash.
     console.warn("录制已中断，保留临时文件",path.basename(staged));
@@ -760,16 +775,19 @@ function endLive(window) {
 }
 
 ipcMain.handle("live-start", async event => {
-  if (event.sender !== editor?.webContents || !nativeDrag?.startCapture) throw new Error("实时采集组件未加载。");
+  if (event.sender !== editor?.webContents || (!isWindows && !nativeDrag?.startCapture)) throw new Error("实时采集组件未加载。");
   if (liveOwner === editor) return;
   const window = editor;
+  if(isWindows && !winInput) throw Error("Windows 输入组件未能加载，请重新完整解压安装包。");
   liveOwner = window;
+  if(isWindows)return;
   try { await nativePromise("startCapture", editorDisplay.id, false, material.sourceID()); }
   catch (error) { endLive(window); throw error; }
 });
 ipcMain.handle("long-input", (event, rect, typing, options) => {
+  if(isWindows)return false;
   if (event.sender !== liveOwner?.webContents || liveOwner.safety.detached) return false;
-  if (!rect) { releaseSource(); inkOwner=null; return nativeDrag.longInput(); }
+  if (!rect) { releaseSource(); inkOwner=null; return nativeDrag?.longInput(); }
   if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite)) return false;
   const owner = liveOwner;
   const valid = a => Array.isArray(a) && a.length===4 && a.every(Number.isFinite);
@@ -798,6 +816,7 @@ ipcMain.on("live-end", event => {
   if (event.sender === liveOwner?.webContents && !recordingFile) endLive(liveOwner);
 });
 ipcMain.handle("live-frame", (event,serial,context) => {
+  if(isWindows)return null;
   if (event.sender !== liveOwner?.webContents || recordingFile?.stopping ||
       liveOwner.safety.suspended || liveOwner.safety.detached) return null;
   const frame = nativeDrag.getFrame(liveOwner.getNativeWindowHandle(), serial, context);
@@ -814,6 +833,7 @@ ipcMain.handle("live-frame", (event,serial,context) => {
     tracking:frame.tracking === "[]" ? [] : JSON.parse(frame.tracking)};
 });
 ipcMain.on("live-targets", (event, targets) => {
+  if(isWindows)return;
   if (event.sender !== liveOwner?.webContents || !Array.isArray(targets)) return;
   const valid = targets.filter(target => target && typeof target.id === "string" && target.id.length <= 40 &&
     [target.x, target.y, target.w, target.h].every(value => Number.isFinite(value) && value >= 0 && value <= 1) &&
@@ -833,9 +853,10 @@ function screenPoint(point) {
 
 function relayInput(method, point, ...args) {
   if (!liveOwner || liveOwner === inkOwner || liveOwner.safety.detached || liveOwner.safety.suspended) return false;
-  if (!nativeDrag.hasScrollAccess()) return "needs-access";
+  const input = winInput || nativeDrag;
+  if (!input?.hasScrollAccess()) return "needs-access";
   const handle = liveOwner.getNativeWindowHandle();
-  return nativeDrag[method](handle,...screenPoint(point),...args) ? "forwarded" : "no-target";
+  return input[method](handle,...screenPoint(point),...args) ? "forwarded" : "no-target";
 }
 
 ipcMain.handle("live-scroll", (event, y, x, point) => {
@@ -859,7 +880,7 @@ ipcMain.on("live-pass-through", (event, enabled) => {
   window.blur();
   // An actual click in the underlying app can take focus away before keyup.
   spaceReleaseTimer = setInterval(() => {
-    if (nativeDrag.isSpaceDown()) return;
+    if ((winInput||nativeDrag)?.isSpaceDown()) return;
     clearInterval(spaceReleaseTimer);
     spaceReleaseTimer = undefined;
     if (window !== liveOwner || inkOwner === window || window.isDestroyed() || !window.isVisible() ||
@@ -871,6 +892,7 @@ ipcMain.on("live-pass-through", (event, enabled) => {
 });
 
 ipcMain.handle("prepare-mic", async event => {
+  if(isWindows)return false;
   if(event.sender!==liveOwner?.webContents || recordingFile)return false;
   if(systemPreferences.getMediaAccessStatus("microphone")==="granted")return true;
   const owner=liveOwner;
@@ -892,6 +914,23 @@ ipcMain.handle("record-start", async (event, audio, bounds) => {
   }
   const options = {system:audio.system, microphone:audio.microphone === true, transcribe:audio.transcribe === true,
     organize:audio.transcriptMode === "organized"};
+  if(isWindows){
+    if(bounds[0]+bounds[2]>1.000001 || bounds[1]+bounds[3]>1.000001) throw Error("录屏范围无效。");
+    const file = `批注-${Date.now()}-${randomUUID().slice(0,8)}.webm`;
+    const staged = path.join(output, "."+file.slice(0,-5)+".partial.webm");
+    const destination = path.join(settings.autoClean ? output : archive,file);
+    options.transcribe=false;
+    const session=recordingFile={options,staged,destination,marks:new Map(),starting:windowsRecording.openMovie(staged)};
+    try {
+      session.writer=await session.starting;
+      if(recordingFile!==session || session.stopping)throw Error("录制已取消。");
+      recordBindings(liveOwner);
+    }catch(error){
+      if(recordingFile===session && !session.stopping)await abortWindows(session);
+      throw error;
+    }
+    return;
+  }
   const name = `批注-${Date.now()}-${randomUUID().slice(0, 8)}.mp4`;
   const destination = path.join(settings.autoClean ? output : archive, name);
   const staged = path.join(output, `.${name.slice(0, -4)}.partial.mp4`);
@@ -911,7 +950,7 @@ ipcMain.handle("record-start", async (event, audio, bounds) => {
     try { await session.starting; }
     catch (error) {
       if (session === recordingFile && liveOwner?.webContents === event.sender) {
-        nativeDrag.stopCapture();
+        nativeDrag?.stopCapture();
         if (!liveOwner.isDestroyed()) liveOwner.safety.detach();
       }
       throw error;
@@ -933,6 +972,7 @@ ipcMain.handle("record-start", async (event, audio, bounds) => {
     recordBindings(liveOwner);
 });
 ipcMain.handle("record-pause", (event, paused) => {
+  if(isWindows)return false;
   if (event.sender !== liveOwner?.webContents || !recordingFile || typeof paused !== "boolean") {
     throw new Error("当前没有录屏。");
   }
@@ -941,6 +981,7 @@ ipcMain.handle("record-pause", (event, paused) => {
 });
 const pngSignature=Buffer.from([137,80,78,71,13,10,26,10]);
 ipcMain.on("record-marks", (event, png) => {
+  if(isWindows)return;
   if (event.sender !== liveOwner?.webContents || !recordingFile || recordingFile.stopping) return;
   const prefix = "data:image/png;base64,";
   if (png==="") return nativeDrag.setMarks(Buffer.alloc(0));
@@ -996,8 +1037,25 @@ function stopFromMain(owner) {
       void finalizeRecording(owner, []).catch(console.error);
   });
 }
-ipcMain.handle("record-stop", async (event, events, duration) => {
+async function abortWindows(session){
+  clearTimeout(session.stopTimer);
+  clearLiveBindings();
+  if(recordingFile===session)recordingFile=null;
+  await session.writer?.finish();
+  if(quitRequested)setImmediate(()=>app.quit());
+}
+ipcMain.handle("windows-abort",async event=>{
+  if(!isWindows || event.sender!==liveOwner?.webContents || !recordingFile || recordingFile.stopping)return false;
+  await abortWindows(recordingFile);
+  return true;
+});
+ipcMain.handle("windows-chunk",(event,bytes)=>{
+  if(!isWindows || event.sender!==liveOwner?.webContents || !recordingFile?.writer || recordingFile.stopping)return false;
+  return recordingFile.writer.write(bytes);
+});
+ipcMain.handle("record-stop", async (event, events, duration, warning) => {
   if (event.sender !== liveOwner?.webContents || !recordingFile || recordingFile.stopping) throw new Error("当前没有可停止的录屏。");
+  if(isWindows && warning)recordingFile.warning=true;
   return finalizeRecording(liveOwner, events, duration);
 });
 async function finalizeRecording(owner, events, duration) {
@@ -1017,6 +1075,16 @@ async function finalizeRecording(owner, events, duration) {
   else if (!options.transcribe) draft.message = "本段口述转写已关闭。";
   try {
     if (!quitRequested) { revealTray(); refresh("正在保存录屏…"); }
+    if(isWindows) {
+      const writer = await recording.starting;
+      if(!await writer.finish(duration)) throw Error("录屏未生成数据。");
+      await fs.rename(staged,destination);
+      draft.message=recording.warning ? "录屏意外中断，请检查已保存的片段。" : "可以按标记手动补充讲解。";
+      try { await saveNotes(destination,draft); }
+      finally { files.push(destination); }
+      refresh(recording.warning ? draft.message : "");
+      return;
+    }
     await recording.starting;
     await nativePromise("stopRecord");
     const warnings=nativeDrag.audioWarnings?.() || 0;
@@ -1025,7 +1093,7 @@ async function finalizeRecording(owner, events, duration) {
     // Detach the session before any long running audio export.
     if (liveOwner === owner && !owner.isDestroyed()) {
       if (!owner.webContents.isCrashed()) owner.webContents.send("record-finalizing");
-      nativeDrag.stopCapture();
+      nativeDrag?.stopCapture();
     }
     let retainedSource = false;
     if (options.system && options.microphone) {
@@ -1081,7 +1149,7 @@ async function finalizeRecording(owner, events, duration) {
 
 function trayRecording(event, name) {
   if (event.sender !== tray?.webContents) return null;
-  return files.find(file => path.basename(file) === name && path.extname(file) === ".mp4");
+  return files.find(file => path.basename(file) === name && path.extname(file) === videoExtension);
 }
 ipcMain.handle("recording-notes", async (event, name) => {
   const file = trayRecording(event, name);
@@ -1139,10 +1207,10 @@ function dragFiles(event,batch,includeVideo,keep){
     ...(pictures.get(file)||[]).filter(existsSync)]);
   if(!delivery.length)return;
   const lastFile = batch.at(-1);
-  const icon = nativeImage.createFromPath(path.extname(lastFile) === ".mp4" ?
+  const icon = nativeImage.createFromPath(path.extname(lastFile) === videoExtension ?
     path.join(__dirname, "icons", "TrayTemplate.png") : lastFile).resize({width:132});
   if (!nativeDrag) {
-    if (!isMac) event.sender.startDrag({files:delivery, icon});
+    if (!isMac) event.sender.startDrag({file:delivery[0],files:delivery, icon});
     else refresh("原生拖放组件未加载。");
     return;
   }
@@ -1200,11 +1268,11 @@ async function serveRecording(request) {
   const url = new URL(request.url);
   if (url.hostname !== "saved" || !["GET", "HEAD"].includes(request.method)) return new Response(null, {status:404});
   const name = decodeURIComponent(url.pathname.slice(1));
-  const file = files.find(candidate => path.basename(candidate) === name && path.extname(candidate) === ".mp4");
+  const file = files.find(candidate => path.basename(candidate) === name && path.extname(candidate) === videoExtension);
   if (!file) return new Response(null, {status:404});
   const stat = await fs.stat(file).catch(() => null);
   if (!stat?.size) return new Response(null, {status:404});
-  const headers = {"Content-Type":"video/mp4", "Accept-Ranges":"bytes"};
+  const headers = {"Content-Type":isWindows ? "video/webm" : "video/mp4", "Accept-Ranges":"bytes"};
   const range = request.headers.get("range");
   let start = 0;
   let end = stat.size - 1;
@@ -1241,7 +1309,7 @@ ipcMain.handle("tray-copy-image", (event, name) => {
 ipcMain.on("tray-menu", (event, name) => {
   if (event.sender !== tray?.webContents || dragging) return;
   const file = files.find(candidate => path.basename(candidate) === name);
-  const entries = file ? [{label:path.extname(file) === ".mp4" ? "删除这段录屏" : "删除这张", click: () => void discard([file], true)}] : [];
+  const entries = file ? [{label:path.extname(file) === videoExtension ? "删除这段录屏" : "删除这张", click: () => void discard([file], true)}] : [];
   if (file?.endsWith(".png")) entries.unshift({label:"复制图片", click:() => {
     try { copyTrayImage(path.basename(file)); }
     catch (error) { refresh(error.message); }
@@ -1253,7 +1321,7 @@ ipcMain.on("tray-menu", (event, name) => {
 });
 
 function recentMenu() {
-  return [{label:"找回最近的录屏", click:() => void restoreRecent(".mp4")},
+  return [{label:"找回最近的录屏", click:() => void restoreRecent(videoExtension)},
     {label:"找回最近的截图", click:() => void restoreRecent(".png")}];
 }
 
@@ -1265,15 +1333,15 @@ async function restoreRecent(ext) {
     // Only restore the selected kind. The entire tray can be dragged at
     // once, so unrelated saved items must never be added implicitly.
     const names = (await fs.readdir(archive,{withFileTypes:true}))
-      .filter(e => e.isFile() && /^批注-\d+-[a-f0-9]{8}\.(png|mp4)$/.test(e.name) && e.name.endsWith(ext))
+      .filter(e => e.isFile() && /^批注-\d+-[a-f0-9]{8}\.(png|mp4|webm)$/.test(e.name) && e.name.endsWith(ext))
       .map(e => path.join(archive,e.name));
     const candidates = names.concat(files.filter(f => f.endsWith(ext)));
     const time = f => Number(path.basename(f).split("-")[1]);
     const file = candidates.sort((a,b) => time(b)-time(a))[0];
-    if (!file) message = ext === ".mp4" ? "暂无录屏" : "暂无截图";
+    if (!file) message = ext === videoExtension ? "暂无录屏" : "暂无截图";
     else {
       let images;
-      if (ext === ".mp4" && !pictures.has(file)) {
+      if (ext === videoExtension && !pictures.has(file)) {
         try { images = notes.pictures(file,(await notes.readNotes(file)).rows); } catch {}
       }
       if (revision !== trayRevision || capturing || editor || dragging || previewing || quitRequested) return;
@@ -1319,6 +1387,17 @@ async function discard(selected, manual = false) {
 }
 
 async function start() {
+  if(isWindows){
+    const build=Number(require("node:os").release().split(".")[2]);
+    if(process.arch!=="x64"||build<19041)throw Error("需要 Windows 10 版本 2004 或更新的 64 位系统。");
+    winInput = require("./windows-input.cjs").createWindowsInput({screen});
+    windowsRecording.installDisplayCapture(require("electron").session.defaultSession,desktopCapturer,()=>{
+      if(!liveOwner || liveOwner.isDestroyed() || liveOwner.safety.detached || !editorDisplay)return null;
+      const contents=liveOwner.webContents;
+      return {id:editorDisplay.id,single:screen.getAllDisplays().length===1,frame:contents.mainFrame,contents,
+        microphone:recordingFile?.options.microphone,system:recordingFile?.options.system};
+    });
+  }
   if (isMac) {
     const addon = app.isPackaged ? path.join(process.resourcesPath, "file-drag.node") : path.join(__dirname, "native/file-drag.node");
     try { nativeDrag = require(addon); } catch (error) { console.error(error.message); }
@@ -1332,13 +1411,13 @@ async function start() {
   await fs.mkdir(archive, {recursive:true, mode:0o700});
   protocol.handle("annotation-media", serveRecording);
   const entries = await fs.readdir(output, {withFileTypes: true});
-  files = entries.filter(entry => entry.isFile() && /^批注-\d+-[a-f0-9]{8}\.(?:png|mp4)$/.test(entry.name))
+  files = entries.filter(entry => entry.isFile() && /^批注-\d+-[a-f0-9]{8}\.(?:png|mp4|webm)$/.test(entry.name) && (entry.name.endsWith(".png") || entry.name.endsWith(videoExtension)))
     .map(entry => path.join(output, entry.name)).sort();
-  for(const file of files.filter(f=>f.endsWith(".mp4"))){
+  for(const file of files.filter(f=>f.endsWith(videoExtension))){
     try {pictures.set(file,notes.pictures(file,(await notes.readNotes(file)).rows))} catch{}
   }
   for (const entry of entries) {
-    if (entry.isFile() && /^\.批注-\d+-[a-f0-9]{8}\.partial\.mp4$/.test(entry.name)) {
+    if (entry.isFile() && entry.name.endsWith(videoExtension) && /^\.批注-\d+-[a-f0-9]{8}\.partial\.(mp4|webm)$/.test(entry.name)) {
       await fs.rename(path.join(output, entry.name), path.join(archive, entry.name.slice(1)));
       continue;
     }
@@ -1376,10 +1455,10 @@ async function start() {
   });
   if (isMac) tray.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen:true});
   await tray.loadFile("index.html", {query: {kind: "tray"}});
-  if (isMac ? !registerOpen(settings.openKey) : !globalShortcut.register(accelerator, capture)) {
+  if (isMac || isWindows ? !registerOpen(settings.openKey) : !globalShortcut.register(accelerator, capture)) {
     status = "快捷键被占用，请通过菜单栏或托盘启动。";
-  } else if (!isMac) shortcut = shortcutLabel;
-  if (isMac) {
+  } else if (!isMac && !isWindows) shortcut = shortcutLabel;
+  if (isMac || isWindows) {
     // The system can release a hotkey on session resume or after a competing
     // app quits. Recheck only if the shortcut is actually missing.
     const retry=setInterval(()=>{
@@ -1393,7 +1472,7 @@ async function start() {
     if (app.isPackaged && process.argv.includes("--disable-login")) {
       app.setLoginItemSettings({...loginOptions, openAtLogin: false});
     }
-    createMacMenu();
+    createAppMenu();
     tray.on("close", event => {
       if (quitting) return;
       event.preventDefault();
@@ -1423,8 +1502,8 @@ async function start() {
 let checkRequested=false;
 function launchState(){
   return {pid:process.pid,version:app.getVersion(),accelerator:acceleratorFor(settings.openKey),
-    registered:ownsOpenKey(settings.openKey),external:openKeyMode()==="persistent",native:typeof nativeDrag?.longInput==="function",
-    screen:hasScreenAccess(),ink:Boolean(nativeDrag?.hasScrollAccess()),mic:systemPreferences.getMediaAccessStatus("microphone"),editor:Boolean(editor),
+    registered:ownsOpenKey(settings.openKey),external:openKeyMode()==="persistent",native:isWindows ? !!winInput : typeof nativeDrag?.longInput==="function",
+    screen:hasScreenAccess(),ink:Boolean((winInput||nativeDrag)?.hasScrollAccess()),mic:systemPreferences.getMediaAccessStatus("microphone"),editor:Boolean(editor),
     tray:trayState()};
 }
 async function reportShortcut(kind){
@@ -1446,7 +1525,7 @@ function secondLaunch(_event,args){
   else if(!args.includes("--background"))showTray();
 }
 
-if (process.argv.includes("--isolated-check")) {
+if (isMac && process.argv.includes("--isolated-check")) {
   app.setActivationPolicy("prohibited");
   app.whenReady().then(async()=>{
     const native=require(path.join(process.resourcesPath,"file-drag.node"));
@@ -1486,4 +1565,4 @@ app.on("before-quit", event => {
     .finally(() => { quitting = true; app.quit(); });
 });
 app.on("will-quit", () => globalShortcut.unregisterAll());
-if (isMac) app.on("window-all-closed", () => {});
+if (isMac || isWindows) app.on("window-all-closed", () => {});

@@ -16,7 +16,7 @@ function fail(e){console.error(e.message || e);app.exit(1);}
 dialog.showErrorBox=(msg,details)=>fail(msg+" "+details);
 let view;
 app.on("browser-window-created",(_e,w)=>{
-  w.webContents.on("console-message",(_,info)=>{
+  w.webContents.on("console-message",(info)=>{
     if(info.level==="error")console.error(info.message.slice(0,250));
   });
 });
@@ -29,6 +29,7 @@ async function until(fn,label) {
 }
 function evaluate(script){return view.webContents.executeJavaScript(script,true);}
 async function run(){
+  assert.equal(path.resolve(app.getAppPath()).toLowerCase(),path.resolve(root).toLowerCase(),"Harness and packaged resource roots must match");
   await until(()=>find("tray")?.isVisible(),"tray");
   const tray=find("tray");
   const dir=path.join(work,"screen-annotation-preview","annotation-tray","已保留");

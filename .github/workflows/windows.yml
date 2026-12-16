@@ -64,6 +64,9 @@ jobs:
         shell: pwsh
         run: |
           $env:TEST_WIN_APP = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/resources/app" -Directory).FullName
-          $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList 'tests/windows-desktop.cjs' -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
+          # Use Electron's actual packaged app root for relative loadFile() paths.
+          $entry = Join-Path $env:TEST_WIN_APP 'windows-desktop.cjs'
+          Copy-Item tests/windows-desktop.cjs $entry
+          $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList $entry -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
           Get-Content "$env:RUNNER_TEMP/editor.log"
           if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }

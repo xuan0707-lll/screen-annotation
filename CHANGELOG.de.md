@@ -2,7 +2,15 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-[**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.2 · Chinesische Kommentare unter Windows offline transkribieren
+
+Das Update vom 17. Dezember 2026 gilt für Windows x64. Die Mac-Version bleibt bei v0.2.0. Beende die bisherige Version, entpacke das neue ZIP-Archiv vollständig und starte `Screen-Annotation.exe` aus dem entpackten Ordner. Das Paket enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small. Die Erkennung ist auf Chinesisch eingestellt und läuft lokal ohne Anmeldung oder API-Schlüssel.
+
+Schalte das Mikrofon ein und prüfe, ob die Leiste „麦克风开 · 转写“ (Mikrofon an · Transkription) anzeigt. Nach der Aufnahme ordnet die App deinen Kommentar anhand der Zeitangaben den markierten Bildern zu. Sobald die Transkription abgeschlossen ist, kannst du den Text prüfen und bearbeiten. Wenn du nur deine Stimme aufnehmen möchtest, deaktiviere „讲解转文字“ (Kommentar transkribieren) unter „声音“ (Ton). Die WebM-Datei kann auch den Systemton enthalten. Für die Transkription zählt nur der Mikrofoneingang.
+
+[Windows-Version und Prüfsumme](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2) · [Windows-Anleitung](docs/Anleitung.de.md#windows)
 
 ## v0.2.1 · Erste Windows-Version
 

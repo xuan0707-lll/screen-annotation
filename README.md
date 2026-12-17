@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md) · [Deutsch](README.de.md)
 
-[**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
+[**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
 
 屏幕批注是一款在 Mac 和 Windows 上指着屏幕给 AI 讲需求的桌面工具。你可以边录屏边圈出要改的地方，让每段讲解都对应到当时的画面。遇到一屏放不下的内容，可以边滚动边批注，保存成一张长图。分散在不同窗口里的截图也能放进同一个浮动托盘，一次拖进 AI 对话框。
 
@@ -10,7 +10,7 @@
 
 **[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · 适用于 Apple 芯片 Mac，要求 macOS 26 或更高版本。默认按 **Control + S** 调起。录屏保存为 MP4，支持在本机将讲解转成文字。
 
-**[Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1)** · 适用于 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。默认按 **Ctrl + S** 调起。录屏保存为 WebM，可以录制讲解，文字说明需手动填写。
+**[Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2)** · 适用于 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。默认按 **Ctrl + S** 调起。录屏保存为 WebM，支持离线转写中文讲解并按标记分段。
 
 点击版本号可查看安装包的 SHA-256 校验值。两版界面均为中文。目前未提供 Intel Mac、Windows ARM、32 位 Windows、Linux、iOS、iPadOS 或 Android 的受支持版本。
 
@@ -30,7 +30,7 @@
 
 ### 按标记时间分段转写
 
-**Mac 版**支持在本机转写麦克风录下的讲解。录制前在「设置 → 录屏与讲解」中开启「按画面标记分段转写」。点击红色方块结束录制后，工具会根据每处标记的时间，将转写文字分配到对应的截图下方。
+**Mac 和 Windows 版**都能在本机转写麦克风录下的讲解。录制前在「设置 → 录屏与讲解」中开启「按画面标记分段转写」，再打开麦克风，确认工具条显示「麦克风开 · 转写」。点击红色方块结束录制后，工具会根据每处标记的时间，将转写文字分配到对应的截图下方。
 
 每画一处标记，工具就从这一刻开始记录对应的讲解，直到下一处标记出现。中途停顿不会单独分段，最后一段持续到录屏结束。下图是 Mac 版的回看界面，右侧可直接对照标记截图、时间和讲解文字。
 
@@ -40,7 +40,7 @@
 
 第一次标记前的讲解会单独列为「开场说明」。如果整段录屏只有讲解，没有画标记，转写文字会保存在「录屏口述」中。
 
-**Windows 版**同样记录每处标记的画面和起止时间，也可以录制麦克风声音。目前需要在回看时手动填写讲解文字。
+**Windows 版**内置 whisper.cpp 和量化版 Whisper small 多语言模型（`ggml-small-q5_1.bin`，约 181 MiB），当前按中文识别。完整解压后即可免费离线转写，无需登录、另下模型或填写 API Key。开启系统声音后，电脑播放的声音也会录进视频，转写仍只处理麦克风输入。
 
 ### 回看标记，编辑《录屏说明》
 
@@ -152,7 +152,7 @@ Mac 版需要边画边暂停展示内容时，可以从菜单栏选择「打开�
 
 ### Windows
 
-右键下载的 ZIP，选择「全部解压」，在解压出的文件夹内双击 `Screen-Annotation.exe`，请保留同目录下的其他文件。这个便携版没有数字签名，首次打开前请核对发布页的 SHA-256。按 **Ctrl + S** 开始批注。程序运行时，这个全局组合键会占用其他应用的保存键。如果经常用它保存文件，可右键任务栏通知区域的批注图标，在「设置…」里改成其他组合。
+升级时先退出旧版。右键下载的 `Screen-Annotation-v0.2.2-win-x64.zip`，选择「全部解压」，在解压出的文件夹内双击 `Screen-Annotation.exe`，请保留同目录下的其他文件。这个便携版没有数字签名，首次打开前请核对发布页的 SHA-256。按 **Ctrl + S** 开始批注。程序运行时，这个全局组合键会占用其他应用的保存键。如果经常用它保存文件，可右键任务栏通知区域的批注图标，在「设置…」里改成其他组合。
 
 关闭浮动托盘后仍可用快捷键，完全退出程序后需重新启动。遇到操作受阻，可按 **Ctrl + Shift + F12** 紧急收起批注层。详细操作见[Windows 使用指南](docs/使用说明.md#windows-快速上手)。
 
@@ -185,10 +185,18 @@ npm start
 
 运行 `npm run dist` 可在 `release/` 生成 Apple 芯片版安装包，其中包含离线使用说明、快捷键助手的启停脚本和可选的网页联动扩展。打包不会安装助手或更改系统授权。
 
-在 Windows x64 上安装 Node.js 22.12 或更高版本和 npm，执行 `npm ci` 后使用 `npm start` 从源码启动。运行 `npm run dist:win` 在 `release/` 生成便携版 ZIP。若本地尚未下载 Electron 运行时，可先运行 `npx install-electron`。
+在 Windows x64 上从源码打包时，需要 Node.js 22.12 或更高版本、npm、带「使用 C++ 的桌面开发」工作负载的 Visual Studio 生成工具、CMake 和 PowerShell 7。在项目根目录执行以下命令，准备本地转写组件并在 `release/` 中生成便携版 ZIP。
+
+```powershell
+npm ci
+pwsh -File scripts/prepare-whisper.ps1
+npm run dist:win
+```
+
+从源码调试时，准备好转写组件后可运行 `npm start`。若本地尚未下载 Electron 运行时，可先运行 `npx install-electron`。
 
 ## 开源许可
 
 Copyright © 2026 xuan0707-lll
 
-屏幕批注的项目代码以 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）发布。安装包内的 Electron、Chromium 等第三方组件遵循各自的许可，随包附有相应声明。
+屏幕批注的项目代码以 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）发布。Electron、Chromium 等第三方组件以及 Windows 版随附的 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) 和 [OpenAI Whisper](https://github.com/openai/whisper) 模型遵循各自的许可，随包附有相应声明。

@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("tray", {
   isWindows: process.platform === "win32",
+  windowsPcm: bytes => ipcRenderer.invoke("windows-pcm", bytes),
   windowsChunk: bytes => ipcRenderer.invoke("windows-chunk", bytes),
   windowsAbort: () => ipcRenderer.invoke("windows-abort"),
   isMac: process.platform === "darwin",

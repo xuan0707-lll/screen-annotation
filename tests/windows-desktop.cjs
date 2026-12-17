@@ -11,8 +11,9 @@ const work=fs.mkdtempSync(path.join(process.env.RUNNER_TEMP,"annotate-"));
 app.setPath("appData",work);
 app.setPath("userData",work);
 const root=process.env.TEST_WIN_APP;
-const timeout=setTimeout(()=>{console.error("editor harness timeout");app.exit(1);},75000);
-function fail(e){console.error(e.message || e);app.exit(1);}
+let stage="startup";
+const timeout=setTimeout(()=>{console.error("editor harness timeout in",stage);app.exit(1);},300000);
+function fail(e){console.error("Failure in",stage,e.stack || e.message || e);app.exit(1);}
 dialog.showErrorBox=(msg,details)=>fail(msg+" "+details);
 let view;
 app.on("browser-window-created",(_e,w)=>{
@@ -48,8 +49,10 @@ capture.installDisplayCapture=(session,desktop,current)=>{
 };
 require(path.join(root,"main.cjs"));
 const find=kind=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith("?kind="+kind));
-async function until(fn,label) {
-  for(let i=0;i<100;i++){if(await fn())return;await delay(120);}
+async function until(fn,label,ms=12000) {
+  stage=label;
+  const limit=Date.now()+ms;
+  while(Date.now()<limit){if(await fn())return;await delay(120);}
   const message=view && !view.isDestroyed()?await evaluate("document.getElementById('mode')?.textContent"):"";
   throw Error(label+" timed out "+message);
 }
@@ -99,10 +102,13 @@ async function run(){
   await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.querySelector('#record-transport').hidden"),"video preview");
   await evaluate("document.getElementById('record-toggle').click()");
   await until(()=>evaluate("!document.getElementById('recording-status').hidden"),"recording");
-  const send=event=>view.webContents.sendInputEvent(event);
-  send({type:"mouseDown",button:"left",x:180,y:220,clickCount:1});
-  for(let i=0;i<6;i++){await delay(50);send({type:"mouseMove",x:180+i*28,y:220+i*14,button:"left",modifiers:["leftButtonDown"]});}
-  send({type:"mouseUp",button:"left",x:320,y:290,clickCount:1});
+  async function drawMark() {
+    const send=event=>view.webContents.sendInputEvent(event);
+    send({type:"mouseDown",button:"left",x:180,y:220,clickCount:1});
+    for(let i=0;i<6;i++){await delay(50);send({type:"mouseMove",x:180+i*28,y:220+i*14,button:"left",modifiers:["leftButtonDown"]});}
+    send({type:"mouseUp",button:"left",x:320,y:290,clickCount:1});
+  }
+  await drawMark();
   await delay(1500);
   await evaluate("document.getElementById('record-toggle').click()");
   await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".webm.json")) && tray.isVisible(),"saved video and notes");
@@ -114,6 +120,94 @@ async function run(){
   console.log("WebM saved",data.length,"bytes; notes",notes.rows.length,"tray visible");
   assert(notes.rows.length>0,"Missing gesture note");
   assert(fs.readdirSync(dir).some(n=>n.endsWith(".jpg")),"Missing mark thumbnail");
+  await until(()=>!find("editor"),"silent editor teardown");
+  assert(!data.includes("A_OPUS"),"Mic-off recording unexpectedly included audio");
+
+  // The isolated runner has no physical mic. Only replace its getUserMedia
+  // source. Keep the real Web Audio graph, recording, IPC, ASR and tray UI.
+  stage="load public Mandarin sample";
+  const sample=fs.readFileSync(process.env.SPEECH_SAMPLE_FILE);
+  assert.equal(sample.toString("ascii",0,4),"RIFF");
+  await open();
+  await click("[data-mode=record]");
+  await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.getElementById('record-transport').hidden"),"second video preview");
+  stage="set up microphone";
+  const seconds=await evaluate(`(async()=>{
+    const ctx=new AudioContext({sampleRate:48000});
+    await ctx.resume();
+    const source=ctx.createBufferSource();
+    source.buffer=await ctx.decodeAudioData(Uint8Array.from(atob("${sample.toString("base64")}"), c=>c.charCodeAt(0)).buffer);
+    const destination=ctx.createMediaStreamDestination();
+    source.connect(destination);
+    const mic=window.testMic={ctx,source,destination,ended:false,requests:0};
+    source.onended=()=>{mic.ended=true;};
+    navigator.mediaDevices.getUserMedia=async request=>{
+      if(!request.audio || request.video) throw Error("Unexpected media request");
+      mic.requests++;
+      return destination.stream;
+    };
+    return source.buffer.duration;
+  })()`);
+  assert(seconds>4 && seconds<8,"Unexpected speech sample duration: "+seconds);
+  await evaluate("document.getElementById('record-mic').click()");
+  assert.equal(await evaluate("document.getElementById('record-mic').textContent.trim()"),"麦克风开 · 转写","Expected automatic speech recognition");
+  await evaluate("document.getElementById('record-toggle').click()");
+  await until(()=>evaluate("!document.getElementById('recording-status').hidden"),"recording with mic",20000);
+  assert.equal(await evaluate("window.testMic.requests"),1,"Mock mic was not used exactly once");
+  await drawMark();
+  await delay(150);
+  await evaluate("window.testMic.source.start()");
+  await until(()=>evaluate("window.testMic.ended"),"Mandarin sample playback",18000);
+  await delay(500);
+  await evaluate("document.getElementById('record-toggle').click()");
+  const spokenFile=()=>fs.readdirSync(dir).find(n=>n.endsWith(".webm") && n!==path.basename(movie));
+  await until(()=>spokenFile() && fs.existsSync(path.join(dir,spokenFile()+".json")) && tray.isVisible(),"saved narrated recording",25000);
+  const name=spokenFile(),spoken=path.join(dir,name),webm=fs.readFileSync(spoken);
+  assert.equal(webm.readUInt32BE(),0x1a45dfa3);
+  assert(webm.includes("A_OPUS") && webm.includes("OpusHead"),"Narrated WebM missing its Opus track");
+  console.log("Narrated WebM + Opus saved",webm.length,"bytes. Waiting for local speech recognition.");
+
+  const inTray=script=>tray.webContents.executeJavaScript(script,true);
+  const tile=`Array.from(document.querySelectorAll('#stack .thumbnail.is-video')).find(t=>t.dataset.name===${JSON.stringify(name)})`;
+  await until(()=>inTray(`!!${tile}`),"narrated thumbnail");
+  await inTray(`${tile}.click()`);
+  await until(()=>inTray(`(()=>{
+    const player=document.getElementById("full-video");
+    if(player.error)throw Error(player.error.message);
+    return !player.hidden && player.readyState>=2 && player.videoWidth>0;
+  })()`),"WebM preview");
+  await inTray("document.getElementById('full-video').muted=true; document.getElementById('full-video').play()");
+  await until(()=>inTray("document.getElementById('full-video').currentTime>0.3"),"WebM playback");
+  await inTray("document.getElementById('full-video').pause()");
+  await until(()=>inTray("!document.getElementById('transcript-add').disabled && !!document.querySelector('#transcript-segments textarea:not([readonly])')"),"local Mandarin transcript in editable preview",180000);
+  const noteIO=require(path.join(root,"recording-notes.cjs"));
+  function checkExport() {
+    const saved=JSON.parse(fs.readFileSync(spoken+".json","utf8"));
+    const md=fs.readFileSync(spoken+".md","utf8");
+    assert.equal(md,noteIO.markdown(saved.rows,spoken),"JSON and Markdown differ");
+    const mark=saved.rows.find(row=>!row.unmatched && row.images?.length);
+    assert(mark,"Missing annotated image for the microphone recording");
+    assert(mark.end>mark.start && mark.end-mark.start>=seconds-0.5,"Mark does not cover the speech sample");
+    const [jpeg]=noteIO.pictures(spoken,[mark]);
+    assert(fs.existsSync(jpeg) && md.includes(path.basename(jpeg)),"Missing linked annotation JPEG");
+    console.log("Speech mark",mark.start,mark.end,"text",JSON.stringify(mark.text),"status",saved.message);
+    assert.match(mark.text.replace(/\s/g,""),/语音识别|語音識別/,"Missing Mandarin phrase in marked speech: "+saved.message);
+    return mark;
+  }
+  stage="verify timed Mandarin export";
+  const original=checkExport();
+  const editor="document.querySelector('#transcript-segments .segment-frame')?.closest('article')?.querySelector('textarea')";
+  assert.equal(await inTray(`${editor}?.value`),original.text,"Preview differs from saved transcript");
+  const updated=original.text+"（已核对）";
+  await inTray(`(()=>{
+    const field=${editor};
+    if(!field || field.readOnly || field.disabled)throw Error("Transcript is not editable");
+    field.value=${JSON.stringify(updated)};
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+  })()`);
+  await until(()=>fs.readFileSync(spoken+".json","utf8").includes(updated),"speech edit autosave");
+  assert.equal(checkExport().text,updated,"Edit did not persist");
+  console.log("Verified annotated speech, preview, edit, JSON and Markdown exports");
   clearTimeout(timeout);
   app.exit(0);
 }

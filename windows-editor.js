@@ -6,7 +6,7 @@
   document.getElementById("copy-image").title="复制图片 · Ctrl+C";
   document.getElementById("undo").title="撤销 · Ctrl+Z";
   if(new URLSearchParams(location.search).get("kind")!=="editor")return;
-  const media=window.createWindowsMedia({writeChunk:t.windowsChunk});
+  const media=window.createWindowsMedia({writeChunk:t.windowsChunk,windowsPcm:t.windowsPcm});
   addEventListener("pagehide",()=>media.dispose(),{once:true});
   let stopping;
   window.windowsEditor={

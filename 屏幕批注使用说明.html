@@ -27,7 +27,8 @@
  @media(max-width:930px){main{margin:0;border:0;border-radius:0}}
  @media(max-width:600px){body{font-size:15px}main{padding-top:23px}header+p{font-size:16px}nav a{padding:0 9px}table{font-size:13px;table-layout:fixed}td,th{padding:9px 7px}td:first-child{min-width:0}td code{font-size:12px}pre code{font-size:13px}}
  @media print{body{font-size:10.5pt;background:white}main{margin:0 auto;padding:0;border:0}nav,.up{display:none}h2,h3{break-after:avoid}tr,p,pre{break-inside:avoid}img{max-height:16cm}}
- </style></head><body><main><header id="guide"><div class="brand"><b>屏幕批注</b> <span>macOS　v0.2.0</span></div><h1>使用说明</h1><nav aria-label="目录"><a href="#安装与调起">安装与调起</a><a href="#截图与圈画">截图与圈画</a><a href="#滚动长截图">滚动长截图</a><a href="#录屏讲解">录屏讲解</a><a href="#回看与分享">回看与分享</a><a href="#文件位置与清理">文件位置与清理</a><a href="#快捷键速查">快捷键速查</a></nav></header>
+ </style></head><body><main><header id="guide"><div class="brand"><b>屏幕批注</b> <span>macOS　v0.2.0　·　Windows　v0.2.2</span></div><h1>使用说明</h1><nav aria-label="目录"><a href="#windows">Windows 快速上手</a><a href="#安装与调起">安装与调起</a><a href="#截图与圈画">截图与圈画</a><a href="#滚动长截图">滚动长截图</a><a href="#录屏讲解">录屏讲解</a><a href="#回看与分享">回看与分享</a><a href="#文件位置与清理">文件位置与清理</a><a href="#快捷键速查">快捷键速查</a></nav></header>
+<p>以下七节介绍 Mac 版。Windows 用户请直接查看 <a href="#windows">Windows 快速上手和本地转写</a>。</p>
 <p><strong>按 Control + S（⌃S）调起屏幕批注。</strong> 如果只想改一处文字，可以直接在截图上圈出来。要看完整对话就选「长截图」，想演示一段动画或操作过程就选「录屏」。</p>
 <p>完成后，点屏幕一侧的小托盘就能预览。找以前的文件时，从 Mac 顶部菜单栏的批注图标进入「设置…」，在「文件与托盘」里点「打开文件夹」。</p>
 <h2 id="安装与调起"><span>01</span>安装与调起 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
@@ -198,4 +199,25 @@
 </tr>
 </tbody></table>
 <p>要更换调起键或录屏快捷键，在「设置… → 快捷键」里点对应的按键框，按下新组合后点「保存设置」。紧急收起可能丢失未保存的内容，需要保留长图或录屏时请用「完成长截图」或红色停止按钮。</p>
+<h2 id="windows"><span>08</span>Windows 快速上手 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
+<p>Windows v0.2.2 面向 Windows 11 x64，以及 Windows 10 x64 版本 2004（内部版本 19041）及以上。按 Win + R 输入 <code>winver</code> 可以查看版本，在「设置 → 系统 → 系统信息」查看系统类型。Windows ARM 和 32 位系统目前没有对应版本。</p>
+<p>下载 <code>Screen-Annotation-v0.2.2-win-x64.zip</code>。Windows 版暂未签名，可在 PowerShell 中用 <code>Get-FileHash</code> 核对 ZIP 的 SHA-256 与<a href="https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2">发布页</a>是否一致。升级时先退出旧版，右键新 ZIP 选择「全部解压」，双击解压目录中的 <code>Screen-Annotation.exe</code>。请保留整个文件夹，程序和转写模型都在里面。</p>
+<p>按 <strong>Ctrl + S</strong> 调起截图，在屏幕上拖动画线。选「长截图」后框住正文，点「开始长截图」，用鼠标滚轮或触控板浏览。停下来就能圈画，按住数字 1 到 5 拖动可画不同颜色的框。要选中原文、拖动进度条，或遇到某个软件不响应转发的滚轮时，按住左 Alt 或空格操作原窗口，松开后继续标记。</p>
+<h3>录屏后自动转写中文讲解</h3>
+<p>Windows 版内置 whisper.cpp 和量化版 Whisper small 多语言模型，当前按中文识别。转写在电脑上离线完成，不用另下模型，也不需要注册账号或填写 API Key。</p>
+<p>首次安装时麦克风默认关闭，转写默认开启。选「录屏」后框选区域，点「麦克风关」，确认工具条显示 <strong>麦克风开 · 转写</strong>。如果只显示「麦克风开」，请在「声音」里勾选「讲解转文字」。想更改以后的默认设置，可在「设置… → 录屏与讲解」里调整「按画面标记分段转写」并保存。</p>
+<p>点红色圆钮开始录制，等计时出现后再说话。录制时先圈出一处再讲解，下一处标记会开启新的一段。需要暂停时点计时旁的暂停键，讲完后点红色方块。若同时开启「系统声音」，电脑播放的声音也会保留在 WebM 视频里，转写只读取麦克风输入。</p>
+<p>从浮动托盘打开视频，等转写完成后，在「标记与讲解」里点时间回听，直接修改截图下方的文字即可。第一次标记前的话会归入「开场说明」，全程没有标记时会单列为「录屏口述」。识别速度取决于电脑配置和录音时长，分享前请核对专有名词和数字。</p>
+<p>如果回放时听不到自己的声音，请检查 Windows 是否允许桌面应用使用麦克风，并确认选择了正确的输入设备。Windows 版可以手动补写说明，目前「本机 AI 整理」、目标跟踪和网页或视频自动暂停仅在 Mac 版提供。</p>
+<h3>Windows 快捷键与文件位置</h3>
+<table><thead><tr><th>操作</th><th>Windows 默认按键</th></tr></thead><tbody>
+<tr><td>调起批注</td><td>Ctrl + S</td></tr>
+<tr><td>在准备阶段切换模式</td><td>右 Alt + 右 Ctrl</td></tr>
+<tr><td>开始录屏</td><td>Ctrl + Enter</td></tr>
+<tr><td>停止录屏</td><td>Ctrl + Alt + Enter</td></tr>
+<tr><td>紧急收起</td><td>Ctrl + Shift + F12</td></tr>
+</tbody></table>
+<p>程序运行时，Ctrl + S 会优先调起批注。需要保留其他软件的保存快捷键时，请更换调起键。Windows 的 Ctrl + Shift + Esc 留给任务管理器，紧急收起使用 Ctrl + Shift + F12。</p>
+<p>右键任务栏通知区域的批注图标打开「设置…」，可修改快捷键，或在「文件与托盘」中打开保存目录。关闭浮动托盘不会退出程序。完全退出后要先重新运行 EXE，才能再用快捷键。紧急收起可能丢失未保存内容，正常录制结束请用停止按钮。</p>
+<p>默认在文件资源管理器地址栏输入 <code>%APPDATA%\screen-annotation-preview\annotation-tray\已保留</code> 即可找到截图和录屏。请将同一组 WebM、标记 JPG、说明 <code>.webm.md</code> 和编辑数据 <code>.webm.json</code> 一起备份。开启自动清理后，新素材会临时保存在上一层目录，关闭托盘或退出时可能被删除。</p>
 </main></body></html>

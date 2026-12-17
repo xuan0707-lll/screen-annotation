@@ -108,8 +108,8 @@ test("Windows recording distinguishes clicks, canceled drags and numbered stroke
   await begin("record");
   assert.equal(alpha(),0,"no still screenshot obscures the real desktop");
   assert.equal(canvas.style.backgroundColor,"#00000001");
-  assert.equal(logs.start.transcribe,false);
-  assert.equal(get("transcribe-label").hidden,true);
+  assert.equal(logs.start.transcribe,true);
+  assert.equal(get("transcribe-label").hidden,false);
   pointer("down",100,100);
   assert.deepEqual(logs.clicks,[]);
   pointer("up",100,100);

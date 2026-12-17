@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · **English** · [Deutsch](Anleitung.de.md)
 
-[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
+[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
 
 Press **Control + S (⌃S)** on Mac or **Ctrl + S** on Windows to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
 
@@ -32,13 +32,13 @@ When upgrading from the first release, save any files you want to keep and quit 
 
 Use Windows 10 x64 version 2004 (build 19041) or later, or Windows 11 x64. To check the version and build, press **Win + R**, enter `winver` and press Enter. In Settings → System → About, check that System type lists an x64-based processor and 64-bit Windows.
 
-Download `Screen-Annotation-v0.2.1-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.2.1 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1). If the values differ, discard the download.
+Download `Screen-Annotation-v0.2.2-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.2.2 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2). If the values differ, discard the download.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.1-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.2-win-x64.zip
 ```
 
-In File Explorer, right-click the ZIP and choose **Extract All**. Inside the extracted folder, double-click **`Screen-Annotation.exe`**. Keep the executable, DLLs and resources together. To launch it from your desktop, create a shortcut to the executable.
+If you are upgrading, quit the old version first. In File Explorer, right-click the new ZIP and choose **Extract All**. Inside the extracted folder, double-click **`Screen-Annotation.exe`**. Keep the executable, DLLs and resources together. To launch it from your desktop, create a shortcut to the executable.
 
 Move the pointer to the display you want to capture and press **Ctrl + S**. **While this global shortcut is active, Ctrl + S opens the capture toolbar instead of saving your work in other apps.** To keep Ctrl + S for Save, right-click the annotation icon near the clock and choose 设置… → 快捷键 (Settings → Shortcuts). Select the 全局调起屏幕批注 field, press your preferred key combination and click 保存设置 (Save settings).
 
@@ -90,11 +90,13 @@ Open the capture toolbar and click 录屏 (Screen recording). Starting right awa
 
 On a fresh install, the microphone and system audio are off by default. Open 声音 (Audio) to choose 麦克风 (Microphone) for your voice, 系统声音 (System audio) for computer playback, or both.
 
-**Mac.** For automatic transcription, click 麦克风关 (Microphone off) and check that the toolbar shows **麦克风开 · 转写** (Microphone on · Transcription). You can toggle 讲解转文字 (Transcribe narration) under 声音 (Audio). Automatic transcription uses only the microphone track.
+For automatic transcription, click 麦克风关 (Microphone off) and check that the toolbar shows **麦克风开 · 转写** (Microphone on · Transcription). You can toggle 讲解转文字 (Transcribe narration) under 声音 (Audio) for this recording. Only microphone input is transcribed.
+
+On a fresh Windows install, transcription is enabled by default. To change this for future recordings, open 设置… → 录屏与讲解 (Settings → Recording and narration), change 按画面标记分段转写 (Transcribe by mark) and save the settings. The ZIP includes whisper.cpp and a quantized multilingual Whisper small model configured for Chinese speech. Transcription runs offline at no charge without a separate model download, sign-in or API key.
 
 On Mac, click the red circle or press **Command + Return**. Wait for the timer to appear before speaking. The level meter beside the microphone responds to your voice. Click the pause button next to the timer to stop capturing video and audio temporarily. The app releases the microphone during the pause and reconnects it on resume if it was enabled for this recording. Click the red square or press **Option + Command + Return** to finish. Transcription reads the recorded audio track. The microphone stays free while you open the tray or wait for the transcript.
 
-**Windows.** Click the red circle or press **Ctrl + Enter**. Wait for the timer before speaking. Use the pause button beside the timer to pause or resume the recording. Pausing releases the microphone and resuming reconnects it if you enabled it. To stop, click the red square or press **Ctrl + Alt + Enter**. The app saves a WebM video with the selected audio mixed into one track. You can add notes manually under each marked screenshot. If the app cannot access the microphone, check the microphone privacy settings for desktop apps in Windows, or turn the microphone off and try again.
+**Windows.** Click the red circle or press **Ctrl + Enter**. Wait for the timer before speaking. Use the pause button beside the timer to pause or resume the recording. Pausing releases the microphone and resuming reconnects it if you enabled it. To stop, click the red square or press **Ctrl + Alt + Enter**. The app saves a WebM video with the selected audio mixed into one track. If transcription is enabled, the app processes microphone audio separately after you stop. Processing time depends on your computer and the length of the recording. If the app cannot access the microphone, check the microphone privacy settings for desktop apps in Windows, or turn the microphone off and try again.
 
 <p align="center">
   <a href="录制中.png"><img src="录制中.png" width="840" alt="During recording, the timer and the pause and stop buttons appear on the right"></a>
@@ -138,13 +140,13 @@ After you finish a screenshot or stop recording, the tray shows the two most rec
   <a href="录屏讲解预览.png"><img src="录屏讲解预览.png" width="840" alt="Mark 1 covers the object&#x27;s rotation and Mark 2 covers the position of the color options"></a>
 </p>
 
-**Mac with transcription enabled.** Speech before the first mark goes under 开场说明 (Introduction). The final note runs until recording stops. If you speak throughout without drawing, the transcript appears under 录屏口述 (Recording narration).
+With transcription enabled on either platform, speech before the first mark goes under 开场说明 (Introduction). The final note runs until recording stops. If you speak throughout without drawing, the transcript appears under 录屏口述 (Recording narration).
 
-**Windows.** Open the recording and type your comments below the pictures. A new mark starts a new section even when the microphone is off. If you recorded audio, click a timestamp to listen back while writing.
+If you leave the microphone or transcription off, the app still starts a new note with each mark. You can enter text under the screenshots yourself.
 
-Click the video in the tray to open 标记与讲解 (Marks and narration). Select a thumbnail to see the whole frame or a timestamp to jump to that part of the video. Edit the text directly. On Mac, you can review images while transcription runs and edit the text once it finishes. Changes save automatically. If two marks cover the same request, click “…” on the later note and choose 与上一条合并 (Merge with previous). Both images are kept. The same menu lets you adjust the timing or delete a note. To add a comment, pause at the relevant point in the video and click the plus sign in the upper right.
+Click the video in the tray to open 标记与讲解 (Marks and narration). Select a thumbnail to see the whole frame or a timestamp to jump to that part of the video. Once transcription finishes, check the names and numbers and edit the text under each screenshot. Changes save automatically. If two marks cover the same request, click “…” on the later note and choose 与上一条合并 (Merge with previous). Both images are kept. The same menu lets you adjust the timing or delete a note. To add a comment, pause at the relevant point in the video and click the plus sign in the upper right.
 
-On Mac, the default is 保留全部文字 (Keep full transcript). Under 设置… → 录屏与讲解 (Settings → Recording and narration), you can switch to 本机 AI 整理 (Organize with on-device AI). Speech recognition depends on the languages and local resources available on your system. First use may require a download. Organizing the transcript also requires a local language model. If one is unavailable, the original transcript is retained. It’s worth replaying names and numbers before you share.
+On Mac, the default is 保留全部文字 (Keep full transcript). Under 设置… → 录屏与讲解 (Settings → Recording and narration), you can switch to 本机 AI 整理 (Organize with on-device AI). Speech recognition depends on the languages and local resources available on your system. First use may require a download. Organizing the transcript also requires a local language model. If one is unavailable, the original transcript is retained. Windows supports manual edits to the transcript. The on-device AI option for organizing it is available only on Mac.
 
 ### Share with an AI assistant
 

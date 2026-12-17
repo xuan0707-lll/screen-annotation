@@ -2,7 +2,15 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Deutsch](CHANGELOG.de.md)
 
-[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.2 · Offline transcription of Chinese narration on Windows
+
+The December 17, 2026 update is for Windows x64. The Mac release remains at v0.2.0. Quit the old version, extract the entire new ZIP and run `Screen-Annotation.exe` from its folder. The ZIP includes whisper.cpp and a quantized multilingual Whisper small model configured for Chinese. Transcription runs locally without an account or API key.
+
+Turn on the microphone and check that the toolbar shows 麦克风开 · 转写 (Microphone on · Transcription). After recording, the app matches your narration to each marked screenshot by time. Review and edit the notes once transcription finishes. To record your voice without generating text, turn off 讲解转文字 (Transcribe narration) under 声音 (Audio). The WebM can include system audio, but transcription uses only the microphone input.
+
+[Windows release and checksum](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2) · [Windows setup](docs/Guide.en.md#windows)
 
 ## v0.2.1 · First Windows release
 

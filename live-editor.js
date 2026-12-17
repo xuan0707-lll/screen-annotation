@@ -108,7 +108,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   let area, pendingRegion = false, audio = true, switchKey = windows ? "AltRight+ControlRight" : "AltRight+MetaRight";
   let targets = new Map(), nativeSize, timer, keyHeld = new Set(), chordPressed = false;
   let longStarted = false, longRangeChosen = false, regionConfirmed = false;
-  let mic = false, transcribe = !windows, transcriptMode = "full";
+  let mic = false, transcribe = true, transcriptMode = "full";
   let pauseSince = null, pausedDuration = 0, recordEvents = [];
   let canForwardScroll, directLongInk;
   let wheelRemainder = {x:0, y:0};
@@ -887,9 +887,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     ["session-transcribe", value => { transcribe = value; }]
   ]) byId(id).onchange = event => { update(event.target.checked); setControls(); };
   if (windows) {
-    sound.title = "系统声音与麦克风";
-    byId("session-transcribe").closest("label").hidden = true;
-    audioPopover.querySelector("p").textContent = "麦克风可录入讲解，系统声音可录入电脑播放的声音。录完可在标记图下补充文字。";
+    audioPopover.querySelector("p").textContent = "录完后用本机 Whisper 转写中文讲解，只识别麦克风输入。系统声音仅保留在视频里。";
   }
   micButton.onclick = () => { mic = !mic; if (mic && !windows) transcribe = true; setControls(); };
   sound.onclick = () => {
@@ -987,7 +985,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     if(!routing()){
       audio=settings.audio;
       mic = settings.microphone ?? false;
-      transcribe = !windows && (settings.transcribe ?? true);
+      transcribe = settings.transcribe ?? true;
       transcriptMode = settings.transcriptMode ?? "full";
     }
     hotkeys = settings;

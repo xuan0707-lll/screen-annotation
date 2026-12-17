@@ -1,6 +1,6 @@
 {
   "name": "screen-annotation-preview",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "license": "GPL-3.0-only",
   "main": "main.cjs",
@@ -12,7 +12,7 @@
     "prepack": "npm run build:native",
     "predist": "npm run build:native",
     "test:microphone": "sh tests/microphone.sh",
-    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs tests/windows-recording.test.cjs tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs",
+    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs tests/windows-recording.test.cjs tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs",
     "dist:win": "node scripts/package-windows.cjs"
   },
   "devDependencies": {
@@ -50,7 +50,8 @@
       "windows-input.cjs",
       "windows-media.js",
       "windows-editor.js",
-      "windows-recording.cjs"
+      "windows-recording.cjs",
+      "windows-transcription.cjs"
     ],
     "mac": {
       "target": [

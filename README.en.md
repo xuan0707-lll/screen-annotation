@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English** · [Deutsch](README.de.md)
 
-[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
+[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
 
 Show an AI assistant exactly what you want to change. Mark up a recording as you talk, with a screenshot and time range for each mark. For a long page, annotate as you scroll and save one image. To compare several windows, collect their screenshots in the floating tray and drag the whole batch into your chat.
 
@@ -10,7 +10,7 @@ Show an AI assistant exactly what you want to change. Mark up a recording as you
 
 **[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Requires Apple silicon and macOS 26 or later. Press **Control + S** to open the toolbar. Recordings use MP4 and support local speech transcription.
 
-**[Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM with optional audio. Type notes beside each mark.
+**[Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM. The app can transcribe Chinese narration offline and match the text to your marks.
 
 Select a version number above for its SHA-256 checksum. The app interface is in Chinese. This guide pairs the button labels with English translations. There are no supported builds for Intel Macs, Windows on Arm, 32-bit Windows, Linux, iOS, iPadOS or Android.
 
@@ -30,7 +30,7 @@ The panel shows up to five thumbnails at once. Use the up and down arrows to bro
 
 ### Match narration to each mark
 
-**On Mac**, enable 按画面标记分段转写 (Transcribe by mark) under 设置 → 录屏与讲解 (Settings → Recording and narration) before recording. Click the red square to stop. The app transcribes microphone audio locally and places the words under the corresponding screenshots.
+**On Mac and Windows**, enable 按画面标记分段转写 (Transcribe by mark) under 设置 → 录屏与讲解 (Settings → Recording and narration). Turn on the microphone and check for 麦克风开 · 转写 (Microphone on · Transcription) before recording. Click the red square to stop. The app transcribes microphone audio locally and places the words under the corresponding screenshots.
 
 Each section begins when you start drawing a mark and ends when you start the next one. A pause in speech keeps the current section open. The last section runs to the end of the recording.
 
@@ -40,7 +40,7 @@ Each section begins when you start drawing a mark and ends when you start the ne
 
 Speech before the first mark appears under 开场说明 (Introduction). If there are no marks, the full transcript appears under 录屏口述 (Narration).
 
-**On Windows**, the app also saves the screenshots and time ranges and can record microphone audio. Enter the text manually during review.
+**The Windows ZIP** includes whisper.cpp and a quantized multilingual Whisper small model (`ggml-small-q5_1.bin`, about 181 MiB) configured for Chinese speech. Once extracted, it can transcribe offline at no charge without a separate model download, account or API key. The video includes system audio if enabled, but only the microphone input goes to the transcriber.
 
 ### Review and edit the recording notes
 
@@ -152,7 +152,7 @@ To keep the shortcut available after quitting the main app, quit it and double-c
 
 ### Windows
 
-Download `Screen-Annotation-v0.2.1-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1) before opening it.
+Quit any earlier version before upgrading. Download `Screen-Annotation-v0.2.2-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2) before opening it.
 
 Move the pointer to the display you want to capture and press **Ctrl + S**. **This shortcut is global.** While it is active, Ctrl + S opens the capture toolbar instead of saving your work in other apps. To keep Ctrl + S for Save, right-click the app icon in the Windows system tray and change the capture shortcut under 设置… → 快捷键 (Settings → Shortcuts).
 
@@ -187,10 +187,11 @@ Run `npm run dist` to build the Apple silicon package in `release/`. The package
 
 ### Windows x64
 
-Use Node.js 22.12 or later with npm on Windows x64. From the project root, run the following commands to build a portable ZIP in `release/`.
+Install Node.js 22.12 or later with npm, Visual Studio Build Tools with the Desktop development with C++ workload, CMake and PowerShell 7. From the project root, prepare the offline transcription components and build the portable ZIP in `release/`.
 
-```sh
+```powershell
 npm ci
+pwsh -File scripts/prepare-whisper.ps1
 npm run dist:win
 ```
 
@@ -198,4 +199,4 @@ npm run dist:win
 
 Copyright © 2026 xuan0707-lll
 
-The project code is licensed under the [GNU GPL version 3](LICENSE) (GPL-3.0-only). Third-party components, including Electron and Chromium, retain their own licenses. The ZIP includes their notices.
+The project code is licensed under the [GNU GPL version 3](LICENSE) (GPL-3.0-only). Electron, Chromium and other third-party components retain their own licenses. The Windows ZIP also includes the [whisper.cpp](https://github.com/ggml-org/whisper.cpp) engine and an [OpenAI Whisper](https://github.com/openai/whisper) model. See the notices in the ZIP for details.

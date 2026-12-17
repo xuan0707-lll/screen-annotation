@@ -1,13 +1,14 @@
 "use strict";
 
-// Build the portable x64 ZIP on macOS or Windows. The runtime comes from
-// Electron's verified win32-x64 release, never from the host OS at random.
+// Run prepare-whisper.ps1 on Windows before building the portable x64 ZIP.
+// The runtime comes from Electron's verified win32-x64 release.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { pipeline } = require("node:stream/promises");
 const assert = require("node:assert/strict");
 const pkg = require("../package.json");
+const whisper = require("./whisper-lock.json");
 const root = path.resolve(__dirname, "..");
 const runtime = path.resolve(process.env.ELECTRON_WIN_DIST || path.join(root, "node_modules/electron/dist"));
 const title = "Screen-Annotation-v" + pkg.version + "-win-x64";
@@ -136,6 +137,23 @@ function copyKoffi(dest) {
   }
 }
 
+function copyWhisper(folder) {
+  const source = path.join(root, "release/whisper");
+  const dest = path.join(folder, "resources/whisper");
+  assert(fs.existsSync(source), "Run pwsh -File scripts/prepare-whisper.ps1 on Windows first");
+  for (const name of ["whisper-cli.exe", "whisper-cli-avx2.exe"]) {
+    copyFile(path.join(source, name), path.join(dest, name));
+    const bytes = fs.readFileSync(path.join(dest, name));
+    checkPE(bytes, name);
+    // A build runner with Visual Studio installed can mask missing runtime DLLs.
+    assert(!/(?:MSVCP140|VCRUNTIME140|VCOMP140|ggml|whisper)[\w-]*\.dll\0/i.test(bytes.toString("latin1")),
+      name + " is not self-contained");
+  }
+  copyFile(path.join(source, whisper.model.name), path.join(dest, whisper.model.name));
+  copyFile(path.join(__dirname, "whisper.LICENSE.txt"), path.join(dest, "LICENSE.txt"));
+  copyFile(path.join(__dirname, "whisper-lock.json"), path.join(dest, "whisper-lock.json"));
+}
+
 function stage(folder) {
   assert.equal(read(path.join(runtime, "version")).replace(/^v/, ""), pkg.devDependencies.electron,
     "ELECTRON_WIN_DIST must match the pinned Electron version");
@@ -165,8 +183,9 @@ function stage(folder) {
   for (const file of [main, "preload.cjs", "index.html", "windows-input.cjs", "windows-media.js",
     "windows-recording.cjs", "windows-editor.js"]) assert(fs.statSync(path.join(app, file)).size > 0, "Missing " + file);
   copyKoffi(app);
+  copyWhisper(folder);
   for (const file of ["LICENSE", "README.md", "README.en.md", "README.de.md", "CHANGELOG.md", "CHANGELOG.en.md",
-    "CHANGELOG.de.md", "docs/使用说明.md", "docs/Guide.en.md", "docs/Anleitung.de.md",
+    "CHANGELOG.de.md", "屏幕批注使用说明.html", "docs/使用说明.md", "docs/Guide.en.md", "docs/Anleitung.de.md",
     ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览","批量截图托盘","批量截图预览","长截屏实例"].map(f=>"docs/"+f+".png")]) copy(root, file);
 }
 
@@ -181,6 +200,11 @@ async function zipAndVerify(folder, target) {
   const sums = new Map();
   const record = async file => sums.set(file, await digest(fs.createReadStream(path.join(folder, file))));
   for (const file of [...walk(folder)].sort()) await record(file);
+  assert.equal(sums.get("resources/whisper/" + whisper.model.name), whisper.model.sha256, "Unexpected Whisper model");
+  const guide = read(path.join(folder, "屏幕批注使用说明.html"));
+  for (const [, src] of guide.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+    assert(sums.has(src), "Missing offline guide image: " + src);
+  }
   const manifest = [...sums].map(([file, hash]) => hash + "  " + file + "\n").join("");
   fs.writeFileSync(path.join(folder, "SHA256SUMS.txt"), manifest, { flag:"wx" });
   await record("SHA256SUMS.txt");

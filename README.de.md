@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
 
 Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest. Bei einer Aufnahme hält die App für jede Markierung ein Bild und den zugehörigen Zeitabschnitt fest. Lange Seiten kommentierst du beim Scrollen und speicherst sie als ein Bild. Bildschirmfotos aus mehreren Fenstern sammelst du in der schwebenden Ablage und ziehst sie gemeinsam in den Chat.
 
@@ -10,7 +10,7 @@ Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest
 
 **[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Für Macs mit Apple-Chip ab macOS 26. **Control + S** öffnet die Werkzeugleiste. Aufnahmen werden als MP4 gespeichert. Gesprochene Kommentare lassen sich lokal transkribieren.
 
-**[Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Aufnahmen werden als WebM mit optionalem Ton gespeichert. Du ergänzt die Texte von Hand.
+**[Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Die App speichert Aufnahmen als WebM und kann chinesische Kommentare offline transkribieren und den Markierungen zuordnen.
 
 Die Oberfläche ist auf Chinesisch. Für Intel-Macs, Windows auf ARM, 32-Bit-Windows, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Über die Versionsnummern oben gelangst du zu den SHA-256-Prüfsummen.
 
@@ -30,7 +30,7 @@ Bis zu fünf Vorschaubilder sind gleichzeitig sichtbar. Über die Pfeile blätte
 
 ### Gesprochene Erklärungen nach Markierungen aufteilen
 
-**Auf dem Mac** aktivierst du vor der Aufnahme unter „设置 → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar) die Option „按画面标记分段转写“ (Nach Markierungen transkribieren). Sobald du die Aufnahme mit dem roten Quadrat beendest, transkribiert die App den Mikrofonton lokal und ordnet den Text den Bildern zu.
+**Auf dem Mac und unter Windows** aktivierst du unter „设置 → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar) die Option „按画面标记分段转写“ (Nach Markierungen transkribieren). Schalte vor der Aufnahme das Mikrofon ein und prüfe, ob „麦克风开 · 转写“ (Mikrofon an · Transkription) in der Leiste steht. Sobald du die Aufnahme mit dem roten Quadrat beendest, transkribiert die App den Mikrofonton lokal und ordnet den Text den Bildern zu.
 
 Ein Abschnitt beginnt, sobald du eine Markierung ansetzt, und endet mit dem Beginn der nächsten. Sprechpausen unterteilen den Abschnitt nicht. Die letzte Markierung reicht bis zum Ende der Aufnahme.
 
@@ -40,7 +40,7 @@ Ein Abschnitt beginnt, sobald du eine Markierung ansetzt, und endet mit dem Begi
 
 Gesprochener Text vor der ersten Markierung steht unter „开场说明“ (Einleitung). Bei einer Aufnahme ohne Markierungen erscheint das gesamte Transkript unter „录屏口述“ (Gesprochener Kommentar).
 
-**Unter Windows** speichert die App ebenfalls die Bilder und Zeitabschnitte und kann den Mikrofonton aufnehmen. Den Text trägst du bei der Durchsicht von Hand ein.
+**Das Windows-Paket** enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small (`ggml-small-q5_1.bin`, etwa 181 MiB). Die Erkennung ist auf Chinesisch eingestellt. Nach dem Entpacken kannst du kostenlos offline transkribieren, ohne ein Modell nachzuladen, dich anzumelden oder einen API-Schlüssel einzugeben. Der zugeschaltete Systemton ist im Video zu hören. Für die Transkription verwendet die App nur den Mikrofoneingang.
 
 ### Aufnahmenotizen prüfen und bearbeiten
 
@@ -152,7 +152,7 @@ Damit der Kurzbefehl auch nach dem Beenden der App funktioniert, beende zuerst d
 
 ### Windows
 
-Entpacke **das gesamte ZIP-Archiv** mit „Alle extrahieren…“ und öffne `Screen-Annotation.exe` im entpackten Ordner. Die EXE benötigt die Dateien im selben Ordner. Die Windows-Version ist nicht digital signiert. Vergleiche vor dem ersten Start die Prüfsumme mit der Angabe auf der Veröffentlichungsseite.
+Beende vor einem Update die ältere Version. Entpacke **das gesamte ZIP-Archiv** mit „Alle extrahieren…“ und öffne `Screen-Annotation.exe` im entpackten Ordner. Die EXE benötigt die Dateien im selben Ordner. Die Windows-Version ist nicht digital signiert. Vergleiche vor dem ersten Start die Prüfsumme mit der Angabe auf der Veröffentlichungsseite.
 
 Bewege den Zeiger auf den gewünschten Bildschirm und drücke **Strg + S**. **Dieser Kurzbefehl gilt systemweit.** Solange er aktiv ist, öffnet Strg + S die Werkzeugleiste, statt in der aktuellen App zu speichern. Möchtest du Strg + S zum Speichern behalten, klicke mit der rechten Maustaste auf das App-Symbol neben der Uhr und ändere die Belegung unter „设置… → 快捷键“ (Einstellungen → Kurzbefehle).
 
@@ -195,15 +195,18 @@ Mit `npm run dist` erstellst du unter `release/` das Paket für Macs mit Apple-C
 
 ### Windows x64
 
-```sh
+Installiere zusätzlich die Visual Studio Build Tools mit der Workload „Desktopentwicklung mit C++“, CMake und PowerShell 7. Bereite im Projektordner die Komponenten für die Offline-Transkription vor und erstelle anschließend die portable Version.
+
+```powershell
 npm ci
+pwsh -File scripts/prepare-whisper.ps1
 npm run dist:win
 ```
 
-Das portable ZIP-Archiv entsteht im Ordner `release/`. Zum Entwickeln startest du die App nach `npm ci` mit `npm start`.
+Das portable ZIP-Archiv entsteht im Ordner `release/`. Nach der Vorbereitung der Transkriptionskomponenten kannst du die App mit `npm start` aus dem Quellcode starten.
 
 ## Lizenz
 
 Copyright © 2026 xuan0707-lll
 
-Der Projektcode steht unter der [GNU GPL Version 3](LICENSE) (GPL-3.0-only). Für Drittanbieterkomponenten wie Electron, Chromium und Koffi gelten die jeweiligen Lizenzen. Die Hinweise dazu sind im ZIP-Archiv enthalten.
+Der Projektcode steht unter der [GNU GPL Version 3](LICENSE) (GPL-3.0-only). Für Drittanbieterkomponenten wie Electron, Chromium und Koffi sowie für [whisper.cpp](https://github.com/ggml-org/whisper.cpp) und das Modell [OpenAI Whisper](https://github.com/openai/whisper) im Windows-Paket gelten die jeweiligen Lizenzen. Die Hinweise dazu sind im ZIP-Archiv enthalten.

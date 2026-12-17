@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · [English](Guide.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
 
 Drücke auf dem Mac **Control + S (⌃S)** oder unter Windows **Strg + S**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
 
@@ -32,13 +32,13 @@ Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die 
 
 Die Windows-Version läuft auf Windows 11 x64 und Windows 10 x64 ab Version 2004 (Build 19041). Um deine Version zu prüfen, drücke **Windows-Taste + R**, gib `winver` ein und bestätige mit der Eingabetaste. Unter „Einstellungen → System → Info“ sollte bei „Systemtyp“ ein 64-Bit-Betriebssystem mit x64-basiertem Prozessor stehen. Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version.
 
-Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.2.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.1). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
+Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.1-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.2-win-x64.zip
 ```
 
-Klicke im Explorer mit der rechten Maustaste auf das ZIP-Archiv und wähle **„Alle extrahieren…“**. Öffne im entpackten Ordner **`Screen-Annotation.exe`** per Doppelklick. Belasse die EXE zusammen mit den DLL-Dateien und Unterordnern an ihrem Platz. Für einen schnellen Start kannst du eine Verknüpfung auf dem Desktop anlegen.
+Beende vor einem Update die bisherige Version. Klicke im Explorer mit der rechten Maustaste auf das neue ZIP-Archiv und wähle **„Alle extrahieren…“**. Öffne im entpackten Ordner **`Screen-Annotation.exe`** per Doppelklick. Belasse die EXE zusammen mit den DLL-Dateien und Unterordnern an ihrem Platz. Für einen schnellen Start kannst du eine Verknüpfung auf dem Desktop anlegen.
 
 Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Strg + S**. **Solange dieser systemweite Kurzbefehl aktiv ist, öffnet Strg + S die Werkzeugleiste, statt in anderen Apps zu speichern.** Wenn du Strg + S zum Speichern behalten möchtest, klicke mit der rechten Maustaste auf das App-Symbol neben der Uhr und wähle „设置… → 快捷键“ (Einstellungen → Kurzbefehle). Klicke in das Feld „全局调起屏幕批注“, drücke die gewünschte Kombination und wähle „保存设置“ (Einstellungen speichern).
 
@@ -86,13 +86,15 @@ Beim Wechsel zu einer anderen App wird die Zeichenebene der Scrollaufnahme ausge
 
 Mikrofon und Systemton sind anfangs ausgeschaltet. Klicke auf „麦克风关“ (Mikrofon aus), um deine Stimme aufzunehmen. Unter „声音“ (Ton) kannst du mit „系统声音“ (Systemton) die Tonwiedergabe des Computers dazuschalten. Prüfe vor der Aufnahme, ob andere Apps vertrauliche Inhalte wiedergeben.
 
-**Auf dem Mac** steht bei aktivierter Transkription „麦克风开 · 转写“ (Mikrofon an · Transkription) in der Leiste. Über „讲解转文字“ (Kommentar transkribieren) steuerst du die automatische Transkription. Sie verwendet nur die Mikrofonspur der MP4-Aufnahme.
+Bei aktivierter Transkription steht **„麦克风开 · 转写“** (Mikrofon an · Transkription) in der Leiste. Unter „声音“ (Ton) kannst du „讲解转文字“ (Kommentar transkribieren) für diese Aufnahme ein- oder ausschalten. Für die Transkription verwendet die App nur den Mikrofoneingang.
 
-**Unter Windows** zeigt „麦克风开“ (Mikrofon an) an, dass du das Mikrofon ausgewählt hast. Die App speichert das Video als WebM. Ist keine Tonquelle eingeschaltet, bleibt die Aufnahme stumm. Beim Ansehen kannst du zu jedem Bild eine Erklärung eintippen. Wenn deine Stimme fehlt, prüfe in den Windows-Einstellungen den Mikrofonzugriff für Desktop-Apps.
+**Unter Windows** ist die Transkription nach der ersten Installation standardmäßig aktiviert. Um die Voreinstellung zu ändern, öffne „设置… → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar), ändere „按画面标记分段转写“ (Nach Markierungen transkribieren) und speichere die Einstellungen. Das ZIP-Archiv enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small. Die Erkennung ist auf Chinesisch eingestellt und läuft kostenlos offline. Du brauchst weder ein weiteres Modell herunterzuladen noch dich anzumelden oder einen API-Schlüssel einzugeben.
+
+Die Windows-Version speichert das Video mit dem ausgewählten Ton als WebM. Wenn deine Stimme fehlt, prüfe in den Windows-Einstellungen den Mikrofonzugriff für Desktop-Apps und das gewählte Eingabegerät.
 
 Klicke auf den roten Kreis oder drücke **Command + Eingabetaste** (Mac) bzw. **Strg + Eingabetaste** (Windows). Beginne mit deiner Erklärung, sobald die Zeit läuft. Die Pegelanzeige neben dem Mikrofon reagiert auf deine Stimme. Mit der Pausentaste neben der Zeitanzeige unterbrichst du die Aufnahme von Bild und Ton. Dabei gibt die App das Mikrofon frei. Beim Fortsetzen verbindet sie es wieder, sofern es für diese Aufnahme eingeschaltet war.
 
-Beende die Aufnahme mit dem roten Quadrat oder drücke **Option + Command + Eingabetaste** (Mac) bzw. **Strg + Alt + Eingabetaste** (Windows). Für die anschließende Transkription auf dem Mac liest die App die aufgezeichnete Tonspur. Das Mikrofon bleibt auch dann frei, wenn du die Ablage öffnest oder auf die Transkription wartest.
+Beende die Aufnahme mit dem roten Quadrat oder drücke **Option + Command + Eingabetaste** (Mac) bzw. **Strg + Alt + Eingabetaste** (Windows). Die App transkribiert anschließend den aufgezeichneten Mikrofonton. Die Dauer hängt vom Computer und der Länge der Aufnahme ab. Das Mikrofon bleibt auch dann frei, wenn du die Ablage öffnest oder auf die Transkription wartest.
 
 <p align="center">
   <a href="录制中.png"><img src="录制中.png" width="840" alt="Laufende Bildschirmaufnahme mit Zeitangabe, Pausen- und Stopptaste rechts"></a>
@@ -142,13 +144,13 @@ Hast du die Ablage geschlossen oder die App neu gestartet, wähle im selben Men�
   <a href="录屏讲解预览.png"><img src="录屏讲解预览.png" width="840" alt="Auf der Produktseite betrifft die erste Markierung die Drehgeschwindigkeit, die zweite die Position der Farbauswahl"></a>
 </p>
 
-Der letzte Abschnitt reicht bis zum Ende der Aufnahme. Bei der automatischen Transkription auf dem Mac steht gesprochener Text vor der ersten Markierung unter „开场说明“ (Einleitung). Wenn du nur sprichst und nichts markierst, erscheint der gesamte Text unter „录屏口述“ (Kommentar zur Aufnahme).
+Der letzte Abschnitt reicht bis zum Ende der Aufnahme. Bei der automatischen Transkription steht gesprochener Text vor der ersten Markierung unter „开场说明“ (Einleitung). Wenn du nur sprichst und nichts markierst, erscheint der gesamte Text unter „录屏口述“ (Kommentar zur Aufnahme).
 
-Klicke in der Ablage auf das Video, um „标记与讲解“ (Markierungen und Erklärungen) zu öffnen. Klicke auf ein Vorschaubild, um den ganzen Aufnahmebereich zu sehen, oder auf eine Zeitangabe, um zum entsprechenden Abschnitt zu springen. Auf dem Mac kannst du die Bilder schon während der Transkription ansehen und den Text danach bearbeiten. Unter Windows trägst du den Text direkt unter dem Bild ein. Änderungen werden automatisch gespeichert.
+Klicke in der Ablage auf das Video, um „标记与讲解“ (Markierungen und Erklärungen) zu öffnen. Klicke auf ein Vorschaubild, um den ganzen Aufnahmebereich zu sehen, oder auf eine Zeitangabe, um zum entsprechenden Abschnitt zu springen. Nach der Transkription kannst du den Text direkt unter dem Bild bearbeiten. Bei ausgeschalteter Transkription kannst du ihn dort selbst eingeben. Änderungen werden automatisch gespeichert.
 
 Gehören zwei Markierungen zusammen, klicke beim zweiten Eintrag auf „…“ und wähle „与上一条合并“ (mit dem vorigen Eintrag zusammenführen). Beide Bilder bleiben erhalten. Hier kannst du auch die Zeitangaben ändern oder eine Erklärung löschen. Für eine Ergänzung hältst du das Video an der passenden Stelle an und klickst oben rechts auf das Pluszeichen.
 
-Auf dem Mac ist standardmäßig „保留全部文字“ (gesamten Text behalten) ausgewählt. Unter „设置… → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar) kannst du „本机 AI 整理“ (mit lokaler KI strukturieren) wählen. Die Spracherkennung benötigt eine vom System unterstützte Sprache und lokale Ressourcen, die beim ersten Einsatz eventuell heruntergeladen werden. Für die Strukturierung ist außerdem ein lokales Sprachmodell erforderlich. Ist es nicht verfügbar, bleibt das Transkript im Wortlaut erhalten. Höre vor dem Senden besonders bei Eigennamen und Zahlen noch einmal nach.
+Auf dem Mac ist standardmäßig „保留全部文字“ (gesamten Text behalten) ausgewählt. Unter „设置… → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar) kannst du „本机 AI 整理“ (mit lokaler KI strukturieren) wählen. Die Spracherkennung benötigt eine vom System unterstützte Sprache und lokale Ressourcen, die beim ersten Einsatz eventuell heruntergeladen werden. Für die Strukturierung ist außerdem ein lokales Sprachmodell erforderlich. Ist es nicht verfügbar, bleibt das Transkript im Wortlaut erhalten. Die Option zum Strukturieren mit lokaler KI gibt es nur auf dem Mac. Höre vor dem Senden besonders bei Eigennamen und Zahlen noch einmal nach.
 
 ### Material an eine KI übergeben
 

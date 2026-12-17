@@ -2,7 +2,15 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
-[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.1/Screen-Annotation-v0.2.1-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.2 · Windows 支持离线转写中文讲解
+
+2026 年 12 月 17 日更新 Windows x64 便携版，Mac 版仍为 v0.2.0。升级时先退出旧版，完整解压新 ZIP 后运行目录中的 `Screen-Annotation.exe`。转写所需的 whisper.cpp 和量化版 Whisper small 多语言模型已包含在压缩包里，当前按中文识别。整个过程在本机完成，无需账号或 API Key。
+
+录屏前打开麦克风，确认工具条显示「麦克风开 · 转写」。结束录制后，工具会把讲解按时间放到对应的标记截图下方，等转写完成即可回听和修改。若只想录下声音，可在「声音」里关闭「讲解转文字」。系统声音可录入 WebM，转写只使用麦克风输入。
+
+[Windows 发布页与校验值](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2) · [Windows 使用指南](docs/使用说明.md#windows-快速上手)
 
 ## v0.2.1 · 新增 Windows 便携版
 

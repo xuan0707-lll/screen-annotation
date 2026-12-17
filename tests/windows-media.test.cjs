@@ -12,7 +12,7 @@ const full = [0, 0, 1, 1];
 const turn = () => new Promise(resolve => setImmediate(resolve));
 
 function harness(t, options = {}) {
-  const state = { now: 100, displays: [], microphones: [], tracks: [], requests: [], writes: [], contexts: [], draws: [] };
+  const state = { now: 100, displays: [], microphones: [], tracks: [], requests: [], writes: [], contexts: [], draws: [], pcm: [] };
   function track(kind) {
     const x = { kind, readyState: "live", enabled: true, stop() { this.readyState = "ended"; } };
     state.tracks.push(x);
@@ -63,7 +63,23 @@ function harness(t, options = {}) {
     disconnect() { this.target = null; }
   }
   class AudioContext {
-    constructor() { state.contexts.push(this); this.inputs = []; }
+    constructor({ sampleRate }) {
+      state.contexts.push(this);
+      this.inputs = [];
+      this.sampleRate = sampleRate;
+      this.destination = new AudioNode();
+      this.audioWorklet = { async addModule(url) {
+        assert.equal(url, "windows-media.js");
+        if (options.noModule) throw new Error("Cannot load file module");
+      } };
+    }
+    createScriptProcessor(size, channels, outputs) {
+      if (options.noScript) throw new Error("ScriptProcessor disabled");
+      assert.deepEqual([size, channels, outputs], [512, 1, 1]);
+      const node = new AudioNode();
+      node.emit = samples => node.onaudioprocess?.({ inputBuffer: { getChannelData: i => i === 0 && samples } });
+      return node;
+    }
     async resume() {}
     async close() { this.closed = true; }
     createMediaStreamDestination() { return this.mix = { stream: stream(track("audio")) }; }
@@ -94,11 +110,36 @@ function harness(t, options = {}) {
     pause() { this.state = "paused"; }
     resume() { this.state = "recording"; }
   }
+  // Load the same file in a second scope, as Chromium does for AudioWorklet.
+  let Worklet;
+  vmScript.runInNewContext({
+    AudioWorkletProcessor: class {},
+    registerProcessor(name, ctor) { assert.equal(name, "mic-pcm"); Worklet = ctor; }
+  });
+  class AudioWorkletNode extends AudioNode {
+    constructor(ctx, name, cfg) {
+      super();
+      assert.equal(ctx.sampleRate, 16000);
+      assert.equal(name, "mic-pcm");
+      assert.equal(cfg.channelCount, 1);
+      assert.equal(cfg.channelCountMode, "explicit");
+      this.port = { close() { this.closed = true; } };
+      const processor = new Worklet();
+      processor.port = { postMessage: data => this.port.onmessage?.({ data }) };
+      this.emit = samples => processor.process([[samples]]);
+    }
+  }
   const window = {};
-  vmScript.runInNewContext({ window, document, navigator: { mediaDevices: devices }, AudioContext, MediaRecorder,
+  vmScript.runInNewContext({ window, document, navigator: { mediaDevices: devices }, AudioContext, AudioWorkletNode, MediaRecorder,
     createImageBitmap: async source => ({ width: source.videoWidth, height: source.videoHeight, close() {} }),
     setTimeout, clearTimeout, setInterval, clearInterval, Blob, performance: { now: () => state.now } });
   const media = window.createWindowsMedia({
+    async windowsPcm(bytes) {
+      assert.equal(bytes.byteLength % 2, 0);
+      assert.ok(bytes.byteLength <= 128 * 1024);
+      if (options.writePcm) await options.writePcm(bytes);
+      state.pcm.push(Buffer.from(bytes));
+    },
     async writeChunk(bytes) {
       if (options.failure) throw new Error("disk full");
       if (options.write) await options.write(bytes);
@@ -294,4 +335,101 @@ test("disconnect ends the preview but still allows an orderly flush and a fresh 
   assert.notEqual((await h.media.frame()).context, context);
   h.media.dispose();
   h.assertReleased();
+});
+
+test("only a transcribing microphone gets a separate PCM branch", async t => {
+  for (const audio of [{ microphone: true, transcribe: false }, { system: true, transcribe: true }]) {
+    const h = harness(t);
+    await h.media.begin();
+    await h.media.start(audio, full);
+    assert.deepEqual(h.contexts.map(c => c.sampleRate), [48000]);
+    await h.media.stop();
+    assert.equal(h.pcm.length, 0);
+    h.assertReleased();
+  }
+});
+
+for (const noModule of [false, true]) {
+  test("16 kHz mono PCM excludes loopback and paused samples (" + (noModule ? "fallback" : "worklet") + ")", async t => {
+    const h = harness(t, { noModule });
+    await h.media.begin();
+    await h.media.start({ microphone: true, system: true, transcribe: true }, full);
+    const [mix, speech] = h.contexts;
+    assert.equal(mix.sampleRate, 48000);
+    assert.equal(mix.inputs.length, 2);
+    assert.equal(h.recorder.source.getAudioTracks().length, 1);
+    assert.equal(speech.sampleRate, 16000);
+    assert.equal(speech.inputs.length, 1);
+    assert.equal(speech.inputs[0].source, h.microphones[0]);
+    const first = speech.inputs[0].target;
+    assert.equal(!!first.port, !noModule);
+    assert.equal(first.target, speech.destination);
+    first.emit(Float32Array.of(-1.5, -1, -0.5, 0, 0.5, 1, 1.5));
+    h.now += 0.5; // 8 samples elapsed, including one pending render sample.
+    await h.media.pause(true);
+    await turn();
+    assert.equal(first.target, null);
+    if (first.port) assert.equal(first.port.closed, true);
+    assert.equal(h.pcm.length, 1);
+    h.now += 5000;
+    first.emit(new Float32Array(80000).fill(0.1));
+    await h.media.pause(false);
+    assert.equal(speech.inputs[1].source, h.microphones[1]);
+    first.emit(Float32Array.of(1));
+    speech.inputs[1].target.emit(Float32Array.of(0.25, -0.25));
+    h.now += 0.125;
+    await h.media.stop();
+    const pcm = Buffer.concat(h.pcm);
+    assert.equal(pcm.length, 20);
+    assert.deepEqual(Array.from({length: 10}, (_, i) => pcm.readInt16LE(i * 2)),
+      [-32768, -32768, -16384, 0, 16384, 32767, 32767, 0, 8192, -8192]);
+    h.assertReleased();
+  });
+}
+
+test("PCM chunks are serialized and fully drained before stop resolves", async t => {
+  let release, inFlight = false;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness(t, { async writePcm() {
+    assert.equal(inFlight, false);
+    inFlight = true;
+    await gate;
+    inFlight = false;
+  } });
+  await h.media.begin();
+  await h.media.start({ microphone: true, transcribe: true }, full);
+  const node = h.contexts[1].inputs[0].target;
+  for (let i = 0; i < 625; i++) node.emit(new Float32Array(128).fill(i / 625));
+  h.now += 5000;
+  let ended = false;
+  const end = h.media.stop().then(() => { ended = true; });
+  await new Promise(resolve => setTimeout(resolve, 80));
+  assert.equal(inFlight, true);
+  assert.equal(ended, false);
+  release();
+  await end;
+  const bytes = Buffer.concat(h.pcm);
+  assert.ok(h.pcm.length > 1);
+  assert.equal(bytes.length, 160000);
+  for (let i = 0; i < 625; i++) {
+    assert.equal(bytes.readInt16LE(i * 256), Math.round(Math.fround(i / 625) * 32768));
+  }
+  h.assertReleased();
+});
+
+test("failed speech setup, write, or render signals incomplete PCM without losing WebM", async t => {
+  for (const opts of [{ noModule: true, noScript: true },
+    { writePcm(b) { if (b.length) throw Error("audio write failed"); } }, { renderError: true }]) {
+    const h = harness(t, opts);
+    await h.media.begin();
+    await h.media.start({ microphone: true, transcribe: true }, full);
+    const node = h.contexts[1].inputs[0].target;
+    if (opts.renderError) node.onprocessorerror();
+    else node?.emit(new Float32Array(4096));
+    h.now += 256;
+    await h.media.stop();
+    assert.deepEqual(h.pcm.map(b => b.length), [0]);
+    assert.deepEqual(h.writes.map(b => b[0]), [0x55]);
+    h.assertReleased();
+  }
 });

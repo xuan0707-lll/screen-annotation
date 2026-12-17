@@ -1,8 +1,8 @@
 name: Windows x64
 on:
   push:
-    branches: [main]
-    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'tests/windows*', 'tests/notes.test.cjs', '.github/workflows/windows.yml']
+    branches: [main, 'codex/windows-whisper']
+    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'scripts/prepare-whisper.ps1', 'scripts/whisper*', 'tests/windows*', 'tests/notes.test.cjs', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2025
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,10 +22,20 @@ jobs:
       - name: Install pinned build dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test Windows input, media, recording and handoff
-        run: node --test tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
+        run: node --test tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
+      - name: Build offline Whisper and verify Mandarin sample
+        shell: pwsh
+        run: |
+          ./scripts/prepare-whisper.ps1
+          $sample = Join-Path $env:RUNNER_TEMP 'mandarin.wav'
+          Invoke-WebRequest 'https://raw.githubusercontent.com/modelscope/FunASR/dcaf47aef68d58aeb5496e8a072955b4bbf907e7/runtime/funasr_api/asr_example.wav' -OutFile $sample
+          if ((Get-FileHash $sample).Hash -ne 'a1bd32dc78493c123f9625a66deee562aed2895f53fbc39f2cca3be7e6f4f20f') { throw 'Unexpected speech sample' }
+          "SPEECH_SAMPLE_FILE=$sample" >> $env:GITHUB_ENV
+          $env:SPEECH_SAMPLE_FILE = $sample
+          $env:TEST_WHISPER_DIR = (Resolve-Path release/whisper).Path
+          node --test tests/windows-transcription.test.cjs
       - name: Verify Windows runtime and build portable package
         id: package
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).devDependencies.electron
@@ -60,7 +70,7 @@ jobs:
             if (-not $state.native -or -not $state.ink -or -not $state.registered) { throw 'Global shortcut or native input not ready' }
             Write-Host "Ready $($state.version) $($state.accelerator)"
           } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
-      - name: Exercise the packaged editor on an isolated runner desktop
+      - name: Check the packaged editor, spoken Mandarin, timed annotations and edits
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         shell: pwsh
         run: |
@@ -71,3 +81,12 @@ jobs:
           $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList $entry -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
           Get-Content "$env:RUNNER_TEMP/editor.log"
           if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }
+
+      - name: Keep the exact tested portable ZIP for release
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-annotation-windows-x64
+          path: release/*-win-x64.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5

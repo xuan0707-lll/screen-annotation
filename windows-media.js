@@ -2,7 +2,8 @@
 
 // Runs in the trusted Windows editor. The main process supplies its display
 // through Electron's display-media handler and excludes this window from capture.
-// Only encoded chunks cross IPC. The recording and still frames use one stream.
+// Encoded WebM chunks and (only when requested) separate microphone PCM cross IPC.
+// The recording and still frames use one stream.
 function createWindowsMedia(bridge) {
   let live, generation = 0;
   const cancelled = () => new Error("采集已取消。");
@@ -79,7 +80,103 @@ function createWindowsMedia(bridge) {
     }
   }
 
+  // Reuse the granted mic stream. Chromium resamples this second branch to
+  // Whisper's input rate without changing the 48 kHz mix recorded in WebM.
+  const speechRate = 16000;
+  async function prepareSpeech(r) {
+    const p = r.speech = { writes: Promise.resolve(), queued: 0, count: 0,
+      buffer: new Int16Array(4096), used: 0 };
+    try {
+      const ctx = p.ctx = new AudioContext({ sampleRate: speechRate });
+      if (ctx.sampleRate !== speechRate) throw Error("Unsupported microphone sample rate");
+      await deadline(ctx.resume(), 3000, "转写音频设备没有响应。");
+      if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined" && !r.closed) {
+        // File-origin module loading depends on the Chromium runtime. The
+        // fallback uses the very same stream and needs no CSP changes.
+        try {
+          await deadline(ctx.audioWorklet.addModule("windows-media.js"), 3000, "录音处理器加载超时。");
+          p.worklet = true;
+        } catch {}
+      }
+    } catch { p.failed = true; }
+  }
+
+  function flushSpeech(r, p) {
+    if (!p.used || p.failed || r.abandoned) return;
+    const bytes = new Uint8Array(p.buffer.buffer.slice(0, p.used * 2));
+    p.used = 0;
+    // Bound a slow disk independently of video. A failed transcript must
+    // never stop the recorder or silently look like a complete one.
+    if (p.queued + bytes.length > 1024 * 1024) { p.failed = true; return; }
+    p.queued += bytes.length;
+    p.writes = p.writes.then(async () => {
+      if (r.abandoned || p.failed) return;
+      if (await deadline(bridge.windowsPcm(bytes), 8000, "写入讲解超时。") === false) p.failed = true;
+    }).catch(() => { p.failed = true; }).finally(() => { p.queued -= bytes.length; });
+  }
+
+  function attachSpeech(r) {
+    const p = r.speech;
+    if (!p || p.failed) return;
+    try {
+      const source = p.source = p.ctx.createMediaStreamSource(r.mic);
+      function collect(samples) {
+        if (p.failed || p.source !== source || r.stopping || r.closed || r.pausedAt != null) return;
+        for (let i = 0; i < samples.length; i++) {
+          p.buffer[p.used++] = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768)));
+          p.count++;
+          if (p.used === p.buffer.length) flushSpeech(r, p);
+        }
+      }
+      if (p.worklet) {
+        p.node = new AudioWorkletNode(p.ctx, "mic-pcm", { channelCount: 1, channelCountMode: "explicit" });
+        p.node.port.onmessage = event => collect(event.data);
+        p.node.onprocessorerror = () => { p.failed = true; };
+      } else {
+        p.node = p.ctx.createScriptProcessor(512, 1, 1);
+        p.node.onaudioprocess = event => collect(event.inputBuffer.getChannelData(0));
+      }
+      source.connect(p.node);
+      // Both processors leave their sole output silent. Connecting it keeps
+      // the audio graph rendering without monitoring the mic on speakers.
+      p.node.connect(p.ctx.destination);
+    } catch { p.failed = true; }
+  }
+
+  function detachSpeech(r) {
+    const p = r.speech;
+    if (!p?.source) return;
+    disconnect(p.source);
+    disconnect(p.node);
+    if (p.node?.port) {
+      p.node.onprocessorerror = p.node.port.onmessage = null;
+      p.node.port.close();
+    } else if (p.node) p.node.onaudioprocess = null;
+    p.node = p.source = null;
+    if (p.failed || r.abandoned) return;
+    // Account for a partial render buffer at each pause so the transcript
+    // timeline stays aligned with the marks after repeated mic restarts.
+    const missing = Math.round(elapsed(r) * speechRate) - p.count;
+    if (Math.abs(missing) > 2 * speechRate) { p.failed = true; return; }
+    for (let i = 0; i < missing; i++) {
+      p.buffer[p.used++] = 0;
+      p.count++;
+      if (p.used === p.buffer.length) flushSpeech(r, p);
+    }
+    flushSpeech(r, p);
+  }
+
+  async function finishSpeech(r) {
+    const p = r.speech;
+    if (!p) return;
+    await p.writes;
+    if (!r.abandoned && (p.failed || !p.count)) {
+      try { await deadline(bridge.windowsPcm(new Uint8Array()), 3000, "转写不可用。"); } catch {}
+    }
+  }
+
   function releaseMic(r) {
+    detachSpeech(r);
     stopTracks(r.mic);
     disconnect(r.micInput);
     disconnect(r.meter);
@@ -193,6 +290,7 @@ function createWindowsMedia(bridge) {
     disconnect(r.systemInput);
     stopTracks(r.mix?.stream);
     stopTracks(r.output);
+    r.speech?.ctx?.close().catch(() => {});
     r.audio?.close().catch(() => {});
     r.ink?.close?.();
     r.ink = null;
@@ -259,6 +357,7 @@ function createWindowsMedia(bridge) {
           gain.connect(r.mix);
         }
         if (r.microphone) await connectMic(r);
+        if (r.microphone && audio.transcribe && !r.closed) await prepareSpeech(r);
       }
       if (r.closed) throw cancelled();
       const screen = r.screen || s.screen;
@@ -283,6 +382,7 @@ function createWindowsMedia(bridge) {
       r.recorder.onerror = () => fail(r, new Error("录屏编码中断。"));
       r.recorder.start(500);
       r.started = performance.now();
+      attachSpeech(r);
       if (r.system) {
         closeScreen(s.screen);
         s.screen = screen;
@@ -326,6 +426,7 @@ function createWindowsMedia(bridge) {
         r.screen.stream.getAudioTracks().forEach(track => { track.enabled = true; });
         r.pausedMs += performance.now() - r.pausedAt;
         r.pausedAt = null;
+        attachSpeech(r);
       } catch (error) { releaseMic(r); throw error; }
     }
   }
@@ -349,6 +450,7 @@ function createWindowsMedia(bridge) {
     }
     await deadline(r.ended, 5000, "录屏结束超时。");
     await deadline(r.writes, 15000, "录屏文件写入超时。");
+    await finishSpeech(r);
     if (r.failure) throw r.failure;
     if (!r.bytes) throw new Error("没有生成有效的录屏数据。");
   }
@@ -381,5 +483,16 @@ function createWindowsMedia(bridge) {
   return { begin, frame, start, pause, stop, dispose, marks };
 }
 
+// Same bundled file, loaded in the audio rendering thread only for dictation.
+// No buffered tail is kept on this side when the recorder pauses or stops.
+if (typeof AudioWorkletProcessor !== "undefined") {
+  registerProcessor("mic-pcm", class extends AudioWorkletProcessor {
+    process(inputs) {
+      const mono = inputs[0]?.[0];
+      if (mono) this.port.postMessage(mono);
+      return true;
+    }
+  });
+}
 if (typeof window !== "undefined") window.createWindowsMedia = createWindowsMedia;
 if (typeof module !== "undefined") module.exports = { createWindowsMedia };

@@ -13,7 +13,7 @@ function startSettings() {
   if (windows) {
     Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"});
     Object.assign(keyLabels,{Control:"Ctrl",ControlRight:"右 Ctrl",Alt:"Alt",AltRight:"右 Alt",Meta:"Win"});
-    for (const id of ["auto-transcribe","transcript-mode"]) get(id).closest(".setting-row").hidden=true;
+    get("transcript-mode").closest(".setting-row").hidden=true;
   }
   const shortcutLabel = key => !key ? "未设置" : key.split("+")
     .map(code => keyLabels[code] ?? code.replace(/^Key|^Digit/, "")).join(" + ");
@@ -72,7 +72,10 @@ function startSettings() {
     const mic = get("keep-mic").checked, transcribe = get("auto-transcribe").checked;
     const note = get("mic-note");
     if(windows){
-      note.textContent = "录屏会保存为 WebM。标记截图和时间会自动保存，回看时可手动填写讲解。";
+      note.dataset.warning = String(!mic && transcribe);
+      note.textContent = !mic ? "录制前请打开麦克风，才能录下讲解。"
+        : transcribe ? "录完后由内置的 Whisper 在本机转写中文讲解，按标记分段。只识别麦克风输入。"
+        : "讲解声音会录进 WebM，回看时可手动补充文字。";
       return;
     }
     note.dataset.warning = String(!mic && transcribe);

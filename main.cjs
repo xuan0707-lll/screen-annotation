@@ -93,12 +93,13 @@ let settingsWindow, settingsFile, archive, editorDisplay, liveOwner, recordingFi
 let settingsWrite = Promise.resolve();
 let spaceReleaseTimer, inkOwner;
 const isWindows = process.platform === "win32";
+const windowsSpeech = isWindows ? require("./windows-transcription.cjs") : null;
 const windowsRecording = isWindows ? require("./windows-recording.cjs") : null;
 let winInput;
 const videoExtension = isWindows ? ".webm" : ".mp4";
 const defaults = {openKey:"Control+KeyS", switchKey:"AltRight+MetaRight", autoClean:false, audio:false, microphone:false, transcribe:true,
   transcriptMode:"full", toolbarEdge:"top", recordStart:"Meta+Enter", recordStop:"Alt+Meta+Enter", recordPause:""};
-if (isWindows) Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter",transcribe:false});
+if (isWindows) Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"});
 let settings = {...defaults};
 const run = promisify(execFile);
 
@@ -632,7 +633,8 @@ function settingsValues(candidate) {
     throw new Error("请为各个操作设置不同的有效组合键。");
   }
   return {openKey, switchKey, recordStart, recordStop, recordPause, autoClean:candidate.autoClean !== false,
-    audio:candidate.audio !== false, microphone:candidate.microphone === true, transcribe:!isWindows && candidate.transcribe !== false,
+    audio:candidate.audio !== false, microphone:candidate.microphone === true, transcribe:candidate.transcribe !== false,
+    ...(isWindows ? {localSpeechVersion:1} : {}),
     transcriptMode:candidate.transcriptMode === "organized" ? "organized" : "full",
     toolbarEdge:candidate.toolbarLayout === 2 && ["top","bottom","left","right"].includes(candidate.toolbarEdge)
       ? candidate.toolbarEdge : "top", toolbarLayout:2};
@@ -767,7 +769,10 @@ function endLive(window) {
   if (recordingFile) {
     closeLinks(recordingFile);
     const {staged} = recordingFile;
-    if(isWindows) void recordingFile.starting.then(writer=>writer.finish()).catch(console.error);
+    if(isWindows) {
+      void recordingFile.starting.then(writer=>writer.finish()).catch(console.error);
+      if(!recordingFile.stopping)void recordingFile.speech?.discard();
+    }
     recordingFile = null;
     // Keep any recoverable interrupted clip, never discard it on a renderer crash.
     console.warn("录制已中断，保留临时文件",path.basename(staged));
@@ -921,10 +926,11 @@ ipcMain.handle("record-start", async (event, audio, bounds) => {
     const file = `批注-${Date.now()}-${randomUUID().slice(0,8)}.webm`;
     const staged = path.join(output, "."+file.slice(0,-5)+".partial.webm");
     const destination = path.join(settings.autoClean ? output : archive,file);
-    options.transcribe=false;
+    options.transcribe=options.microphone && options.transcribe;
     const session=recordingFile={options,staged,destination,marks:new Map(),starting:windowsRecording.openMovie(staged)};
     try {
       session.writer=await session.starting;
+      if(options.transcribe)session.speech=windowsSpeech.microphone(output);
       if(recordingFile!==session || session.stopping)throw Error("录制已取消。");
       recordBindings(liveOwner);
     }catch(error){
@@ -1026,6 +1032,35 @@ async function transcribeRecording(file, source, options, draft, retainedSource,
   await saveNotes(file,draft);
 }
 
+function trackTranscript(destination, task) {
+  let failure="";
+  const job = task
+    .catch(error=>{failure="转写说明未能写入，录屏已保留。";console.error(error)}).finally(() => {
+      noteJobs.delete(destination);
+      if (!files.includes(destination)) pictures.delete(destination);
+      if (tray && !tray.isDestroyed()) {
+        tray.webContents.send("recording-notes-updated", path.basename(destination));
+        refresh(failure);
+        if (files.includes(destination)) ensureTray(trayRevision);
+      }
+    });
+  noteJobs.set(destination, job);
+}
+
+async function transcribeWindows(file,speech,draft,warning) {
+  try {
+    // In the portable distribution resources/app and resources/whisper are siblings.
+    const bundled=path.resolve(__dirname,"../whisper");
+    const engine=path.basename(__dirname)==="app" ? bundled : path.join(__dirname,"release","whisper");
+    draft.rows=notes.attachSpeech(draft,await speech.transcribe(engine));
+    draft.message=draft.rows.some(r=>r.text) ? "" : "未识别到口述，请检查麦克风，也可以手动填写。";
+  } catch {
+    draft.message="本地转写失败，请检查麦克风和安装包是否完整。录屏已保留，可手动填写。";
+  }
+  draft.message=[warning,draft.message].filter(Boolean).join(" ");
+  await saveNotes(file,draft);
+}
+
 function stopFromMain(owner) {
   const recording = recordingFile;
   if (!recording || owner !== liveOwner) return;
@@ -1043,6 +1078,7 @@ async function abortWindows(session){
   clearTimeout(session.stopTimer);
   clearLiveBindings();
   if(recordingFile===session)recordingFile=null;
+  await session.speech?.discard();
   await session.writer?.finish();
   if(quitRequested)setImmediate(()=>app.quit());
 }
@@ -1050,6 +1086,10 @@ ipcMain.handle("windows-abort",async event=>{
   if(!isWindows || event.sender!==liveOwner?.webContents || !recordingFile || recordingFile.stopping)return false;
   await abortWindows(recordingFile);
   return true;
+});
+ipcMain.handle("windows-pcm",(event,bytes)=>{
+  if(!isWindows || event.sender!==liveOwner?.webContents || !recordingFile?.speech || recordingFile.stopping)return false;
+  return recordingFile.speech.write(bytes);
 });
 ipcMain.handle("windows-chunk",(event,bytes)=>{
   if(!isWindows || event.sender!==liveOwner?.webContents || !recordingFile?.writer || recordingFile.stopping)return false;
@@ -1081,10 +1121,15 @@ async function finalizeRecording(owner, events, duration) {
       const writer = await recording.starting;
       if(!await writer.finish(duration)) throw Error("录屏未生成数据。");
       await fs.rename(staged,destination);
-      draft.message=recording.warning ? "录屏意外中断，请检查已保存的片段。" : "可以按标记手动补充讲解。";
+      const warning=recording.warning ? "录屏意外中断，请检查已保存的片段。" : "";
+      draft.message=[warning,recording.speech ? "正在本机转写麦克风口述…" : draft.message].filter(Boolean).join(" ");
       try { await saveNotes(destination,draft); }
       finally { files.push(destination); }
-      refresh(recording.warning ? draft.message : "");
+      if(recording.speech) {
+        trackTranscript(destination,transcribeWindows(destination,recording.speech,draft,warning));
+        recording.speech=null; // the background job now owns its scratch files
+      }
+      refresh(warning);
       return;
     }
     await recording.starting;
@@ -1118,18 +1163,7 @@ async function finalizeRecording(owner, events, duration) {
       files.push(destination);
     }
     if (transcribing) {
-      let failure="";
-      const job = transcribeRecording(destination, retainedSource ? staged : destination, options, draft, retainedSource,audioNotice)
-        .catch(error=>{failure="转写说明未能写入，录屏已保留。";console.error(error)}).finally(() => {
-          noteJobs.delete(destination);
-          if (!files.includes(destination)) pictures.delete(destination);
-          if (tray && !tray.isDestroyed()) {
-            tray.webContents.send("recording-notes-updated", path.basename(destination));
-            refresh(failure);
-            if (files.includes(destination)) ensureTray(trayRevision);
-          }
-        });
-      noteJobs.set(destination, job);
+      trackTranscript(destination,transcribeRecording(destination, retainedSource ? staged : destination, options, draft, retainedSource,audioNotice));
     } else if (retainedSource) await fs.rm(staged, {force:true});
     refresh("");
   } catch(error) {
@@ -1145,6 +1179,7 @@ async function finalizeRecording(owner, events, duration) {
       if (!owner.isDestroyed()) owner.destroy();
       if (quitRequested) app.quit();
     });
+    if(isWindows)await recording.speech?.discard();
     await fs.rm(mixed, {force:true}).catch(console.error);
   }
 }
@@ -1406,13 +1441,19 @@ async function start() {
   }
   output = path.join(app.getPath("userData"), "annotation-tray");
   settingsFile = path.join(app.getPath("userData"), "settings.json");
-  try { settings = settingsValues({...defaults, ...JSON.parse(await fs.readFile(settingsFile, "utf8"))}); }
+  try {
+    const previous=JSON.parse(await fs.readFile(settingsFile, "utf8"));
+    // v0.2.1 always wrote false; the user had no transcription switch yet.
+    if(isWindows && !previous.localSpeechVersion) previous.transcribe=true;
+    settings = settingsValues({...defaults, ...previous});
+  }
   catch (error) { if (error.code !== "ENOENT") console.error(error.message); }
   archive = path.join(output, "已保留");
   await fs.mkdir(output, {recursive: true, mode: 0o700});
   await fs.mkdir(archive, {recursive:true, mode:0o700});
   protocol.handle("annotation-media", serveRecording);
   const entries = await fs.readdir(output, {withFileTypes: true});
+  if(isWindows)await windowsSpeech.recover(output,entries);
   files = entries.filter(entry => entry.isFile() && /^批注-\d+-[a-f0-9]{8}\.(?:png|mp4|webm)$/.test(entry.name) && (entry.name.endsWith(".png") || entry.name.endsWith(videoExtension)))
     .map(entry => path.join(output, entry.name)).sort();
   for(const file of files.filter(f=>f.endsWith(videoExtension))){

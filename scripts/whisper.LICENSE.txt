@@ -1,4 +1,4 @@
-OpenAI Whisper (multilingual small model weights, converted to GGML Q5_1)
+OpenAI Whisper (multilingual base model weights, converted to GGML Q5_1)
 https://github.com/openai/whisper
 https://huggingface.co/ggerganov/whisper.cpp
 

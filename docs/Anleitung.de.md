@@ -88,7 +88,7 @@ Mikrofon und Systemton sind anfangs ausgeschaltet. Klicke auf „麦克风关“
 
 Bei aktivierter Transkription steht **„麦克风开 · 转写“** (Mikrofon an · Transkription) in der Leiste. Unter „声音“ (Ton) kannst du „讲解转文字“ (Kommentar transkribieren) für diese Aufnahme ein- oder ausschalten. Für die Transkription verwendet die App nur den Mikrofoneingang.
 
-**Unter Windows** ist die Transkription nach der ersten Installation standardmäßig aktiviert. Um die Voreinstellung zu ändern, öffne „设置… → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar), ändere „按画面标记分段转写“ (Nach Markierungen transkribieren) und speichere die Einstellungen. Das ZIP-Archiv enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small. Die Erkennung ist auf Chinesisch eingestellt und läuft kostenlos offline. Du brauchst weder ein weiteres Modell herunterzuladen noch dich anzumelden oder einen API-Schlüssel einzugeben.
+**Unter Windows** ist die Transkription nach der ersten Installation standardmäßig aktiviert. Um die Voreinstellung zu ändern, öffne „设置… → 录屏与讲解“ (Einstellungen → Aufnahme und Kommentar), ändere „按画面标记分段转写“ (Nach Markierungen transkribieren) und speichere die Einstellungen. Das ZIP-Archiv enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper Base. Die Erkennung ist auf Chinesisch eingestellt und läuft kostenlos offline. Du brauchst weder ein weiteres Modell herunterzuladen noch dich anzumelden oder einen API-Schlüssel einzugeben.
 
 Die Windows-Version speichert das Video mit dem ausgewählten Ton als WebM. Wenn deine Stimme fehlt, prüfe in den Windows-Einstellungen den Mikrofonzugriff für Desktop-Apps und das gewählte Eingabegerät.
 

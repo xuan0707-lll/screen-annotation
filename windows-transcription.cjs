@@ -9,7 +9,7 @@ const {randomUUID} = require("node:crypto");
 const {promisify} = require("node:util");
 const exec = promisify(require("node:child_process").execFile);
 const {existsSync} = require("node:fs");
-const MODEL = "ggml-small-q5_1.bin";
+const MODEL = "ggml-base-q5_1.bin";
 const RATE = 16000;
 const scratchName = /^\.whisper-[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/;
 const audio = "mic.wav", result = "speech.json";
@@ -82,7 +82,7 @@ function accelerated(dir) {
 async function recognize(dir,engine) {
   const model=path.join(engine,MODEL);
   const args=["-m",model,"-l","zh","-t",String(Math.max(1,Math.min(6,os.availableParallelism()-1))),
-    "-bs","1","-nf","-np","-ojf","-of","speech","-f",audio];
+    "-bs","4","--prompt","屏幕批注，按钮和图片。","-nf","-np","-ojf","-of","speech","-f",audio];
   const run=exe=>exec(path.join(engine,exe),args,
     {cwd:dir,windowsHide:true,timeout:30*60*1000,maxBuffer:16*1024*1024});
   if(accelerated(engine)) {

@@ -40,7 +40,7 @@ Each section begins when you start drawing a mark and ends when you start the ne
 
 Speech before the first mark appears under 开场说明 (Introduction). If there are no marks, the full transcript appears under 录屏口述 (Narration).
 
-**The Windows ZIP** includes whisper.cpp and a quantized multilingual Whisper small model (`ggml-small-q5_1.bin`, about 181 MiB) configured for Chinese speech. Once extracted, it can transcribe offline at no charge without a separate model download, account or API key. The video includes system audio if enabled, but only the microphone input goes to the transcriber.
+**The Windows ZIP** includes whisper.cpp and a quantized multilingual Whisper Base model (`ggml-base-q5_1.bin`, about 57 MiB) configured for Chinese speech. Once extracted, it can transcribe offline at no charge without a separate model download, account or API key. The video includes system audio if enabled, but only the microphone input goes to the transcriber.
 
 ### Review and edit the recording notes
 

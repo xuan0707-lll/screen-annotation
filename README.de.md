@@ -40,7 +40,7 @@ Ein Abschnitt beginnt, sobald du eine Markierung ansetzt, und endet mit dem Begi
 
 Gesprochener Text vor der ersten Markierung steht unter „开场说明“ (Einleitung). Bei einer Aufnahme ohne Markierungen erscheint das gesamte Transkript unter „录屏口述“ (Gesprochener Kommentar).
 
-**Das Windows-Paket** enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small (`ggml-small-q5_1.bin`, etwa 181 MiB). Die Erkennung ist auf Chinesisch eingestellt. Nach dem Entpacken kannst du kostenlos offline transkribieren, ohne ein Modell nachzuladen, dich anzumelden oder einen API-Schlüssel einzugeben. Der zugeschaltete Systemton ist im Video zu hören. Für die Transkription verwendet die App nur den Mikrofoneingang.
+**Das Windows-Paket** enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper Base (`ggml-base-q5_1.bin`, etwa 57 MiB). Die Erkennung ist auf Chinesisch eingestellt. Nach dem Entpacken kannst du kostenlos offline transkribieren, ohne ein Modell nachzuladen, dich anzumelden oder einen API-Schlüssel einzugeben. Der zugeschaltete Systemton ist im Video zu hören. Für die Transkription verwendet die App nur den Mikrofoneingang.
 
 ### Aufnahmenotizen prüfen und bearbeiten
 

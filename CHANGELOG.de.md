@@ -6,7 +6,7 @@
 
 ## v0.2.2 · Chinesische Kommentare unter Windows offline transkribieren
 
-Das Update vom 17. Dezember 2026 gilt für Windows x64. Die Mac-Version bleibt bei v0.2.0. Beende die bisherige Version, entpacke das neue ZIP-Archiv vollständig und starte `Screen-Annotation.exe` aus dem entpackten Ordner. Das Paket enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper small. Die Erkennung ist auf Chinesisch eingestellt und läuft lokal ohne Anmeldung oder API-Schlüssel.
+Beende die bisherige Version, entpacke das neue ZIP-Archiv vollständig und starte `Screen-Annotation.exe` aus dem entpackten Ordner. Das Paket enthält whisper.cpp und eine quantisierte Version des mehrsprachigen Modells Whisper Base. Die Erkennung ist auf Chinesisch eingestellt und läuft lokal ohne Anmeldung oder API-Schlüssel.
 
 Schalte das Mikrofon ein und prüfe, ob die Leiste „麦克风开 · 转写“ (Mikrofon an · Transkription) anzeigt. Nach der Aufnahme ordnet die App deinen Kommentar anhand der Zeitangaben den markierten Bildern zu. Sobald die Transkription abgeschlossen ist, kannst du den Text prüfen und bearbeiten. Wenn du nur deine Stimme aufnehmen möchtest, deaktiviere „讲解转文字“ (Kommentar transkribieren) unter „声音“ (Ton). Die WebM-Datei kann auch den Systemton enthalten. Für die Transkription zählt nur der Mikrofoneingang.
 

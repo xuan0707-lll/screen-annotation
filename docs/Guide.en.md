@@ -92,7 +92,7 @@ On a fresh install, the microphone and system audio are off by default. Open 声
 
 For automatic transcription, click 麦克风关 (Microphone off) and check that the toolbar shows **麦克风开 · 转写** (Microphone on · Transcription). You can toggle 讲解转文字 (Transcribe narration) under 声音 (Audio) for this recording. Only microphone input is transcribed.
 
-On a fresh Windows install, transcription is enabled by default. To change this for future recordings, open 设置… → 录屏与讲解 (Settings → Recording and narration), change 按画面标记分段转写 (Transcribe by mark) and save the settings. The ZIP includes whisper.cpp and a quantized multilingual Whisper small model configured for Chinese speech. Transcription runs offline at no charge without a separate model download, sign-in or API key.
+On a fresh Windows install, transcription is enabled by default. To change this for future recordings, open 设置… → 录屏与讲解 (Settings → Recording and narration), change 按画面标记分段转写 (Transcribe by mark) and save the settings. The ZIP includes whisper.cpp and a quantized multilingual Whisper Base model configured for Chinese speech. Transcription runs offline at no charge without a separate model download, sign-in or API key.
 
 On Mac, click the red circle or press **Command + Return**. Wait for the timer to appear before speaking. The level meter beside the microphone responds to your voice. Click the pause button next to the timer to stop capturing video and audio temporarily. The app releases the microphone during the pause and reconnects it on resume if it was enabled for this recording. Click the red square or press **Option + Command + Return** to finish. Transcription reads the recorded audio track. The microphone stays free while you open the tray or wait for the transcript.
 

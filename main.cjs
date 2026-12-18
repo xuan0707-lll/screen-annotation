@@ -1,4 +1,4 @@
-const { app, clipboard, BrowserWindow, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, protocol, screen, shell, systemPreferences, Tray } = require("electron");
+const { app, clipboard, ClipboardItem, BrowserWindow, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, protocol, screen, shell, systemPreferences, Tray } = require("electron");
 const fs = require("node:fs/promises");
 const {readFileSync, createReadStream, existsSync, linkSync, mkdtempSync} = require("node:fs");
 const { randomUUID } = require("node:crypto");
@@ -1410,12 +1410,14 @@ async function serveRecording(request) {
   const body = request.method === "HEAD" ? null : Readable.toWeb(createReadStream(file, {start, end}));
   return new Response(body, {status:range ? 206 : 200, headers});
 }
-function copyTrayImage(name) {
+async function copyTrayImage(name) {
   const file = files.find(candidate => candidate.endsWith(".png") && path.basename(candidate) === name);
   if (!file) throw new Error("这张截图已移出托盘。");
-  const image = nativeImage.createFromPath(file);
-  if (image.isEmpty()) throw new Error("这张截图无法读取。");
-  clipboard.writeImage(image);
+  // Electron 44 accepts PNG through the asynchronous ClipboardItem API.
+  // Use the saved full-resolution image, not the cropped thumbnail.
+  const png = await fs.readFile(file);
+  if (!files.includes(file)) throw new Error("这张截图已移出托盘。");
+  await clipboard.write([new ClipboardItem({"image/png":new Blob([png],{type:"image/png"})})]);
   return true;
 }
 ipcMain.handle("tray-copy-image", (event, name) => {
@@ -1430,8 +1432,8 @@ ipcMain.on("tray-menu", (event, name) => {
   if (isWindows && file) entries.unshift({label:"定位文件", click:()=>{
     if (files.includes(file) && existsSync(file)) shell.showItemInFolder(file);
   }});
-  if (file?.endsWith(".png")) entries.unshift({label:"复制图片", click:() => {
-    try { copyTrayImage(path.basename(file)); }
+  if (file?.endsWith(".png")) entries.unshift({label:"复制图片", click:async () => {
+    try { await copyTrayImage(path.basename(file)); }
     catch (error) { refresh(error.message); }
   }});
   entries.push({label:"继续截图或录屏", click: () => void capture()});

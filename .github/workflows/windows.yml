@@ -22,7 +22,7 @@ jobs:
       - name: Install pinned build dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test Windows input, media, recording and handoff
-        run: node --test tests/windows-input.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
+        run: node --test tests/windows-input.test.cjs tests/windows-delivery.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
       - name: Build offline Whisper and verify Mandarin sample
         shell: pwsh
         run: |

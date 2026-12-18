@@ -23,8 +23,12 @@ module.exports=async function verifyDelivery({tray,dir}){
   const size={width:widthAndHeight.readUInt32BE(16),height:widthAndHeight.readUInt32BE(20)};
   clipboard.clear();
   await evaluate("document.querySelector('#win-copy-last').click()");
-  for(let i=0;i<50 && clipboard.readImage().isEmpty();i++)await delay(100);
-  assert.deepEqual(clipboard.readImage().getSize(),size,"The clipboard needs the full image, not a preview");
+  for(let i=0;i<50 && !await clipboard.has("image/png");i++)await delay(100);
+  const item=(await clipboard.read()).find(i=>i.types.includes("image/png"));
+  assert(item,"Missing PNG in clipboard");
+  const png=Buffer.from(await (await item.getType("image/png")).arrayBuffer());
+  const actual=require("electron").nativeImage.createFromBuffer(png);
+  assert.deepEqual(actual.getSize(),size,"The clipboard needs the full image, not a preview");
   clipboard.clear();
   console.log("Full-resolution screenshot on clipboard",size.width,size.height);
 

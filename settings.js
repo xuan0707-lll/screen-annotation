@@ -14,6 +14,7 @@ function startSettings() {
     Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"});
     Object.assign(keyLabels,{Control:"Ctrl",ControlRight:"右 Ctrl",Alt:"Alt",AltRight:"右 Alt",Meta:"Win"});
     get("transcript-mode").closest(".setting-row").hidden=true;
+    get("auto-clean").labels[0].textContent="关闭托盘或退出后清理临时原件";
   }
   const shortcutLabel = key => !key ? "未设置" : key.split("+")
     .map(code => keyLabels[code] ?? code.replace(/^Key|^Digit/, "")).join(" + ");
@@ -65,6 +66,12 @@ function startSettings() {
     const clean=get("auto-clean").checked;
     const note=get("retention-note");
     note.dataset.warning=String(clean);
+    if (windows) {
+      note.textContent = clean
+        ? "清理后无法从托盘找回临时原件。为方便接收应用读取，拖动临时文件时会保留文件链接，满 24 小时后下次启动时清理。"
+        : "素材会保留在本机。若对话框不接受拖放，可以复制截图后按 Ctrl + V 粘贴，或在预览中点「定位文件」。";
+      return;
+    }
     note.textContent=clean ? "清理后托盘无法找回临时原件，已拖出的附件仍可能占用空间。"
       : "素材会保留在本机。右键点托盘可以找回最近的录屏或截图。";
   }

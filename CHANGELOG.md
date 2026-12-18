@@ -2,7 +2,15 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
-[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.3 · Windows 滚动批注与附件分享
+
+长截图和录屏改进了向浏览器及使用 Chromium 的应用传递滚轮操作的方式。指针放在正文上就能继续向下浏览，停下来拖动可以圈画。保存长图前，可通过「已截」的高度确认新内容已经拼接。
+
+Windows 浮动托盘可以单独拖出一份文件，多份素材用「拖整批」。视频转写期间仍可拖出单个视频或其他截图。复制图片会使用完整分辨率，接收端不支持拖放时，可以在输入框按 Ctrl + V 粘贴图片，或点「定位文件」找到原件后手动添加。
+
+[Windows 发布页与校验值](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3) · [Windows 使用指南](docs/使用说明.md#windows-快速上手)
 
 ## v0.2.2 · Windows 也能免费离线转写了
 

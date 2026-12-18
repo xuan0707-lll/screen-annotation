@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · [English](Guide.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.3 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip)
 
 Drücke auf dem Mac **Control + S (⌃S)** oder unter Windows **Strg + S**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
 
@@ -32,10 +32,10 @@ Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die 
 
 Die Windows-Version läuft auf Windows 11 x64 und Windows 10 x64 ab Version 2004 (Build 19041). Um deine Version zu prüfen, drücke **Windows-Taste + R**, gib `winver` ein und bestätige mit der Eingabetaste. Unter „Einstellungen → System → Info“ sollte bei „Systemtyp“ ein 64-Bit-Betriebssystem mit x64-basiertem Prozessor stehen. Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version.
 
-Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
+Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.2.3](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.2-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.3-win-x64.zip
 ```
 
 Beende vor einem Update die bisherige Version. Klicke im Explorer mit der rechten Maustaste auf das neue ZIP-Archiv und wähle **„Alle extrahieren…“**. Öffne im entpackten Ordner **`Screen-Annotation.exe`** per Doppelklick. Belasse die EXE zusammen mit den DLL-Dateien und Unterordnern an ihrem Platz. Für einen schnellen Start kannst du eine Verknüpfung auf dem Desktop anlegen.
@@ -62,7 +62,9 @@ Du kannst einen Schritt rückgängig machen oder mit dem Radiergummi einzelne St
 
 Ein Chatfenster zeigt zum Beispiel links die Gesprächsliste und rechts einen langen Verlauf. Scrolle zunächst dorthin, wo das Bild beginnen soll. Öffne die Werkzeugleiste und wähle „长截图“ (Scrollaufnahme). Standardmäßig wird der aktuelle Bildschirm erfasst. Klicke für den Chatverlauf allein auf „框选范围“ (Bereich auswählen) und rahme den Text rechts ein. Lass die feste Seitenleiste und das Eingabefeld unten möglichst außerhalb des Rahmens.
 
-Klicke auf „开始长截图“ (Scrollaufnahme starten). Sobald rechts „完成长截图“ (Scrollaufnahme abschließen) steht, bewege den Mauszeiger über den Text und scrolle wie gewohnt mit zwei Fingern oder dem Mausrad nach unten. Die Pixelzahl in der Leiste zeigt die Höhe des bereits zusammengesetzten Bildes. Reagiert die Seite unter Windows nicht, halte beim Scrollen die **linke Alt-Taste** oder die **Leertaste** gedrückt. Nach dem Loslassen kannst du wieder zeichnen.
+Klicke auf „开始长截图“ (Scrollaufnahme starten). Sobald rechts „完成长截图“ (Scrollaufnahme abschließen) steht, bewege den Mauszeiger über den Text und scrolle mit zwei Fingern oder dem Mausrad nach unten. Die Pixelzahl in der Leiste zeigt die Höhe des bereits zusammengesetzten Bildes.
+
+**Prüfe unter Windows, ob sich die Seite bewegt und die Zahl neben „已截“ steigt.** Bewegt sich der Text, ohne dass das Bild länger wird, scrolle in kleineren Schritten und lass jeweils ein paar Zeilen sichtbar. Bleibt die Seite selbst stehen, lass die Maustaste los, zeige auf den Text und halte beim Scrollen die **Leertaste** gedrückt. Damit bedienst du das Fenster unter der Zeichenebene direkt. Das funktioniert auch bei der Videoaufnahme. Zum Zeichnen lässt du die Leertaste wieder los.
 
 <p align="center">
   <a href="长图采集中.png"><img src="长图采集中.png" width="840" alt="Die Leiste zeigt die bisherige Bildhöhe und die Schaltfläche zum Abschließen der Scrollaufnahme"></a>
@@ -158,10 +160,20 @@ Auf dem Mac ist standardmäßig „保留全部文字“ (gesamten Text behalten
 | --- | --- | --- |
 | Änderungswünsche zu einer Aufnahme | Wähle in der Videovorschau „仅图文“ (nur Bilder und Text) und ziehe „拖给 AI“ (zur KI ziehen) unten rechts in den Chat. | Markdown-Datei mit deinen Erklärungen und die markierten JPG-Bilder dieser Aufnahme |
 | Die vollständige Vorführung samt Bewegungen | Wähle dort „图文和视频“ (Bilder, Text und Video) und ziehe die Dateien in den Chat. | Zusätzlich zu Bildern und Text das Video als MP4 (Mac) oder WebM (Windows) |
-| Mehrere Bildschirmfotos und Videos | Ziehe ein Vorschaubild direkt aus der kleinen Ablage. | Die ganze Sammlung in der Ablage, einschließlich weiterer Seiten und der Begleitdateien zu den Videos |
+| Ein Bildschirmfoto oder Video unter Windows | Ziehe das Vorschaubild aus der kleinen Ablage. In der großen Vorschau kannst du das Bild selbst oder die Schaltfläche „单拖视频“ (Nur Video) ziehen. | Eine einzelne PNG- oder WebM-Datei ohne Begleitdateien |
+| Eine einzelne Markierung unter Windows | Ziehe nach Abschluss der Transkription und des Speicherns das Vorschaubild neben der Markierung aus der Videovorschau. | Das markierte Bild als JPG |
+| Die ganze Sammlung | Schließe die Vorschau und warte das Ende der Transkription ab. Ziehe unter Windows **„拖整批“** (Alle ziehen) aus der kleinen Ablage. Die Schaltfläche erscheint ab zwei Einträgen. Auf dem Mac ziehst du ein beliebiges Vorschaubild aus der kleinen Ablage. | Alle Einträge, auch die gerade nicht sichtbaren, samt Notizen und markierten Bildern zu den Videos |
 | Nur die Erklärungen als Text | Klicke in der Videovorschau auf „复制文字“ (Text kopieren). | Den Text zum Einfügen in den Chat |
 
 **Jedes markierte JPG zeigt den gesamten Aufnahmebereich zum Zeitpunkt der Markierung.** Wenn du nur einen Ausschnitt teilen möchtest, grenze ihn vor Beginn der Aufnahme ein. Manche Apps nehmen nur bestimmte Dateiformate an. Prüfe die Anhänge im Chat, bevor du sie selbst absendest. 屏幕批注 verschickt nichts automatisch. Beim Ziehen aus der Vorschau bleiben die lokalen Bearbeitungsdaten auf deinem Computer.
+
+### Wenn der Chat unter Windows keine Dateien annimmt
+
+Auch solange **„转写中…“** (Transkription läuft) zu sehen ist, kannst du einzelne Videos oder Bildschirmfotos aus der Ablage ziehen. Möchtest du die Notizen mitgeben, warte mit „拖给 AI“ (Zur KI ziehen), bis der Text vorliegt und deine Änderungen gespeichert sind.
+
+Nimmt Doubao, WorkBuddy oder ein anderer Chat mehrere Dateien auf einmal nicht an, versuche es zunächst mit einer einzelnen PNG-Datei. Klicke mit der rechten Maustaste auf das Bildschirmfoto in der Ablage und wähle **„复制图片“** (Bild kopieren). Klicke in das Eingabefeld im Chat und drücke **Strg + V**. Wenn der neueste Eintrag ein Bildschirmfoto ist, kannst du dieses direkt über **„复制“** (Kopieren) in der kleinen Ablage kopieren.
+
+Für einen manuellen Upload wählst du nach einem Rechtsklick auf das Vorschaubild **„定位文件“** (Im Explorer anzeigen). Die gleiche Schaltfläche findest du in der großen Vorschau. Der Explorer zeigt dir das ausgewählte Original. Lade über die Anhangsfunktion des Chats eine unterstützte Datei hoch. Nimmt der Chat keine WebM-Datei an, kannst du die passenden JPGs einzeln anhängen und die über „复制文字“ (Text kopieren) kopierten Erläuterungen einfügen.
 
 ## Speicherorte und Bereinigung
 
@@ -222,6 +234,8 @@ Sichere die Aufnahme erst, wenn die App mit dem Speichern und gegebenenfalls mit
 In der Standardeinstellung blendet das Schließen der Ablage die aktuelle Sammlung lediglich aus. Um einen Eintrag zu löschen, klicke mit der rechten Maustaste auf das Vorschaubild und wähle „删除这张“ (dieses Bild löschen) oder „删除这段录屏“ (diese Aufnahme löschen). **Beim Löschen aus der Ablage werden die Originale und bei Videos auch die Begleitdateien direkt gelöscht. Sie gelangen nicht in den Papierkorb.** Möchtest du Dateien später wiederherstellen können, warte gegebenenfalls das Ende der Transkription ab, beende die App und verschiebe die zusammengehörigen Dateien im Explorer oder Finder in den Papierkorb.
 
 Bei eingeschalteter automatischer Bereinigung entfernt die App temporäre Originale beim Schließen der Ablage oder beim regulären Beenden. Auf dem Mac geschieht das auch, sobald eine andere App die gesamte Sammlung aus der nicht angehefteten Ablage entgegengenommen hat. Mit der Stecknadel hältst du die Ablage nach dem Herausziehen der Sammlung offen. Auch beim Ziehen über „拖给 AI“ aus der Videovorschau bleibt die Sammlung erhalten. Möchtest du temporäre Dateien in der noch offenen Ablage dauerhaft behalten, schalte zuerst die automatische Bereinigung aus, speichere die Einstellungen und schließe erst dann die Ablage.
+
+Unter Windows legt die App beim Herausziehen temporärer Dateien Hardlinks in einem Unterordner mit dem Präfix `.handoff-win-` im temporären Ordner an. So kann die empfangende App die Dateien nach dem Schließen der Ablage noch einlesen. Sie können daher weiterhin Speicherplatz belegen. Ist der Unterordner älter als 24 Stunden, entfernt 屏幕批注 die Hardlinks beim nächsten Start. Wird eine Datei noch verwendet, versucht es die App beim darauffolgenden Start erneut. Bewahre benötigte Dateien separat auf.
 
 Auf dem Mac können beim Ziehen in andere Apps im Ordner für temporäre Dateien versteckte Unterordner mit dem Präfix `.handoff-` entstehen. Im Finder kannst du sie mit **Command + Shift + .** ein- und ausblenden. Sie enthalten lokale Dateiverknüpfungen für die empfangende App. Dadurch kann auch nach dem Löschen der Originale noch Speicher belegt sein. Manche Chats greifen beim Öffnen von Anhängen auf diese Verknüpfungen zurück. Verschiebe die entsprechenden Unterordner erst dann in den Papierkorb, wenn die Anhänge hochgeladen, anderweitig gespeichert oder entbehrlich sind. Lass die Einstellungsdatei und das Hilfsprogramm im übergeordneten Ordner unangetastet.
 

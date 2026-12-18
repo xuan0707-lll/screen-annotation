@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English** · [Deutsch](README.de.md)
 
-[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
+[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip)
 
 Show an AI assistant exactly what you want to change. Mark up a recording as you talk, with a screenshot and time range for each mark. For a long page, annotate as you scroll and save one image. To compare several windows, collect their screenshots in the floating tray and drag the whole batch into your chat.
 
@@ -10,7 +10,7 @@ Show an AI assistant exactly what you want to change. Mark up a recording as you
 
 **[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Requires Apple silicon and macOS 26 or later. Press **Control + S** to open the toolbar. Recordings use MP4 and support local speech transcription.
 
-**[Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM. The app can transcribe Chinese narration offline and match the text to your marks.
+**[Windows v0.2.3](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM. The app can transcribe Chinese narration offline and match the text to your marks.
 
 Select a version number above for its SHA-256 checksum. The app interface is in Chinese. This guide pairs the button labels with English translations. There are no supported builds for Intel Macs, Windows on Arm, 32-bit Windows, Linux, iOS, iPadOS or Android.
 
@@ -68,7 +68,9 @@ Scroll to the beginning of the passage, press **Control + S** and choose 长截�
 
 With the pointer over the text, scroll down using a trackpad or mouse wheel. Once the page settles, underline a passage or hold a number key from **1 to 5** and drag to draw a colored rectangle. **The marks move with the content** as you scroll to the next passage.
 
-The app stitches the views together automatically. 已截 (Captured) shows the current image height. Leave a little overlap between screens to help the app align them.
+Watch **已截** (Captured) as you scroll. The pixel count grows when the app joins a new section to the image. Scroll a little at a time, keeping a few lines of the previous view visible.
+
+On Windows, if the page stays still during a scrolling screenshot or recording, release the mouse button and move the pointer over the pane you want to scroll. Hold **Space** while scrolling to control that pane directly. Release Space before you draw.
 
 ### Save and review the result
 
@@ -106,11 +108,13 @@ The count at the top includes every item, while the tray shows the two latest th
 
 Right-click a thumbnail and choose 删除这张 (Delete this image) or 删除这段录屏 (Delete this recording). **This deletes the local originals immediately, bypassing the Trash or Recycle Bin.** Deleting a recording also removes its marked screenshots, notes and editing data.
 
-### Copy one image or drag the entire batch
+### Share a single file or the whole batch
 
-Click 复制图片 (Copy image) in the preview for one screenshot. To attach **the whole batch**, close the preview and drag any thumbnail from the small tray into your chat. This includes items outside the current view, scrolling screenshots, recordings and their companion notes and images.
+**Windows.** Drag a thumbnail from the small tray into the chat to attach just that PNG or WebM, even while 转写中… (Transcribing) is visible. With two or more items, drag **拖整批** (Drag all) to include the whole tray with its notes and marked images. Wait for transcription to finish before dragging a batch. In the video preview, drag 单拖视频 (Video only) for just the WebM, or drag a single marked thumbnail for its JPG once the notes are saved.
 
-To share only a few screenshots, copy them individually. Check the attachments in the receiving app before sending.
+**Mac.** Dragging any thumbnail from the small tray shares the entire batch, including items outside the current view. To share one screenshot, open it and click 复制图片 (Copy image).
+
+If a chat such as Doubao or WorkBuddy rejects a batch or a WebM, try sending one image and pasting the notes separately. On Windows, right-click a PNG thumbnail, choose 复制图片 (Copy image) and press **Ctrl + V** in the chat. Choose 定位文件 (Show in File Explorer) to find an original for manual upload. Check which attachments the chat accepted before sending.
 
 ## Local storage and cleanup
 
@@ -130,7 +134,7 @@ For manual cleanup, move unwanted files to the Trash or Recycle Bin from the sav
 
 **Automatic cleanup is off by default.** Enable 整批拖出或关闭托盘后清理临时原件 (Clean up temporary originals after dragging the batch or closing the tray) and save the settings. New captures go to a temporary folder. Closing the tray or quitting normally removes these temporary files. Existing files in 已保留 (Kept) are unaffected.
 
-On Mac, a successful batch drop also clears temporary originals when the tray is unpinned. Pin the tray before dragging to keep working with the batch. On Windows the tray stays open after dragging and cleanup applies when you close it. Cleanup does not recall attachments already sent.
+On Mac, a successful batch drop also clears temporary originals when the tray is unpinned. Pin the tray before dragging to keep working with the batch. On Windows the tray stays open after dragging. The app keeps temporary files available to the receiving app through hard links and cleans up those links on the next launch after 24 hours. Cleanup does not recall attachments already sent.
 
 [Default folders and companion files](#where-are-my-files) · [More about temporary files](docs/Guide.en.md#file-locations-and-cleanup)
 
@@ -152,7 +156,7 @@ To keep the shortcut available after quitting the main app, quit it and double-c
 
 ### Windows
 
-Quit any earlier version before upgrading. Download `Screen-Annotation-v0.2.2-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2) before opening it.
+Quit any earlier version before upgrading. Download `Screen-Annotation-v0.2.3-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3) before opening it.
 
 Move the pointer to the display you want to capture and press **Ctrl + S**. **This shortcut is global.** While it is active, Ctrl + S opens the capture toolbar instead of saving your work in other apps. To keep Ctrl + S for Save, right-click the app icon in the Windows system tray and change the capture shortcut under 设置… → 快捷键 (Settings → Shortcuts).
 

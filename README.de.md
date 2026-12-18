@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
+[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.3 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip)
 
 Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest. Bei einer Aufnahme hält die App für jede Markierung ein Bild und den zugehörigen Zeitabschnitt fest. Lange Seiten kommentierst du beim Scrollen und speicherst sie als ein Bild. Bildschirmfotos aus mehreren Fenstern sammelst du in der schwebenden Ablage und ziehst sie gemeinsam in den Chat.
 
@@ -10,7 +10,7 @@ Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest
 
 **[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Für Macs mit Apple-Chip ab macOS 26. **Control + S** öffnet die Werkzeugleiste. Aufnahmen werden als MP4 gespeichert. Gesprochene Kommentare lassen sich lokal transkribieren.
 
-**[Windows v0.2.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Die App speichert Aufnahmen als WebM und kann chinesische Kommentare offline transkribieren und den Markierungen zuordnen.
+**[Windows v0.2.3](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Die App speichert Aufnahmen als WebM und kann chinesische Kommentare offline transkribieren und den Markierungen zuordnen.
 
 Die Oberfläche ist auf Chinesisch. Für Intel-Macs, Windows auf ARM, 32-Bit-Windows, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Über die Versionsnummern oben gelangst du zu den SHA-256-Prüfsummen.
 
@@ -68,7 +68,9 @@ Scrolle zum Anfang des gewünschten Abschnitts. Drücke auf dem Mac **Control + 
 
 Bewege den Zeiger über den Text und scrolle mit dem Trackpad oder Mausrad nach unten. Sobald die Seite stillsteht, kannst du Text unterstreichen oder mit gedrückter Zifferntaste **1 bis 5** einen farbigen Rahmen aufziehen. **Die Markierungen bewegen sich mit dem Inhalt**, wenn du zur nächsten Stelle scrollst.
 
-Die App setzt die Ausschnitte automatisch zusammen. „已截“ zeigt die bisherige Bildhöhe an. Eine kleine Überlappung zwischen den Ausschnitten erleichtert die Zuordnung.
+An **„已截“** erkennst du, ob die App einen weiteren Abschnitt angefügt hat. Dann steigt die Bildhöhe in Pixeln. Scrolle in kleinen Schritten und lass ein paar Zeilen des vorherigen Ausschnitts sichtbar.
+
+Bleibt die Seite unter Windows bei einer Scroll- oder Videoaufnahme stehen, lass die Maustaste los und bewege den Zeiger über den gewünschten Bereich. Halte beim Scrollen die **Leertaste** gedrückt, um die Seite direkt zu bedienen. Lass die Taste vor dem Zeichnen wieder los.
 
 ### Ergebnis speichern und prüfen
 
@@ -106,11 +108,13 @@ Die Zahl oben gibt den Gesamtbestand an. Darunter erscheinen die beiden jüngste
 
 Klicke mit der rechten Maustaste auf ein Vorschaubild und wähle „删除这张“ (Dieses Bild löschen) oder „删除这段录屏“ (Diese Aufnahme löschen). **Die lokalen Originale werden direkt gelöscht, ohne in den Papierkorb zu gelangen.** Bei einer Aufnahme betrifft das auch die markierten Bilder, Notizen und Bearbeitungsdaten.
 
-### Einzelnes Bild kopieren oder die gesamte Sammlung ziehen
+### Eine Datei oder die ganze Sammlung teilen
 
-Für ein einzelnes Bild wählst du in der Vorschau „复制图片“ (Bild kopieren). Schließe die Vorschau und ziehe ein beliebiges Vorschaubild aus der kleinen Ablage in den Chat, um **die gesamte Sammlung** anzuhängen. Dazu gehören auch gerade nicht sichtbare Bilder, Scrollaufnahmen, Videos und deren Begleitbilder und Notizen.
+**Unter Windows** ziehst du ein Vorschaubild aus der kleinen Ablage in den Chat, um genau diese PNG- oder WebM-Datei anzuhängen. Das geht auch während der Transkription („转写中…“). Ab zwei Einträgen erscheint **„拖整批“** (Alle ziehen). Warte das Ende der Transkription ab und ziehe diese Schaltfläche in den Chat, um die ganze Sammlung samt Notizen und markierten Bildern anzuhängen. In der Videovorschau kannst du über „单拖视频“ (Nur Video) die WebM-Datei einzeln herausziehen. Sobald die Notizen gespeichert sind, kannst du auch eine einzelne Markierung als JPG aus der Vorschau ziehen.
 
-Wenn du nur einzelne Bilder brauchst, kopiere sie separat. Prüfe vor dem Senden die Anhänge in der Zielanwendung.
+**Auf dem Mac** ziehst du mit einem beliebigen Vorschaubild aus der kleinen Ablage die ganze Sammlung in den Chat, auch die gerade nicht sichtbaren Einträge. Für ein einzelnes Bild öffnest du die Vorschau und klickst auf „复制图片“ (Bild kopieren).
+
+Nimmt ein Chat wie Doubao oder WorkBuddy mehrere Dateien oder ein WebM-Video nicht an, probiere es mit einem einzelnen Bild und füge den Text separat ein. Unter Windows kannst du dazu per Rechtsklick auf ein PNG-Vorschaubild „复制图片“ wählen und im Chat **Strg + V** drücken. „定位文件“ (Im Explorer anzeigen) führt dich für einen manuellen Upload zum Original. Prüfe vor dem Senden, welche Anhänge der Chat übernommen hat.
 
 ## Lokale Dateien verwalten
 
@@ -130,7 +134,7 @@ Zum manuellen Aufräumen verschiebst du entbehrliche Dateien im Speicherordner i
 
 **Die automatische Bereinigung ist zunächst ausgeschaltet.** Aktiviere „整批拖出或关闭托盘后清理临时原件“ (Temporäre Originale nach dem Ziehen der Sammlung oder Schließen der Ablage entfernen) und speichere die Einstellungen. Neue Aufnahmen landen im temporären Ordner. Beim Schließen der Ablage oder regulären Beenden der App werden diese temporären Dateien entfernt. Vorhandene Dateien unter „已保留“ (Aufbewahrt) bleiben erhalten.
 
-Auf dem Mac werden temporäre Originale auch nach erfolgreicher Übergabe der gesamten Sammlung entfernt, wenn die Ablage nicht angeheftet ist. Hefte sie vor dem Ziehen an, um weiterzuarbeiten. Unter Windows bleibt die Ablage nach der Übergabe offen. Die Bereinigung greift beim Schließen. Bereits versendete Anhänge werden dadurch nicht zurückgerufen.
+Auf dem Mac werden temporäre Originale auch nach erfolgreicher Übergabe der gesamten Sammlung entfernt, wenn die Ablage nicht angeheftet ist. Hefte sie vor dem Ziehen an, um weiterzuarbeiten. Unter Windows bleibt die Ablage nach der Übergabe offen. Damit die empfangende App temporäre Dateien noch einlesen kann, legt 屏幕批注 dafür Hardlinks an. Beim nächsten Start nach Ablauf von 24 Stunden entfernt die App diese Hardlinks. Bereits versendete Anhänge bleiben davon unberührt.
 
 [Standardordner und Begleitdateien](#wo-liegen-die-dateien) · [Details zur Bereinigung](docs/Anleitung.de.md#speicherorte-und-bereinigung)
 

@@ -2,7 +2,17 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Deutsch](CHANGELOG.de.md)
 
-[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.3 · Windows scrolling and file sharing
+
+Windows now directs wheel input to the page beneath the annotation layer in Chromium-based browsers and apps. During a scrolling screenshot, keep the pointer over the text and watch the height next to 已截 (Captured) increase. If the page stays still, hold **Space** while scrolling, then release it to draw. This also works during recording.
+
+Drag a thumbnail from the Windows tray to share one PNG or WebM, even during transcription. For the whole batch, wait for transcription to finish and drag **拖整批** (Drag all). In the video preview, drag 单拖视频 (Video only) or a saved mark’s thumbnail to share just the WebM or a single JPG.
+
+If a chat rejects a drop, right-click a screenshot and choose 复制图片 (Copy image), then press **Ctrl + V** in the chat. Use 定位文件 (Show in File Explorer) to locate the original for a manual upload. The Windows build still includes Whisper Base for offline transcription of Chinese narration.
+
+[Windows release and checksum](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3) · [Sharing and supported alternatives](docs/Guide.en.md#reviewing-and-sharing)
 
 ## v0.2.2 · Offline transcription of Chinese narration on Windows
 

@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · **English** · [Deutsch](Anleitung.de.md)
 
-[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip)
+[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip)
 
 Press **Control + S (⌃S)** on Mac or **Ctrl + S** on Windows to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
 
@@ -32,10 +32,10 @@ When upgrading from the first release, save any files you want to keep and quit 
 
 Use Windows 10 x64 version 2004 (build 19041) or later, or Windows 11 x64. To check the version and build, press **Win + R**, enter `winver` and press Enter. In Settings → System → About, check that System type lists an x64-based processor and 64-bit Windows.
 
-Download `Screen-Annotation-v0.2.2-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.2.2 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.2). If the values differ, discard the download.
+Download `Screen-Annotation-v0.2.3-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.2.3 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3). If the values differ, discard the download.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.2-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.2.3-win-x64.zip
 ```
 
 If you are upgrading, quit the old version first. In File Explorer, right-click the new ZIP and choose **Extract All**. Inside the extracted folder, double-click **`Screen-Annotation.exe`**. Keep the executable, DLLs and resources together. To launch it from your desktop, create a shortcut to the executable.
@@ -67,6 +67,8 @@ Undo a mistake or use the eraser to remove part of a stroke. Click 完成 (Done)
 Imagine a chat app with a conversation list on the left and a long thread on the right. Scroll to the first message you want in the image, open the capture toolbar and choose 长截图 (Scrolling screenshot). By default, the app captures the current display. To keep just the messages, click 框选范围 (Select area) and draw a box around the thread. Try to leave the fixed sidebar and message field outside the box.
 
 Click 开始长截图 (Start scrolling capture). When the button on the right changes to 完成长截图 (Finish scrolling capture), move the pointer over the thread and scroll down with two fingers or the mouse wheel. The pixel count in the toolbar shows the height of the image assembled so far.
+
+**On Windows, check that the page moves and the number next to 已截 (Captured) increases.** If the page moves but the height stays the same, scroll in smaller steps so a few lines remain visible between views. If the page itself stays still, release the mouse button, point at the scrollable text and hold **Space** as you scroll. This passes input directly to the window underneath and also works while recording. Release Space before drawing again.
 
 <p align="center">
   <a href="长图采集中.png"><img src="长图采集中.png" width="840" alt="The scrolling capture toolbar displays the current image height and the finish button"></a>
@@ -154,10 +156,20 @@ On Mac, the default is 保留全部文字 (Keep full transcript). Under 设置�
 | --- | --- | --- |
 | Feedback from one recording | In the video preview, choose 仅图文 (Images and text only). Drag 拖给 AI (Drag to AI) from the lower right into the chat. | Markdown notes and the marked JPGs for this recording |
 | A walkthrough showing movement | Choose 图文和视频 (Images, text and video) in the same place and drag. | The notes and images plus the MP4 (Mac) or WebM (Windows) |
-| A batch of screenshots and recordings | Drag a thumbnail directly from the floating tray. | The whole batch, including items on other pages and each recording’s accompanying notes and images |
+| One Windows screenshot or recording | Drag the thumbnail from the small tray. From a preview, drag the image itself or the 单拖视频 (Video only) button. | A single PNG or WebM without companion files |
+| One marked frame on Windows | After transcription and saving finish, drag the thumbnail next to a mark in the video preview. | The JPG for that mark |
+| The entire batch | Close the preview and wait for transcription to finish. On Windows, drag **拖整批** (Drag all), which appears with two or more items. On Mac, drag any thumbnail in the small tray. | All tray items, including those outside the current view, plus each recording’s notes and marked images |
 | Just the text | In the video preview, click 复制文字 (Copy text). | Text you can paste into a chat |
 
 **Each marked JPG shows the entire recording area at that moment.** To share only part of the screen, select the area before you begin recording. Files dragged from the preview exclude the local editing data. Some chat apps accept only certain formats, so check the attachments before you send the message. 屏幕批注 never sends messages on your behalf.
+
+### If a Windows chat does not accept a drop
+
+While **转写中…** (Transcribing) is visible, you can already drag a single video or screenshot from the tray. For a recording with notes, wait for the text to appear and any edits to save before dragging 拖给 AI (Drag to AI).
+
+If Doubao, WorkBuddy or another chat does not accept several files together, try a single PNG. Right-click the screenshot in the tray, choose **复制图片** (Copy image), click in the chat’s message field and press **Ctrl + V**. If the newest capture is a screenshot, **复制** (Copy) on the tray copies it directly.
+
+For a manual upload, right-click a thumbnail and choose **定位文件** (Show in File Explorer), or click the same button in the preview. File Explorer selects the original. Use the chat’s attachment picker to upload a supported file. If the chat rejects WebM, try attaching the relevant JPGs one at a time and paste the narration using 复制文字 (Copy text).
 
 ## File locations and cleanup
 
@@ -204,6 +216,8 @@ To back up a recording, wait for saving and any transcription to finish. Copy fi
 With the default settings, closing the tray puts the batch away and keeps the originals. To remove one item, right-click its thumbnail and select 删除这张 (Delete this image) or 删除这段录屏 (Delete this recording). **Deleting from the tray permanently removes the original and any companion files for that recording, bypassing the Recycle Bin or Trash.** To keep a recovery option, wait for any transcription to finish, quit the app and move the entire group to the Recycle Bin in File Explorer or the Trash in Finder.
 
 With automatic cleanup enabled, the app removes temporary originals when you close the tray or quit the app normally. On Mac, cleanup also runs when another app accepts a full batch dragged from an unpinned tray. Pin the tray to keep it open after dragging out a batch. Dragging from 拖给 AI (Drag to AI) in the video preview also keeps the current batch in the tray. To keep temporary files that are still in the tray, turn off automatic cleanup and save your settings before closing the tray.
+
+On Windows, dragging temporary files creates hard links in a folder whose name starts with `.handoff-win-` inside the temporary folder. The receiving app can keep reading those files after the tray closes, so they can still occupy disk space. The app removes the links on its next launch once the folder is more than 24 hours old. If a file is still in use, cleanup may have to wait for a later launch. Keep a separate copy of any file you need beyond the transfer.
 
 On Mac, dragging files into another app can leave hidden folders beginning with `.handoff-` in the temporary folder. Press **Command + Shift + .** in Finder to show or hide them. They hold links to local files for the receiving app. Those files may still take up disk space after you delete the originals. Some chats rely on these links to open attachments. Move a hidden folder to the Trash only after you confirm the attachments are uploaded, saved elsewhere or no longer needed. Keep the settings file and shortcut helper in the parent folder when cleaning up.
 

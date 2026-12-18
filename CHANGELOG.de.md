@@ -2,7 +2,17 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-[**Windows x64 · v0.2.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Windows x64 · v0.2.3 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+
+## v0.2.3 · Unter Windows scrollen und einzelne Dateien teilen
+
+In Chromium-basierten Browsern und Apps leitet die Windows-Version das Scrollen an die Seite unter der Zeichenebene weiter. Halte den Zeiger bei einer Scrollaufnahme über den Text und achte darauf, dass die Bildhöhe neben „已截“ steigt. Bleibt die Seite stehen, halte beim Scrollen die **Leertaste** gedrückt und lass sie zum Zeichnen wieder los. Das funktioniert auch während einer Videoaufnahme.
+
+Ziehe ein Vorschaubild aus der Windows-Ablage, um eine einzelne PNG- oder WebM-Datei zu teilen. Das geht auch während der Transkription. Für die ganze Sammlung wartest du das Ende der Transkription ab und ziehst **„拖整批“** (Alle ziehen) in den Chat. In der Videovorschau kannst du über „单拖视频“ (Nur Video) das WebM-Video einzeln teilen oder das Vorschaubild einer gespeicherten Markierung als JPG herausziehen.
+
+Nimmt der Chat die Datei nicht an, kannst du nach einem Rechtsklick auf ein Bildschirmfoto „复制图片“ (Bild kopieren) wählen und es mit **Strg + V** einfügen. „定位文件“ (Im Explorer anzeigen) führt dich für einen manuellen Upload zum Original. Für die lokale Transkription chinesischer Kommentare ist Whisper Base weiterhin enthalten.
+
+[Windows-Version und Prüfsumme](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3) · [Aufnahmen prüfen und teilen](docs/Anleitung.de.md#aufnahmen-prüfen-und-teilen)
 
 ## v0.2.2 · Chinesische Kommentare unter Windows offline transkribieren
 

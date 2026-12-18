@@ -32,6 +32,22 @@ module.exports=async function verifyDelivery({tray,dir}){
   clipboard.clear();
   console.log("Full-resolution screenshot on clipboard",size.width,size.height);
 
+  const startDrag = tray.webContents.startDrag.bind(tray.webContents);
+  tray.webContents.startDrag = item=>{
+    const time=Date.now();
+    console.log("Native drag started",item.files?.length||1,"cursor",screen.getCursorScreenPoint());
+    try{return startDrag(item);}
+    finally {console.log("Native drag returned after",Date.now()-time,"ms");}
+  };
+  await evaluate(`{
+    window.transferEvents=[];
+    for(const type of ["pointerdown","pointermove","dragstart","pointerup","click","pointercancel"]){
+      document.addEventListener(type,e=>{
+        if(e.type!=="pointermove" || e.buttons)transferEvents.push([type,e.target.id||e.target.className,e.buttons]);
+      },true);
+    }
+    true;
+  }`);
   for (const single of [true,false]) {
     const selector=single ? '#stack .thumbnail[data-name="'+latest+'"]' : '#win-drag-all';
     const offset=await evaluate(`(()=>{
@@ -43,9 +59,13 @@ module.exports=async function verifyDelivery({tray,dir}){
     })()`);
     const b=tray.getContentBounds();
     const start=screen.dipToScreenPoint({x:b.x+offset.x,y:b.y+offset.y});
+    console.log("Checking drag",selector,start);
     const {stdout}=await run("powershell.exe",["-NoProfile","-NonInteractive","-STA","-Command",
       fs.readFileSync(path.join(__dirname,"windows-drop.ps1"),"utf8")],
-      {env:{...process.env,TRAY_X:String(start.x),TRAY_Y:String(start.y)},windowsHide:true,timeout:20000});
+      {env:{...process.env,TRAY_X:String(start.x),TRAY_Y:String(start.y)},windowsHide:true,timeout:20000}).catch(async e=>{
+      console.log("Mouse events",JSON.stringify(await evaluate("window.transferEvents.slice(-12)")));
+      throw Error(e.stderr||e.message);
+    });
     const got=JSON.parse(Buffer.from(stdout.trim().split(/\r?\n/).at(-1),"base64").toString("utf8"));
     assert.deepEqual(got.map(s=>path.basename(s)).sort(),single?[latest]:files);
     for (const file of got) {
@@ -54,4 +74,5 @@ module.exports=async function verifyDelivery({tray,dir}){
     }
     console.log("Independent Windows receiver read",got.length,"PNG(s)",single?"from one tile":"from batch");
   }
+  tray.webContents.startDrag=startDrag;
 };

@@ -258,16 +258,17 @@ button.primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent)
   min-height:20px; padding:1px 5px; margin-right:3px; font-size:11px; font-weight:550;
   border:0; color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,transparent); box-shadow:none;
 }
-#win-drag-all,#win-drag-video,#full-image[draggable=true] {cursor:grab;}
-#win-drag-all:active,#win-drag-video:active,#full-image[draggable=true]:active {cursor:grabbing;}
+.file-source { -webkit-user-drag:none; touch-action:none; cursor:grab; }
+#win-drag-all,#win-drag-video,#full-image.file-source {cursor:grab;}
+#win-drag-all:active,#win-drag-video:active,#full-image.file-source:active {cursor:grabbing;}
 #win-tray-notice {
   pointer-events:none; position:absolute; bottom:6px; left:50%; transform:translateX(-50%); z-index:5;
   max-width:calc(100% - 10px); width:max-content; padding:4px 7px; font-size:11px;
   color:white; background:#171922ed; text-align:center; border-radius:7px;
 }
 #preview-controls #win-drag-video {color:var(--accent);}
-#transcript-panel .segment-photos .segment-frame[draggable=true] {cursor:grab;}
-.segment-frame[draggable=true] img {pointer-events:none;}
+#transcript-panel .segment-photos .segment-frame.file-source {cursor:grab;}
+.segment-frame.file-source img {pointer-events:none;}
 #pin[aria-pressed=true] { background:light-dark(#deebff,#234670); color:light-dark(#0b68cf,#86c6ff); }
 #capture-again { color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
 #capture-again svg { width:14px; height:14px; stroke-width:2.3; }

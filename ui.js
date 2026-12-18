@@ -45,6 +45,33 @@ function startTray() {
     holder.hidden = !text;
     if (text && transient) stateTimer = setTimeout(() => {holder.hidden = true;}, 2200);
   }
+  // Track motion even if the pointer leaves the thumbnail. A plain click
+  // must still open the preview. Only one native drag can start per gesture.
+  function windowsFileDrag(node, start) {
+    node.draggable=false;
+    node.classList.add("file-source");
+    let down, suppressClick=false;
+    node.onpointerdown = e => {
+      if(e.button!==0 || !e.isPrimary || node.disabled)return;
+      suppressClick=false;
+      node.setPointerCapture(e.pointerId);
+      down={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    node.onpointermove = e => {
+      if(!down || down.id!==e.pointerId || !(e.buttons&1))return;
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;
+      down=null;
+      suppressClick=true;
+      if(node.hasPointerCapture(e.pointerId))node.releasePointerCapture(e.pointerId);
+      e.preventDefault();
+      start();
+    };
+    node.onlostpointercapture=node.onpointerup=node.onpointercancel=()=>{down=null;};
+    node.addEventListener("click",e=>{
+      if(suppressClick && e.detail>0){e.preventDefault();e.stopImmediatePropagation();}
+      suppressClick=false;
+    },true);
+  }
   if (windows) {
     let noticeTimer;
     const notice = message => {
@@ -64,10 +91,7 @@ function startTray() {
         else notice("请右键缩略图，选择「定位文件」。");
       } catch { notice("复制失败，请右键缩略图定位文件。"); }
     };
-    $("win-drag-all").ondragstart = event => {
-      event.preventDefault();
-      window.tray.windowsDrag(null,"batch");
-    };
+    windowsFileDrag($("win-drag-all"),()=>window.tray.windowsDrag(null,"batch"));
     $("win-drag-all").onclick = () => notice("按住「拖整批」拖出全部素材和说明。");
     $("win-reveal").onclick = async () => {
       const name = selected;
@@ -76,12 +100,10 @@ function startTray() {
         if (selected===name) await closePreview();
       } catch { notice("文件无法定位，请检查保存目录。"); }
     };
-    $("full-image").draggable = true;
     $("full-image").title = "拖出图片，或点下方「复制图片」";
-    $("full-image").ondragstart = $("win-drag-video").ondragstart = event => {
-      event.preventDefault();
-      if (selected) window.tray.windowsDrag(selected,"item");
-    };
+    for(const source of [$("full-image"),$("win-drag-video")]){
+      windowsFileDrag(source,()=>{if(selected)window.tray.windowsDrag(selected,"item");});
+    }
     $("win-drag-video").onclick = () => notice("按住按钮拖出视频，或点「定位文件」。");
   }
   const hasFrame = url => typeof url === "string" && /^data:image\/(?:jpeg|png|webp);base64,/.test(url);
@@ -166,6 +188,7 @@ function startTray() {
     e.preventDefault();
     if (!window.tray.isMac) deliver();
   };
+  if(windows)windowsFileDrag(drag,deliver);
   drag.onclick = () => showSaved("按住「拖给 AI」，拖到对话框后松开。");
 
   function zoomFrame(large) {
@@ -231,10 +254,8 @@ function startTray() {
       const frame = action("", "segment-frame", () => showFrame(label, image));
       frame.title = "查看完整标记画面 · " + stamp(image.time);
       if (windows) {
-        frame.draggable = true;
         frame.title += " · 拖出这张标记图";
-        frame.ondragstart = event => {
-          event.preventDefault();
+        windowsFileDrag(frame,()=>{
           if (!review || review.pending || review.saved !== review.revision) {
             showSaved("正在整理标记，请稍后再拖。");
             return;
@@ -243,7 +264,7 @@ function startTray() {
           // deletion or save can change the position of every following JPG.
           const id = review.saved ? review.rows.flatMap(r=>r.images).indexOf(image) : image.id;
           if (id>=0) window.tray.windowsDrag(review.name,"frame",id);
-        };
+        });
       }
       const thumbnail = document.createElement("img");
       thumbnail.alt = label + " · " + stamp(image.time) + " 的截图";
@@ -582,10 +603,10 @@ function startTray() {
           if (window.tray.isMac && event.button === 0 && !items.some(i=>i.pending)) window.tray.drag();
         };
         if (windows) thumb.title = item.video ? "拖出这一段视频，点击查看标记和说明" : "拖出这一张截图，右键可复制或定位文件";
-        thumb.ondragstart = event => {
+        if(windows)windowsFileDrag(thumb,()=>window.tray.windowsDrag(item.name,"item"));
+        else thumb.ondragstart = event => {
           event.preventDefault();
-          if (windows) window.tray.windowsDrag(item.name,"item");
-          else if (!window.tray.isMac) window.tray.drag();
+          if (!window.tray.isMac) window.tray.drag();
         };
         thumb.onclick = () => void openPreview(item.name);
         return thumb;

@@ -21,11 +21,14 @@ $form.TopMost=$true
 $form.AllowDrop=$true
 $script:files=@()
 $script:entered=$false
-$form.add_DragEnter({
+$accept = {
+  param($sender,$e)
   $script:entered=$true
-  if ($_.Data.GetDataPresent([Windows.Forms.DataFormats]::FileDrop)) { $_.Effect=[Windows.Forms.DragDropEffects]::Copy }
-})
-$form.add_DragDrop({ $script:files=@($_.Data.GetData([Windows.Forms.DataFormats]::FileDrop)) })
+  if ($e.Data.GetDataPresent([Windows.Forms.DataFormats]::FileDrop)) { $e.Effect=[Windows.Forms.DragDropEffects]::Copy }
+}
+$form.add_DragEnter($accept)
+$form.add_DragOver($accept)
+$form.add_DragDrop({ param($sender,$e) $script:files=@($e.Data.GetData([Windows.Forms.DataFormats]::FileDrop)) })
 function Pump-Receiver([int]$ms) {
   $watch=[Diagnostics.Stopwatch]::StartNew()
   do { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 8 } while ($watch.ElapsedMilliseconds -lt $ms)

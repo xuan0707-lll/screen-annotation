@@ -62,7 +62,7 @@ module.exports=async function verifyDelivery({tray,dir}){
     console.log("Checking drag",selector,start);
     const {stdout}=await run("powershell.exe",["-NoProfile","-NonInteractive","-STA","-Command",
       fs.readFileSync(path.join(__dirname,"windows-drop.ps1"),"utf8")],
-      {env:{...process.env,TRAY_X:String(start.x),TRAY_Y:String(start.y)},windowsHide:true,timeout:20000}).catch(async e=>{
+      {env:{...process.env,TRAY_X:String(start.x),TRAY_Y:String(start.y)},windowsHide:false,timeout:20000}).catch(async e=>{
       console.log("Mouse events",JSON.stringify(await evaluate("window.transferEvents.slice(-12)")));
       throw Error(e.stderr||e.message);
     });

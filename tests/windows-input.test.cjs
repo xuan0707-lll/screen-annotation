@@ -35,7 +35,8 @@ function fixture() {
       return 7;
     },
     post:(...args)=>{posts.push(args);return 1},
-    key:code=>{assert.equal(code,32);return -32768}
+    className:()=>0,
+    key:code=>code===32?-32768:0
   };
   return {handle,api,posts,screen,input:createWindowsInput({screen},api)};
 }
@@ -44,6 +45,78 @@ test("Windows: one client click below the editor, signed monitor origin at 150% 
   const {input,handle,posts}=fixture();
   assert.equal(input.forwardClick(handle,-100,80),true);
   assert.deepEqual(posts,[[7,0x201,1,(10<<16)+20],[7,0x202,0,(10<<16)+20]]);
+});
+
+function chromiumFixture() {
+  const f=fixture(), {api}=f;
+  const styles=[], sent=[];
+  const originalStyle=api.style;
+  let style=0x80008;
+  Object.assign(api,{
+    style:hwnd=>hwnd===1?style:originalStyle(hwnd),
+    setStyle(hwnd,index,newStyle){
+      assert.equal(hwnd,1);assert.equal(index,-20);
+      styles.push(newStyle);
+      style=newStyle;
+    },
+    className:(hwnd,buffer)=>buffer.write(hwnd===6?"Chrome_WidgetWin_1":"Chrome_RenderWidgetHostHWND","utf16le")/2,
+    at(position){
+      assert.equal(position,120n<<32n | BigInt(-150>>>0));
+      return (style&0x80020)===0x80020?7:1;
+    },
+    ancestor:(hwnd,index)=>{assert.equal(index,2);return hwnd===7?6:hwnd},
+    send(hwnd,msg,w,l,flags,wait,result){
+      assert.equal(style,0x80028);assert.equal(flags,0x23);
+      assert(wait>0 && wait<=8);assert.equal(result,null);
+      sent.push([hwnd,msg,w,l]);
+      return 1;
+    }
+  });
+  return {...f,styles,sent};
+}
+
+test("Chromium: re-hit the pane, send only once per axis, restore the editor before returning",()=>{
+  const {input,handle,styles,sent,posts,api}=chromiumFixture();
+  assert.equal(input.forwardScroll(handle,-100,80,-120,-48),true);
+  const point=(120<<16)+(65536-150);
+  assert.deepEqual(sent,[[7,0x20a,(-120<<16)>>>0,point],[7,0x20e,48<<16,point]]);
+  assert.deepEqual(posts,[]);
+  assert.deepEqual(styles,[0x80028,0x80008]);
+  assert.equal(api.style(1),0x80008);
+});
+
+test("Chromium: never forward a held drag, changed window or reflected wheel",()=>{
+  const {input,handle,api,styles,sent,posts}=chromiumFixture();
+  const wheel=()=>input.forwardScroll(handle,-100,80,-120,0);
+  api.key=code=>code===1?-32768:0;
+  assert.equal(wheel(),false);
+  assert.deepEqual(styles,[]);
+  api.key=()=>0;
+  const original=api.at;
+  for (const next of [0,1,8]) {
+    api.at=()=>next;
+    assert.equal(wheel(),false);
+    assert.equal(api.style(1),0x80008);
+  }
+  api.at=original;
+  api.send=()=>{assert.equal(wheel(),false);return 1};
+  assert.equal(wheel(),true);
+  assert.deepEqual([sent,posts],[[],[]]);
+  assert.equal(api.style(1),0x80008);
+});
+
+test("Chromium: timeouts suppress retries and native errors restore hit testing",()=>{
+  const {input,handle,api,posts}=chromiumFixture();
+  let attempts=0;
+  api.send=()=>{attempts++;throw Error("closed")};
+  assert.throws(()=>input.forwardScroll(handle,-100,80,-120,0),/closed/);
+  assert.equal(api.style(1),0x80008);
+  api.send=()=>{attempts++;return 0};
+  assert.equal(input.forwardScroll(handle,-100,80,-120,-40),false);
+  assert.equal(input.forwardScroll(handle,-100,80,-120,0),false);
+  assert.equal(attempts,2);
+  assert.deepEqual(posts,[]);
+  assert.equal(api.style(1),0x80008);
 });
 
 test("Windows: vertical and horizontal wheel messages preserve signed screen coordinates",()=>{

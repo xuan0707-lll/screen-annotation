@@ -1,7 +1,7 @@
 "use strict";
 // Only in the disposable GitHub-hosted Windows VM. No user audio, files or
 // images leave the runner. The public ZIP never contains this test harness.
-const {app, BrowserWindow, dialog}=require("electron");
+const {app, BrowserWindow, dialog, screen}=require("electron");
 const path=require("node:path"),fs=require("node:fs");
 const assert=require("node:assert/strict");
 const {setTimeout:delay}=require("node:timers/promises");
@@ -12,8 +12,9 @@ app.setPath("appData",work);
 app.setPath("userData",work);
 const root=process.env.TEST_WIN_APP;
 let stage="startup";
-const timeout=setTimeout(()=>{console.error("editor harness timeout in",stage);app.exit(1);},300000);
-function fail(e){console.error("Failure in",stage,e.stack || e.message || e);app.exit(1);}
+let closeDocument;
+const timeout=setTimeout(()=>fail("editor harness timeout in "+stage),300000);
+function fail(e){closeDocument?.();console.error("Failure in",stage,e.stack || e.message || e);app.exit(1);}
 dialog.showErrorBox=(msg,details)=>fail(msg+" "+details);
 let view;
 app.on("browser-window-created",(_e,w)=>{
@@ -21,6 +22,101 @@ app.on("browser-window-created",(_e,w)=>{
     if(info.level==="error")console.error(info.message.slice(0,250));
   });
 });
+// Run a separate app, with a different userData directory and no capture
+// preload. Load the distribution's entire GPL as a plain text document.
+// Selection and scroll observations are passive: we never move the page
+// programmatically or add an event handler that can scroll it for the app.
+if (process.env.ANNOTATION_TEST_DOCUMENT) {
+  app.whenReady().then(async()=>{
+    const file=path.join(work,"GPL-3.0.txt");
+    fs.copyFileSync(path.resolve(root,"../../LICENSE"),file);
+    const doc=new BrowserWindow({...screen.getPrimaryDisplay().workArea,frame:false,
+      show:false,webPreferences:{sandbox:true,contextIsolation:true,backgroundThrottling:false}});
+    await doc.loadFile(file);
+    await doc.webContents.insertCSS("pre { font: 17px/24px Consolas, monospace; white-space: pre-wrap }");
+    doc.show();
+    doc.focus();
+    await doc.webContents.executeJavaScript(`{
+      window.stats={down:0,selections:0,wheels:0};
+      document.addEventListener('wheel',()=>stats.wheels++,{passive:true});
+      document.addEventListener('mousedown',()=>stats.down++,true);
+      document.addEventListener('selectionchange',()=>{if(getSelection().toString())stats.selections++});
+      true;
+    }`);
+    let last;
+    for(;;) {
+      const state=await doc.webContents.executeJavaScript(`JSON.stringify({
+        ...stats, y:scrollY, selected:getSelection().toString().length,
+        height:document.documentElement.scrollHeight,
+        gpl:document.body.innerText.includes("GNU GENERAL PUBLIC LICENSE")
+      })`);
+      if(state!==last)fs.appendFileSync(process.env.ANNOTATION_TEST_DOCUMENT,state+"\n");
+      last=state;
+      await delay(45);
+    }
+  }).catch(fail);
+  return;
+}
+
+async function startDocument() {
+  const file=path.join(work,"document.jsonl");
+  const child=require("node:child_process").spawn(process.execPath,[__filename],{
+    stdio:["ignore","ignore","inherit"],
+    env:{...process.env,ANNOTATION_TEST_DOCUMENT:file}
+  });
+  function close(){if(child.exitCode===null && !child.killed)child.kill();}
+  closeDocument=close;
+  app.once("will-quit",close);
+  child.on("error",fail);
+  const state=()=>{
+    if(child.exitCode!==null)throw Error("Document closed unexpectedly "+child.exitCode);
+    if(!fs.existsSync(file))return {};
+    const lines=fs.readFileSync(file,"utf8").split("\n");
+    return lines.length>1?JSON.parse(lines.at(-2)):{};
+  };
+  await until(()=>state().gpl && state().height>screen.getPrimaryDisplay().size.height,"selectable GPL document");
+  const user=require("koffi").load("user32.dll");
+  const setCursor=user.func("SetCursorPos","int32_t",["int32_t","int32_t"]);
+  const mouse=user.func("mouse_event","void",["uint32_t","uint32_t","uint32_t","uint32_t","uintptr_t"]);
+  const move=(x,y)=>{
+    const pt=screen.dipToScreenPoint({x,y});
+    assert(setCursor(pt.x,pt.y),"Cannot move cursor on runner desktop");
+  };
+  async function drag() {
+    move(180,220);await delay(90);
+    mouse(2,0,0,0,0);
+    try {for(let i=1;i<=7;i++){await delay(50);move(180+i*20,220+i*10);}}
+    finally {mouse(4,0,0,0,0);}
+    await delay(250);
+  }
+  async function wheel(label,baseline) {
+    const before=state().y;
+    move(250,250);await delay(120);
+    mouse(0x800,0,0,(-120)>>>0,0);
+    try {await until(()=>state().y>before,label+" wheel on document",5000);}
+    catch(error){console.log("Document state",state(),"cursor",screen.getCursorScreenPoint());throw error;}
+    await delay(600);
+    const distance=state().y-before;
+    console.log(label,"wheel",before,"->",state().y,"delta",distance,"total wheel events",state().wheels);
+    if(baseline)assert(distance>0 && distance<baseline*1.75,"Missing or repeated wheel delivery");
+    return distance;
+  }
+  await drag();
+  await until(()=>state().selected>10,"selection control without overlay");
+  console.log("Control selected",state().selected,"characters on the GPL document");
+  mouse(2,0,0,0,0);mouse(4,0,0,0,0);
+  await until(()=>state().selected===0,"clear control selection");
+  const baseline=await wheel("Control");
+  const control=state();
+  function assertProtected(){
+    const current=state();
+    assert.equal(current.selected,0,"Drawing selected underlying text");
+    assert.equal(current.selections,control.selections,"Drawing briefly selected underlying text");
+    assert.equal(current.down,control.down,"Drawing reached underlying app");
+  }
+  return {wheel:label=>wheel(label,baseline),drag,assertProtected,close};
+}
+
 // Observe Chromium's capture decisions without changing the selected source.
 const capture=require(path.join(root,"windows-recording.cjs"));
 const install=capture.installDisplayCapture;
@@ -47,6 +143,20 @@ capture.installDisplayCapture=(session,desktop,current)=>{
   };
   return install(observe,desktop,current);
 };
+// Retain the packaged input implementation. Distinguish an undelivered
+// wheel from a native call that succeeded without moving the source.
+const input=require(path.join(root,"windows-input.cjs"));
+const create=input.createWindowsInput;
+input.createWindowsInput=(...args)=>{
+  const api=create(...args);
+  const forward=api.forwardScroll.bind(api);
+  api.forwardScroll=(handle,...values)=>{
+    const result=forward(handle,...values);
+    console.log("Forwarded wheel",values,result);
+    return result;
+  };
+  return api;
+};
 require(path.join(root,"main.cjs"));
 const find=kind=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith("?kind="+kind));
 async function until(fn,label,ms=12000) {
@@ -72,6 +182,7 @@ async function run(){
   await evaluate("document.getElementById('save').click()");
   await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".png")) && tray.isVisible() && !find("editor"),"saved still");
   console.log("PNG saved; tray restored");
+  const documentApp=await startDocument();
   await open();
   await evaluate(`{
     const devices = navigator.mediaDevices;
@@ -94,9 +205,24 @@ async function run(){
   console.log("Live scrolling source ready");
   await evaluate("document.getElementById('save').click()");
   await until(()=>evaluate("document.getElementById('save').textContent.includes('完成长截图')"),"long capture");
+  const prior=new Set(fs.readdirSync(dir));
+  const viewport=await evaluate("document.getElementById('screen').height");
+  const progress=()=>evaluate("Number(document.getElementById('long-progress').textContent.replace(/[^0-9]/g,''))");
+  await documentApp.wheel("Long capture");
+  await until(async()=>await progress()>viewport,"stitched first scroll");
+  const first=await progress();
+  await documentApp.drag();
+  documentApp.assertProtected();
+  await until(()=>evaluate("!document.getElementById('undo').disabled"),"long annotation");
+  await documentApp.wheel("After drawing");
+  await until(async()=>await progress()>first,"stitched second scroll");
   await evaluate("document.getElementById('save').click()");
   await until(()=>fs.readdirSync(dir).filter(n=>n.endsWith(".png")).length>=2 && tray.isVisible() && !find("editor"),"saved long capture");
-  console.log("Long capture saved; tray restored");
+  const file=fs.readdirSync(dir).find(n=>n.endsWith(".png")&&!prior.has(n));
+  const height=fs.readFileSync(path.join(dir,file)).readUInt32BE(20);
+  assert(height>viewport,"Long capture ended at the initial viewport");
+  console.log("Long capture saved",viewport,"->",height,"px; tray restored");
+  await require(path.join(root,"windows-delivery-desktop.cjs"))({tray,dir});
   await open();
   await click("[data-mode=record]");
   await until(()=>evaluate("!document.getElementById('record-toggle').disabled && !document.querySelector('#record-transport').hidden"),"video preview");
@@ -108,8 +234,11 @@ async function run(){
     for(let i=0;i<6;i++){await delay(50);send({type:"mouseMove",x:180+i*28,y:220+i*14,button:"left",modifiers:["leftButtonDown"]});}
     send({type:"mouseUp",button:"left",x:320,y:290,clickCount:1});
   }
-  await drawMark();
-  await delay(1500);
+  await documentApp.wheel("Recording");
+  await documentApp.drag();
+  documentApp.assertProtected();
+  await documentApp.wheel("Recording after drawing");
+  await delay(500);
   await evaluate("document.getElementById('record-toggle').click()");
   await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".webm.json")) && tray.isVisible(),"saved video and notes");
   const movie=path.join(dir,fs.readdirSync(dir).find(n=>n.endsWith(".webm")));
@@ -121,6 +250,7 @@ async function run(){
   assert(notes.rows.length>0,"Missing gesture note");
   assert(fs.readdirSync(dir).some(n=>n.endsWith(".jpg")),"Missing mark thumbnail");
   await until(()=>!find("editor"),"silent editor teardown");
+  documentApp.close();
   assert(!data.includes("A_OPUS"),"Mic-off recording unexpectedly included audio");
 
   // The isolated runner has no physical mic. Only replace its getUserMedia

@@ -109,7 +109,7 @@ const shortcutLabel = isMac ? "⌃S" : "Ctrl+S";
 const loginOptions = {args: ["--background"]};
 const captureURL = "local-screen-annotation-preview://capture";
 const screenPermissionMessage = "在系统设置的「隐私与安全性 → 录屏与系统录音」中允许「屏幕批注」，如果系统提供「退出并重新打开」，请选择它。";
-const trayWidth = 208;
+const trayWidth = isWindows ? 248 : 208;
 let trayWanted = false, trayRevision = 0, trayDisplayId;
 const acceleratorFor = code => isWindows ? code.replace(/Key|Digit/g,"").replace(/Meta/g,"Super") : code.replace(/Key|Digit/g,"").replace(/Meta/g,"Command").replace(/Alt/g,"Option").replace(/Enter/g,"Return");
 const displayKey = code => isWindows ? code.replace(/Control/g,"Ctrl").replace(/Meta/g,"Win").replace(/Key|Digit/g,"") : code.replace(/Control\+/g, "⌃").replace(/Shift\+/g,"⇧").replace(/Alt\+/g,"⌥").replace(/Meta\+/g,"⌘").replace(/Key|Digit/g,"");
@@ -1229,6 +1229,78 @@ ipcMain.handle("save", async (event, data) => {
   // The editor may have been dismissed while the disk write was in flight.
   if (!editor && !capturing && !quitRequested) { revealTray(); refresh(""); }
 });
+// Native Windows drags must start while the mouse button is still held.
+// Accept identities only, never a renderer path or a renderer-built export list.
+function windowsTrayFile(event,name) {
+  if (!isWindows || event.sender !== tray?.webContents || dragging) return;
+  return files.find(file => path.basename(file) === name);
+}
+ipcMain.on("windows-drag", (event,name,kind,index) => {
+  if (!isWindows || event.sender !== tray?.webContents || dragging || !files.length) return;
+  if (kind === "batch" && !previewing) {
+    dragFiles(event,[...files],true,false);
+    return;
+  }
+  const file=windowsTrayFile(event,name);
+  if (!file) return;
+  if (kind === "item") {
+    // The WebM is already final even if its text is still being transcribed.
+    startWindowsDrag(event,[file]);
+  } else if (kind === "frame" && previewing && !noteJobs.has(file) && Number.isSafeInteger(index)) {
+    const image=pictures.get(file)?.[index];
+    if (image) startWindowsDrag(event,[image]);
+  }
+});
+ipcMain.handle("windows-reveal", (event,name) => {
+  const file=windowsTrayFile(event,name);
+  if (!file || !existsSync(file)) return false;
+  shell.showItemInFolder(file);
+  return true;
+});
+
+function startWindowsDrag(event,delivery) {
+  // Electron cannot report whether the drop was accepted. Never close the
+  // tray automatically. When Auto Clean is on, closing the tray must not
+  // remove a path while the receiving app is still reading it.
+  let folder;
+  dragging=true;
+  try {
+    const paths=delivery.map(source=>{
+      if (!existsSync(source)) throw Error("Missing attachment");
+      if (path.dirname(source) === archive) return source;
+      folder ??= mkdtempSync(path.join(output,".handoff-win-"));
+      const alias=path.join(folder,path.basename(source));
+      linkSync(source,alias);
+      return alias;
+    });
+    // Never read/decode the full long screenshot or video on this hot path.
+    // A single file uses the ordinary file payload, just like dragging it
+    // from Explorer. Only explicit bundles get multiple file entries.
+    const icon=path.join(__dirname,"icons","TrayTemplate.png");
+    event.sender.startDrag({file:paths[0],...(paths.length>1?{files:paths}:{}),icon});
+  } catch {
+    if (folder) removeHandoff(folder);
+    event.sender.send("windows-drag-notice","拖出失败，请复制图片或定位文件。");
+  } finally {
+    dragging=false;
+  }
+}
+
+async function cleanWindowsHandoffs(entries) {
+  const cutoff=Date.now()-24*60*60*1000;
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^\.handoff-win-[a-zA-Z0-9]{6}$/.test(entry.name)) continue;
+    const dir=path.join(output,entry.name);
+    try {
+      const info=await fs.lstat(dir);
+      if (!info.isDirectory() || info.mtimeMs>=cutoff) continue;
+      const contents=await fs.readdir(dir,{withFileTypes:true});
+      if (!contents.every(f=>f.isFile() && /^批注-\d+-[a-f0-9]{8}(?:-标记\d+(?:-\d+)?\.jpg|\.webm(?:\.md)?|\.png)$/.test(f.name))) continue;
+      for (const file of contents) await fs.unlink(path.join(dir,file.name));
+      await fs.rmdir(dir);
+    } catch { /* A receiver can still be using the file. Retry at next start. */ }
+  }
+}
 ipcMain.on("drag-batch", event => {
   if (event.sender !== tray?.webContents || !files.length || dragging || previewing) return;
   dragFiles(event, [...files], true, false);
@@ -1239,10 +1311,18 @@ ipcMain.on("drag-recording", (event,name,includeVideo)=>{
   dragFiles(event,[file],includeVideo,true);
 });
 function dragFiles(event,batch,includeVideo,keep){
-  if (batch.some(file => noteJobs.has(file))) { refresh("录屏正在本地转写，完成后可一起拖出。"); return; }
+  if (batch.some(file => noteJobs.has(file))) {
+    if (isWindows) event.sender.send("windows-drag-notice","转写中，可先单独拖出视频或截图。");
+    else refresh("录屏正在本地转写，完成后可一起拖出。");
+    return;
+  }
   const delivery = batch.flatMap(file => [...(includeVideo?[file]:[]), ...notes.companions(file).slice(0, 1).filter(existsSync),
     ...(pictures.get(file)||[]).filter(existsSync)]);
-  if(!delivery.length)return;
+  if(!delivery.length) {
+    if (isWindows) event.sender.send("windows-drag-notice","暂无可拖出的标记图片或文字。");
+    return;
+  }
+  if (isWindows) return startWindowsDrag(event,delivery);
   const lastFile = batch.at(-1);
   const icon = nativeImage.createFromPath(path.extname(lastFile) === videoExtension ?
     path.join(__dirname, "icons", "TrayTemplate.png") : lastFile).resize({width:132});
@@ -1347,6 +1427,9 @@ ipcMain.on("tray-menu", (event, name) => {
   if (event.sender !== tray?.webContents || dragging) return;
   const file = files.find(candidate => path.basename(candidate) === name);
   const entries = file ? [{label:path.extname(file) === videoExtension ? "删除这段录屏" : "删除这张", click: () => void discard([file], true)}] : [];
+  if (isWindows && file) entries.unshift({label:"定位文件", click:()=>{
+    if (files.includes(file) && existsSync(file)) shell.showItemInFolder(file);
+  }});
   if (file?.endsWith(".png")) entries.unshift({label:"复制图片", click:() => {
     try { copyTrayImage(path.basename(file)); }
     catch (error) { refresh(error.message); }
@@ -1453,7 +1536,10 @@ async function start() {
   await fs.mkdir(archive, {recursive:true, mode:0o700});
   protocol.handle("annotation-media", serveRecording);
   const entries = await fs.readdir(output, {withFileTypes: true});
-  if(isWindows)await windowsSpeech.recover(output,entries);
+  if(isWindows){
+    void cleanWindowsHandoffs(entries);
+    await windowsSpeech.recover(output,entries);
+  }
   files = entries.filter(entry => entry.isFile() && /^批注-\d+-[a-f0-9]{8}\.(?:png|mp4|webm)$/.test(entry.name) && (entry.name.endsWith(".png") || entry.name.endsWith(videoExtension)))
     .map(entry => path.join(output, entry.name)).sort();
   for(const file of files.filter(f=>f.endsWith(videoExtension))){

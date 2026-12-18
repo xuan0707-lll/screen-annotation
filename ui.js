@@ -1,13 +1,16 @@
 const $ = id => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("kind");
 if (kind === "tray") startTray();
-else if (kind === "help") $("tray-help").hidden = false;
+else if (kind === "help") {
+  if (window.tray.isWindows) $("tray-drag-help").textContent = "可单拖、拖整批或复制图片后粘贴。";
+  $("tray-help").hidden = false;
+}
 else if (kind === "settings") startSettings();
 else startEditor();
 
 function startTray() {
   const root = $("tray"), stack = $("stack"), preview = $("preview");
-  const help = $("help");
+  const help = $("help"), windows = window.tray.isWindows;
   let helpTimer;
   let items = [];
   let selected = null;
@@ -41,6 +44,45 @@ function startTray() {
     holder.textContent = text;
     holder.hidden = !text;
     if (text && transient) stateTimer = setTimeout(() => {holder.hidden = true;}, 2200);
+  }
+  if (windows) {
+    let noticeTimer;
+    const notice = message => {
+      if (!preview.hidden) return showSaved(message);
+      const holder = $("win-tray-notice");
+      holder.textContent = message;
+      holder.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { holder.hidden = true; }, 2700);
+    };
+    window.tray.windowsDragNotice(notice);
+    $("win-copy-last").onclick = async () => {
+      const latest = items.at(-1);
+      if (!latest || latest.video) return;
+      try {
+        if (await window.tray.copyImage(latest.name)) notice("已复制，到对话框按 Ctrl + V 粘贴");
+        else notice("请右键缩略图，选择「定位文件」。");
+      } catch { notice("复制失败，请右键缩略图定位文件。"); }
+    };
+    $("win-drag-all").ondragstart = event => {
+      event.preventDefault();
+      window.tray.windowsDrag(null,"batch");
+    };
+    $("win-drag-all").onclick = () => notice("按住「拖整批」拖出全部素材和说明。");
+    $("win-reveal").onclick = async () => {
+      const name = selected;
+      try {
+        if (!name || !await window.tray.windowsReveal(name)) throw Error();
+        if (selected===name) await closePreview();
+      } catch { notice("文件无法定位，请检查保存目录。"); }
+    };
+    $("full-image").draggable = true;
+    $("full-image").title = "拖出图片，或点下方「复制图片」";
+    $("full-image").ondragstart = $("win-drag-video").ondragstart = event => {
+      event.preventDefault();
+      if (selected) window.tray.windowsDrag(selected,"item");
+    };
+    $("win-drag-video").onclick = () => notice("按住按钮拖出视频，或点「定位文件」。");
   }
   const hasFrame = url => typeof url === "string" && /^data:image\/(?:jpeg|png|webp);base64,/.test(url);
   const isMarker = row => !row.unmatched && row.label !== "补充说明";
@@ -188,6 +230,21 @@ function startTray() {
       if (!hasFrame(image.thumb) && !hasFrame(image.full)) continue;
       const frame = action("", "segment-frame", () => showFrame(label, image));
       frame.title = "查看完整标记画面 · " + stamp(image.time);
+      if (windows) {
+        frame.draggable = true;
+        frame.title += " · 拖出这张标记图";
+        frame.ondragstart = event => {
+          event.preventDefault();
+          if (!review || review.pending || review.saved !== review.revision) {
+            showSaved("正在整理标记，请稍后再拖。");
+            return;
+          }
+          // Before the first save, use the original order on disk. A merge,
+          // deletion or save can change the position of every following JPG.
+          const id = review.saved ? review.rows.flatMap(r=>r.images).indexOf(image) : image.id;
+          if (id>=0) window.tray.windowsDrag(review.name,"frame",id);
+        };
+      }
       const thumbnail = document.createElement("img");
       thumbnail.alt = label + " · " + stamp(image.time) + " 的截图";
       thumbnail.draggable = false;
@@ -392,7 +449,10 @@ function startTray() {
     if (!selected || imageView.hidden) return;
     const name = selected;
     try {
-      if (await window.tray.copyImage(name) && selected === name) $("copy-image").textContent = "已复制";
+      if (await window.tray.copyImage(name) && selected === name) {
+        $("copy-image").textContent = "已复制";
+        if (windows) showSaved("到对话框按 Ctrl + V 粘贴");
+      }
     } catch (error) {
       if (selected === name) $("copy-image").textContent = "复制失败";
       console.error(error.message);
@@ -434,6 +494,10 @@ function startTray() {
     const video = items[index].video;
     $("full-video").hidden = !video;
     imageView.hidden = video;
+    if (windows) {
+      $("win-drag-video").hidden = !video;
+      $("win-reveal").hidden = false;
+    }
     $("image-zoom").hidden = video;
     $("copy-image").textContent = "复制图片";
     $("full-image").alt = `批注图片 ${index + 1}`;
@@ -517,9 +581,11 @@ function startTray() {
         thumb.onpointerdown = event => {
           if (window.tray.isMac && event.button === 0 && !items.some(i=>i.pending)) window.tray.drag();
         };
+        if (windows) thumb.title = item.video ? "拖出这一段视频，点击查看标记和说明" : "拖出这一张截图，右键可复制或定位文件";
         thumb.ondragstart = event => {
           event.preventDefault();
-          if (!window.tray.isMac) window.tray.drag();
+          if (windows) window.tray.windowsDrag(item.name,"item");
+          else if (!window.tray.isMac) window.tray.drag();
         };
         thumb.onclick = () => void openPreview(item.name);
         return thumb;
@@ -532,6 +598,11 @@ function startTray() {
     }
     $("count").textContent = message?.startsWith("正在保存") ? "正在保存" :
       (items.length > 1 ? `${items.length} 项` : (items.length ? (items[0].video ? "录屏已保存" : "截图已保存") : (shortcut||"点加号")));
+    if (windows) {
+      $("win-copy-last").hidden = !items.length || items.at(-1).video;
+      $("win-drag-all").hidden = items.length<2;
+      if (changed) $("win-tray-notice").hidden = true;
+    }
     $("count").title=message||"";
     if(message && !needsScreenPermission && !items.length && !message.startsWith("正在读屏")){
       $("empty").title=message;

@@ -1,7 +1,7 @@
 name: Windows x64
 on:
   push:
-    branches: [main, 'codex/windows-whisper']
+    branches: [main, 'codex/windows-whisper', 'codex/windows-scroll-drop']
     paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'scripts/prepare-whisper.ps1', 'scripts/whisper*', 'tests/windows*', 'tests/notes.test.cjs', '.github/workflows/windows.yml']
   workflow_dispatch:
 
@@ -26,7 +26,22 @@ jobs:
       - name: Build offline Whisper and verify Mandarin sample
         shell: pwsh
         run: |
-          ./scripts/prepare-whisper.ps1
+          if ($env:GITHUB_REF_NAME -eq 'codex/windows-scroll-drop') {
+            # Reuse only our unchanged, hash-pinned offline speech engine on the test branch.
+            $prior = Join-Path $env:RUNNER_TEMP 'windows-022.zip'
+            curl.exe --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 2 'https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.2/Screen-Annotation-v0.2.2-win-x64.zip' -o $prior
+            if ((Get-FileHash $prior).Hash -ne '154932d0cc3c475bb1657e2838e2534f55a49e36d8071365af485db3c6e5c01a') { throw 'Unexpected prior ZIP' }
+            New-Item -ItemType Directory -Path release/whisper -Force | Out-Null
+            $archive = [IO.Compression.ZipFile]::OpenRead($prior)
+            try {
+              foreach ($name in @('whisper-cli.exe','whisper-cli-avx2.exe','ggml-base-q5_1.bin')) {
+                $item = $archive.GetEntry("Screen-Annotation-v0.2.2-win-x64/resources/whisper/$name")
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($item, "$pwd/release/whisper/$name")
+              }
+            } finally { $archive.Dispose() }
+          } else {
+            ./scripts/prepare-whisper.ps1
+          }
           $sample = Join-Path $env:RUNNER_TEMP 'mandarin.wav'
           Invoke-WebRequest 'https://raw.githubusercontent.com/modelscope/FunASR/dcaf47aef68d58aeb5496e8a072955b4bbf907e7/runtime/funasr_api/asr_example.wav' -OutFile $sample
           if ((Get-FileHash $sample).Hash -ne 'a1bd32dc78493c123f9625a66deee562aed2895f53fbc39f2cca3be7e6f4f20f') { throw 'Unexpected speech sample' }
@@ -78,6 +93,7 @@ jobs:
           # Use Electron's actual packaged app root for relative loadFile() paths.
           $entry = Join-Path $env:TEST_WIN_APP 'windows-desktop.cjs'
           Copy-Item tests/windows-desktop.cjs $entry
+          Copy-Item tests/windows-delivery-desktop.cjs,tests/windows-drop.ps1 -Destination $env:TEST_WIN_APP
           $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList $entry -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
           Get-Content "$env:RUNNER_TEMP/editor.log"
           if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }

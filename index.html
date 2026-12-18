@@ -25,12 +25,15 @@
     <button id="settings-button" class="icon-control" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg></button>
     <button id="capture-again" class="icon-control" aria-label="继续截图或录屏" title="继续截图或录屏" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
     <span id="count" aria-live="polite"></span>
+    <button id="win-copy-last" class="tray-transfer" type="button" title="复制最新截图，到对话框按 Ctrl + V 粘贴" hidden>复制</button>
+    <button id="win-drag-all" class="tray-transfer" type="button" draggable="true" title="按住此处拖出整批素材，包括录屏及其说明" hidden>拖整批</button>
     <div class="tray-actions">
       <button id="help" class="icon-control" aria-label="托盘用法"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 5 2.5c-1.3.8-2 1.3-2 3M12 17.8v.3"/></svg></button>
       <button id="pin" class="icon-control" aria-label="固定托盘" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 2 8 8m-7.2-7.2L9 8.6l-3.5.2-2.1 2.1 9.7 9.7 2.1-2.1.2-3.5 5.8-5.8M8.3 15.7 2 22"/></svg></button>
     </div>
   </div>
   <div id="stack" aria-label="最近的批注素材"></div>
+  <span id="win-tray-notice" role="status" hidden></span>
   <button id="empty" aria-label="开始截图批注" title="开始截图批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
   <button id="tray-warning" title="在系统设置中允许这个版本录制屏幕" hidden></button>
   <section id="preview" aria-label="素材预览" hidden>
@@ -79,6 +82,8 @@
         <button id="zoom-in" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
         <button id="copy-image" type="button" class="primary" title="复制图片 · ⌘C">复制图片</button>
       </div>
+      <button id="win-drag-video" type="button" draggable="true" title="只拖出 WebM 视频，不附带其他文件" hidden>单拖视频</button>
+      <button id="win-reveal" type="button" title="在文件资源管理器中显示并选中原件" hidden>定位文件</button>
       <button id="dismiss" aria-label="关闭预览" title="关闭预览 · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>
     </footer>
   </section>
@@ -196,7 +201,7 @@
 <main id="tray-help" hidden>
   <p><strong>屏幕批注 · ⌃⇧Esc 收起</strong></p>
   <p>按住 1–5 拖动画框，双指滚动。</p>
-  <p>拖动缩略图带走整批，点图钉可保留。</p>
+  <p id="tray-drag-help">拖动缩略图带走整批，点图钉可保留。</p>
   <p>右键可找回最近的录屏或截图。</p>
 </main>
 <script src="scroll-capture.js"></script>

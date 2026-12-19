@@ -2,7 +2,13 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
-[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip)
+
+## v0.3.0 · Mac 和 Windows 支持应用内更新
+
+两端共用一个版本号。主程序默认每天检查一次 GitHub 正式版，有更新时在托盘齿轮旁显示「新版」。在「设置 → 软件更新」中可随时手动检查，也可以关闭自动检查并保存。
+
+点击「下载更新」后可以查看进度、取消或重试。应用会校验下载的 ZIP，点击「显示文件」即可定位。旧版用户首次需手动下载 v0.3.0，以后可在应用中下载，安装仍由你决定。
 
 ## v0.2.3 · Windows 滚动批注与附件分享
 

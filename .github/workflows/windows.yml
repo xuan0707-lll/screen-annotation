@@ -2,7 +2,7 @@ name: Windows x64
 on:
   push:
     branches: [main, 'codex/windows-whisper', 'codex/windows-scroll-drop']
-    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'scripts/prepare-whisper.ps1', 'scripts/whisper*', 'tests/windows*', 'tests/notes.test.cjs', '.github/workflows/windows.yml']
+    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/package-windows.cjs', 'scripts/prepare-whisper.ps1', 'scripts/whisper*', 'tests/windows*', 'tests/updates*', 'tests/notes.test.cjs', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,8 @@ jobs:
           node-version: 22
       - name: Install pinned build dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test Windows input, media, recording and handoff
-        run: node --test tests/windows-input.test.cjs tests/windows-delivery.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
+      - name: Test Windows updates, input, media, recording and handoff
+        run: node --test tests/updates.test.cjs tests/windows-input.test.cjs tests/windows-delivery.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs tests/windows-recording.test.cjs tests/notes.test.cjs tests/scroll-capture.cjs
       - name: Build offline Whisper and verify Mandarin sample
         shell: pwsh
         run: |
@@ -48,6 +48,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $archive = (Get-ChildItem release/*-win-x64.zip).FullName
           Expand-Archive $archive -DestinationPath "$env:RUNNER_TEMP/unpacked"
+      - name: Check the update controls in the packaged Windows interface
+        shell: pwsh
+        run: |
+          $root = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/resources/app" -Directory).FullName
+          $entry = Join-Path $root 'tests/updates-desktop.cjs'
+          New-Item -ItemType Directory -Path (Split-Path $entry) -Force | Out-Null
+          Copy-Item tests/updates-desktop.cjs $entry
+          $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList $entry -RedirectStandardOutput "$env:RUNNER_TEMP/updates.log" -RedirectStandardError "$env:RUNNER_TEMP/updates-errors.log"
+          Get-Content "$env:RUNNER_TEMP/updates.log"
+          if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/updates-errors.log" -Tail 20; exit $proc.ExitCode }
       - name: Open the extracted EXE and check the global shortcut
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         shell: pwsh
@@ -82,6 +92,28 @@ jobs:
           $proc = Start-Process -PassThru -Wait -FilePath node_modules/electron/dist/electron.exe -ArgumentList $entry -RedirectStandardOutput "$env:RUNNER_TEMP/editor.log" -RedirectStandardError "$env:RUNNER_TEMP/editor-errors.log"
           Get-Content "$env:RUNNER_TEMP/editor.log"
           if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }
+
+      - name: Test automatic checks, ZIP download and Explorer selection with the Windows EXE
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          # Use a separate extraction. Only this copy reports an older version
+          # so a live check can download the public Windows release before launch.
+          $archive = (Get-ChildItem release/*-win-x64.zip).FullName
+          Expand-Archive $archive -DestinationPath "$env:RUNNER_TEMP/update-test"
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP/update-test/*/Screen-Annotation.exe").FullName
+          $root = Join-Path (Split-Path $exe) 'resources/app'
+          $manifest = Join-Path $root 'package.json'
+          $pkg = Get-Content $manifest -Raw | ConvertFrom-Json
+          if ($pkg.version -ne (Get-Content package.json -Raw | ConvertFrom-Json).version) { throw 'Package version mismatch' }
+          Copy-Item tests/updates-live.cjs $root
+          $pkg.main = 'updates-live.cjs'
+          $pkg.version = '0.2.2'
+          $pkg | ConvertTo-Json | Set-Content $manifest -Encoding utf8NoBOM
+          $proc = Start-Process -PassThru -Wait -FilePath $exe -RedirectStandardOutput "$env:RUNNER_TEMP/actual.log" -RedirectStandardError "$env:RUNNER_TEMP/actual-errors.log"
+          Get-Content "$env:RUNNER_TEMP/actual.log"
+          if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/actual-errors.log" -Tail 35; exit $proc.ExitCode }
+          if (-not (Select-String 'PASS Explorer selected' "$env:RUNNER_TEMP/actual.log" -Quiet)) { throw 'Missing Explorer acceptance result' }
 
       - name: Keep the exact tested portable ZIP for release
         uses: actions/upload-artifact@v4

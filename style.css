@@ -356,7 +356,33 @@ button.primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent)
 .settings-heading,.setting-row,.settings-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 #settings-page h2 { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:650; margin:11px 2px 6px; }
 #settings-page .settings-heading h2 { margin:0; }
-#settings-version { margin-left:auto; font-size:11px; font-weight:500; color:var(--dim); }
+#settings-button:has(#update-badge:not([hidden])) {
+  width:auto; gap:3px; padding:0 4px; color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 11%,transparent);
+}
+#update-badge { font-size:11px; font-weight:600; }
+#updates { margin-bottom:15px; }
+#updates .settings-heading { min-height:26px; }
+#update-again {
+  border:0; box-shadow:none; color:var(--accent); background:transparent;
+  font-size:12px; padding:0; min-height:21px;
+}
+#update-again:hover { text-decoration:underline; }
+.update-main { display:flex; align-items:center; gap:10px; min-height:70px; }
+.update-main img { margin-left:-2px; filter:drop-shadow(0 1px 2px #12203824); }
+.update-titles { flex:1; min-width:0; overflow-wrap:anywhere; }
+#update-title { display:block; font-size:15px; font-weight:630; letter-spacing:-.15px; }
+#settings-version { margin-top:3px; font-size:11.5px; color:var(--dim); }
+#update-action { flex:none; padding:5px 13px; font-size:12px; font-weight:550; border-radius:8px; }
+#update-info { padding:0 1px 11px; }
+#update-detail { font-size:12px; line-height:1.55; color:var(--soft); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#updates:is([data-phase=failed],[data-phase=error]) #update-detail { color:light-dark(#ac341f,#ffaca1); }
+#updates[data-phase=ready] #update-title { color:light-dark(#14744f,#70d59b); }
+#update-progress { display:block; width:100%; height:6px; margin:0 0 6px; appearance:none; border:0; }
+#update-progress::-webkit-progress-bar { background:var(--edge); border-radius:6px; }
+#update-progress::-webkit-progress-value { background:var(--accent); border-radius:6px; }
+#updates .update-options { min-height:42px; border-top:1px solid var(--edge); }
+.update-options label span { margin-left:10px; font-size:11.5px; color:var(--dim); }
 #shortcut-note[data-warning=true],#retention-note[data-warning=true] { color:light-dark(#955000,#ffc278); }
 .settings-heading { padding:0 2px 6px; }
 #settings-page h2 svg { width:15px; height:15px; color:var(--dim); }

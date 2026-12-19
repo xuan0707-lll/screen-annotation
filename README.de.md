@@ -2,19 +2,21 @@
 
 [简体中文](README.md) · [English](README.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip) · [**Windows x64 · v0.2.3 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip)
+[**Mac mit Apple-Chip · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip) · [**Windows x64 · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip)
 
 Mit 屏幕批注 zeigst du der KI direkt am Bildschirm, was du ändern möchtest. Bei einer Aufnahme hält die App für jede Markierung ein Bild und den zugehörigen Zeitabschnitt fest. Lange Seiten kommentierst du beim Scrollen und speicherst sie als ein Bild. Bildschirmfotos aus mehreren Fenstern sammelst du in der schwebenden Ablage und ziehst sie gemeinsam in den Chat.
 
 [Bildschirmaufnahme](#1-während-der-bildschirmaufnahme-markieren-und-erklären) · [Scrollaufnahme](#2-lange-seiten-beim-scrollen-kommentieren) · [Mehrere Fenster](#3-bildschirmfotos-aus-mehreren-fenstern-gemeinsam-weitergeben)
 
-**[Mac v0.2.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.0)** · Für Macs mit Apple-Chip ab macOS 26. **Control + S** öffnet die Werkzeugleiste. Aufnahmen werden als MP4 gespeichert. Gesprochene Kommentare lassen sich lokal transkribieren.
+**[Mac v0.3.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0)** · Für Macs mit Apple-Chip ab macOS 26. **Control + S** öffnet die Werkzeugleiste. Aufnahmen werden als MP4 gespeichert. Gesprochene Kommentare lassen sich lokal transkribieren.
 
-**[Windows v0.2.3](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Die App speichert Aufnahmen als WebM und kann chinesische Kommentare offline transkribieren und den Markierungen zuordnen.
+**[Windows v0.3.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0)** · Für Windows 11 x64 oder Windows 10 x64 ab Version 2004 (Build 19041). **Strg + S** öffnet die Werkzeugleiste. Die App speichert Aufnahmen als WebM und kann chinesische Kommentare offline transkribieren und den Markierungen zuordnen.
 
 Die Oberfläche ist auf Chinesisch. Für Intel-Macs, Windows auf ARM, 32-Bit-Windows, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version. Über die Versionsnummern oben gelangst du zu den SHA-256-Prüfsummen.
 
 [Installation und Aufruf](#installation-und-aufruf) · [Bebilderte Anleitung](docs/Anleitung.de.md) · [Lokale Dateien verwalten](#lokale-dateien-verwalten) · [Versionshinweise](CHANGELOG.de.md)
+
+**Neu in v0.3.0 – Updates direkt in der App.** Wenn du eine ältere Version nutzt, lade oben die passende ZIP-Datei herunter und installiere sie einmal von Hand. Künftig genügt ein Klick auf „新版“ (Neue Version) neben dem Zahnrad in der Ablage oder auf „设置 → 软件更新“ (Einstellungen → Softwareupdate).
 
 ## 1. Während der Bildschirmaufnahme markieren und erklären
 
@@ -148,7 +150,7 @@ Das automatische Anhalten und die kurze Objektverfolgung gibt es nur auf dem Mac
 
 ### macOS
 
-Die zweite Version v0.2.0 läuft auf Macs mit Apple-Chip ab macOS 26. Lade `Screen-Annotation-v0.2.0-mac-arm64.zip` herunter, entpacke die Datei und verschiebe „屏幕批注.app“ in den Ordner „Programme“. Öffne die App per Doppelklick. Die chinesische Anleitung „屏幕批注使用说明.html“ lässt sich offline lesen, wenn sie neben dem Ordner `docs` liegt. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe die Downloadquelle oder erstelle die App aus dem Quellcode.
+Version v0.3.0 läuft auf Macs mit Apple-Chip ab macOS 26. Lade `Screen-Annotation-v0.3.0-mac-arm64.zip` herunter, entpacke die Datei und verschiebe „屏幕批注.app“ in den Ordner „Programme“. Öffne die App per Doppelklick. Die chinesische Anleitung „屏幕批注使用说明.html“ lässt sich offline lesen, wenn sie neben dem Ordner `docs` liegt. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe die Downloadquelle oder erstelle die App aus dem Quellcode.
 
 Öffne über das App-Symbol in der Mac-Menüleiste „设置…“ (Einstellungen) und erteile die angeforderten Berechtigungen für Bildschirmaufnahme und Bedienungshilfen. Das Mikrofon benötigst du erst für gesprochene Kommentare. Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Control + S (⌃S)**.
 

@@ -20,7 +20,7 @@ function startSettings() {
     .map(code => keyLabels[code] ?? code.replace(/^Key|^Digit/, "")).join(" + ");
   const bindings = [["open-shortcut","openKey"], ["switch-shortcut","switchKey"],
     ["record-start-shortcut","recordStart"], ["record-stop-shortcut","recordStop"], ["record-pause-shortcut","recordPause"]];
-  const flags = [["keep-audio","audio"], ["keep-mic","microphone"], ["auto-transcribe","transcribe"], ["auto-clean","autoClean"]];
+  const flags = [["auto-check","autoCheck"],["keep-audio","audio"], ["keep-mic","microphone"], ["auto-transcribe","transcribe"], ["auto-clean","autoClean"]];
   const save = get("save-settings");
   let settings, saving = false;
   get("settings-page").hidden = false;
@@ -115,7 +115,7 @@ function startSettings() {
   addEventListener("focus",refreshAccess);
   function display() {
     showLaunchMode(settings.openKeyMode,settings.openKey);
-    get("settings-version").textContent = settings.version ? "屏幕批注 v"+settings.version : "";
+    if (!get("settings-version").textContent) get("settings-version").textContent="屏幕批注 v"+settings.version;
     void refreshAccess();
     showKeys();
     for (const [id, key] of flags) get(id).checked = settings[key];
@@ -188,6 +188,62 @@ function startSettings() {
       saving = save.disabled = get("settings-page").inert = false;
     }
   };
+  const panel=get("updates"), action=get("update-action"), again=get("update-again");
+  const size=bytes=>(bytes/1048576).toFixed(1)+" MB";
+  const platform=windows ? "Windows x64" : "Mac · Apple 芯片";
+  const verb={
+    idle:["检查更新","check"],current:["检查更新","check"],checking:["检查中…"],
+    available:["下载更新","download"],downloading:["取消下载","cancel"],verifying:["校验中…"],
+    ready:["显示文件","reveal"],error:["重试","check"],failed:["重新下载","download"]
+  };
+  function renderUpdate(info) {
+    if(!info || !verb[info.phase])return;
+    const {phase,version,received,summary}=info;
+    const progress=get("update-progress");
+    const title={
+      idle:"屏幕批注",current:"已是最新版本",checking:"正在检查更新…",
+      available:"发现新版本 v"+version,downloading:"正在下载 v"+version,
+      verifying:"正在校验安装包…",ready:"v"+version+" 已下载并校验",
+      error:"检查更新失败",failed:"未能完成下载"
+    }[phase];
+    panel.hidden=false;
+    panel.dataset.phase=phase;
+    if(get("update-title").textContent!==title)get("update-title").textContent=title;
+    get("settings-version").textContent=platform+"   ·   当前 v"+info.current;
+    action.textContent=verb[phase][0];
+    action.disabled=!verb[phase][1];
+    action.classList.toggle("primary",["available","ready","failed"].includes(phase));
+    again.hidden=!["available","ready","failed"].includes(phase);
+    let detail=info.message || "";
+    progress.hidden=phase!=="downloading";
+    if (phase==="available") {
+      detail=[summary,info.size?size(info.size):""].filter(Boolean).join("  ·  ");
+    } else if (phase==="downloading") {
+      if (info.size) {
+        const percent=Math.min(99,Math.round(received*100/info.size));
+        progress.value=percent;
+        detail=percent+"%　"+size(received)+" / "+size(info.size);
+      } else {
+        progress.removeAttribute("value");
+        detail=received ? "已下载 "+size(received) : "正在连接下载服务器…";
+      }
+    } else if (phase==="ready") {
+      const before=settings?.autoClean ? "先保存托盘里的临时素材。" : "";
+      detail=before+"退出屏幕批注并解压 ZIP 后，"+(windows ? "打开文件夹里的 Screen-Annotation.exe。"
+        : "将新版拖到原安装位置并替换。");
+    }
+    get("update-info").hidden=!detail;
+    get("update-detail").textContent=detail;
+  }
+  function requestUpdate(command){
+    if(!command)return;
+    window.tray.updateAction(command).catch(()=>announce("更新操作未完成，请重试。",true));
+  }
+  action.onclick=()=>requestUpdate(verb[panel.dataset.phase]?.[1]);
+  again.onclick=()=>requestUpdate("check");
+  window.tray.focusUpdate(()=>{panel.parentElement.scrollTop=0; action.focus({preventScroll:true});});
+  window.tray.onUpdate(renderUpdate);
+  window.tray.updateState().then(renderUpdate).catch(()=>announce("暂时无法获取版本信息。",true));
   window.tray.getSettings().then(value => {
     settings = value;
     display();

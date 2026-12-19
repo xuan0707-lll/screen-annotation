@@ -27,13 +27,17 @@
  @media(max-width:930px){main{margin:0;border:0;border-radius:0}}
  @media(max-width:600px){body{font-size:15px}main{padding-top:23px}header+p{font-size:16px}nav a{padding:0 9px}table{font-size:13px;table-layout:fixed}td,th{padding:9px 7px}td:first-child{min-width:0}td code{font-size:12px}pre code{font-size:13px}}
  @media print{body{font-size:10.5pt;background:white}main{margin:0 auto;padding:0;border:0}nav,.up{display:none}h2,h3{break-after:avoid}tr,p,pre{break-inside:avoid}img{max-height:16cm}}
- </style></head><body><main><header id="guide"><div class="brand"><b>屏幕批注</b> <span>macOS　v0.2.0　·　Windows　v0.2.3</span></div><h1>使用说明</h1><nav aria-label="目录"><a href="#windows">Windows 快速上手</a><a href="#安装与调起">安装与调起</a><a href="#截图与圈画">截图与圈画</a><a href="#滚动长截图">滚动长截图</a><a href="#录屏讲解">录屏讲解</a><a href="#回看与分享">回看与分享</a><a href="#文件位置与清理">文件位置与清理</a><a href="#快捷键速查">快捷键速查</a></nav></header>
+ </style></head><body><main><header id="guide"><div class="brand"><b>屏幕批注</b> <span>macOS　v0.3.0　·　Windows　v0.3.0</span></div><h1>使用说明</h1><nav aria-label="目录"><a href="#updates">软件更新</a><a href="#windows">Windows 快速上手</a><a href="#安装与调起">安装与调起</a><a href="#截图与圈画">截图与圈画</a><a href="#滚动长截图">滚动长截图</a><a href="#录屏讲解">录屏讲解</a><a href="#回看与分享">回看与分享</a><a href="#文件位置与清理">文件位置与清理</a><a href="#快捷键速查">快捷键速查</a></nav></header>
+<h2 id="updates">Mac 和 Windows 如何更新</h2>
+<p>首次从旧版升级，请从<a href="https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0">正式发布页</a>下载 v0.3.0，按下方对应系统的安装方法打开。以后在托盘点「新版」，或打开「设置 → 软件更新 → 检查更新」。主程序运行时默认每天向 GitHub 查询一次正式版本，自动检查会避开截图、录屏和转写。检查时只读取公开的版本信息，截图、录屏和讲解不会上传。要关闭提醒，关掉「自动检查更新」后点击「保存设置」。</p>
+<p>点击「下载更新」才会获取适合当前系统的 ZIP，下载中可以取消。通过 SHA-256 校验后，点「显示文件」会在系统的「下载」文件夹中选中安装包。下载和检查需要能连上 GitHub，无需登录。网络中断可以重试，校验失败的包不会作为更新交付。</p>
+<p>安装前先保存托盘里的临时素材并退出应用。Mac 用户解压后将新版「屏幕批注.app」拖到原来的安装位置替换，若系统要求，请按提示重新授权。Windows 用户选「全部解压」，在新文件夹中运行 Screen-Annotation.exe，保留同目录下的其他文件。若系统安全策略拦截，请保留保护设置。</p>
 <p>以下七节介绍 Mac 版。Windows 用户请直接查看 <a href="#windows">Windows 快速上手和本地转写</a>。</p>
 <p><strong>按 Control + S（⌃S）调起屏幕批注。</strong> 如果只想改一处文字，可以直接在截图上圈出来。要看完整对话就选「长截图」，想演示一段动画或操作过程就选「录屏」。</p>
 <p>完成后，点屏幕一侧的小托盘就能预览。找以前的文件时，从 Mac 顶部菜单栏的批注图标进入「设置…」，在「文件与托盘」里点「打开文件夹」。</p>
 <h2 id="安装与调起"><span>01</span>安装与调起 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
 <h3>第一次使用</h3>
-<p>第二版 v0.2.0 适用于 Apple 芯片的 Mac，系统需为 macOS 26 或更高版本。安装包使用本地签名，未经 Apple 公证，请确认文件来源后再打开。解压 ZIP，把「屏幕批注.app」复制到个人应用程序文件夹 <code>~/Applications</code> 或系统应用程序文件夹 <code>/Applications</code>，选一处即可。双击应用后，从菜单栏批注图标里选「设置…」。</p>
+<p>v0.3.0 适用于 Apple 芯片的 Mac，系统需为 macOS 26 或更高版本。安装包使用本地签名，未经 Apple 公证，请确认文件来源后再打开。解压 ZIP，把「屏幕批注.app」复制到个人应用程序文件夹 <code>~/Applications</code> 或系统应用程序文件夹 <code>/Applications</code>，选一处即可。双击应用后，从菜单栏批注图标里选「设置…」。</p>
 <p>「屏幕录制」用来截取画面，「辅助功能」让工具在长截图和录屏时区分单击与拖画。需要录下自己的讲解时，再允许「麦克风」。按 macOS 提示完成授权并重新打开应用，可以在设置顶部核对状态。下图展示的是一种设置示例，声音开关可按需要调整。</p>
 <p><img src="docs/设置.png" width="495" alt="设置窗口中的使用权限、快捷键、录屏与讲解、文件与托盘"></p>
 <h3>退出以后还想用快捷键</h3>
@@ -200,8 +204,8 @@
 </tbody></table>
 <p>要更换调起键或录屏快捷键，在「设置… → 快捷键」里点对应的按键框，按下新组合后点「保存设置」。紧急收起可能丢失未保存的内容，需要保留长图或录屏时请用「完成长截图」或红色停止按钮。</p>
 <h2 id="windows"><span>08</span>Windows 快速上手 <a class="up" href="#guide" aria-label="回到目录">↑</a></h2>
-<p>Windows v0.2.3 面向 Windows 11 x64，以及 Windows 10 x64 版本 2004（内部版本 19041）及以上。按 Win + R 输入 <code>winver</code> 可以查看版本，在「设置 → 系统 → 系统信息」查看系统类型。Windows ARM 和 32 位系统目前没有对应版本。</p>
-<p>下载 <code>Screen-Annotation-v0.2.3-win-x64.zip</code>。Windows 版暂未签名，可在 PowerShell 中用 <code>Get-FileHash</code> 核对 ZIP 的 SHA-256 与<a href="https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.2.3">发布页</a>是否一致。升级时先退出旧版，右键新 ZIP 选择「全部解压」，双击解压目录中的 <code>Screen-Annotation.exe</code>。请保留整个文件夹，程序和转写模型都在里面。</p>
+<p>Windows v0.3.0 面向 Windows 11 x64，以及 Windows 10 x64 版本 2004（内部版本 19041）及以上。按 Win + R 输入 <code>winver</code> 可以查看版本，在「设置 → 系统 → 系统信息」查看系统类型。Windows ARM 和 32 位系统目前没有对应版本。</p>
+<p>下载 <code>Screen-Annotation-v0.3.0-win-x64.zip</code>。Windows 版暂未签名，可在 PowerShell 中用 <code>Get-FileHash</code> 核对 ZIP 的 SHA-256 与<a href="https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0">发布页</a>是否一致。升级时先退出旧版，右键新 ZIP 选择「全部解压」，双击解压目录中的 <code>Screen-Annotation.exe</code>。请保留整个文件夹，程序和转写模型都在里面。</p>
 <p>按 <strong>Ctrl + S</strong> 调起截图，在屏幕上拖动画线。选「长截图」后框住正文，点「开始长截图」。</p>
 <h3>滚动和分享附件</h3>
 <p>在浏览器或聊天软件中，先把鼠标移到想滚动的正文区域。用滚轮或双指向下浏览，停稳后拖动画线，按住数字 1 到 5 再拖动可以画彩框。长截图请留意「已截」的像素数有没有增加。要拖视频进度条、选择原文，或遇到个别软件没有响应时，按住左 Alt 或空格操作原窗口，松开后继续画。</p>

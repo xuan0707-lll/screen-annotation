@@ -2,7 +2,13 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-[**Windows x64 · v0.2.3 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.3/Screen-Annotation-v0.2.3-win-x64.zip) · [**Mac mit Apple-Chip · v0.2.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.2.0/Screen-Annotation-v0.2.0-mac-arm64.zip)
+[**Windows x64 · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip) · [**Mac mit Apple-Chip · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip)
+
+## v0.3.0 · Updates direkt in der App auf Mac und Windows
+
+Beide Plattformen haben jetzt dieselbe Versionsnummer. Die App sucht standardmäßig einmal täglich auf GitHub nach stabilen Versionen und zeigt „新版“ neben dem Zahnrad in der Ablage an. Unter „设置 → 软件更新“ kannst du manuell suchen oder die automatische Suche deaktivieren und die Einstellung speichern.
+
+Die App zeigt den Fortschritt beim Herunterladen der passenden ZIP-Datei an. Du kannst den Download abbrechen oder erneut starten. Nach der Prüfung markiert „显示文件“ die Datei im Downloadordner. Bei älteren Versionen musst du v0.3.0 einmal von Hand herunterladen. Die Installation startest du weiterhin selbst.
 
 ## v0.2.3 · Unter Windows scrollen und einzelne Dateien teilen
 

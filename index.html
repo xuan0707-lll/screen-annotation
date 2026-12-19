@@ -22,7 +22,7 @@
 </svg>
 <main id="tray" hidden>
   <div class="tray-handle">
-    <button id="settings-button" class="icon-control" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg></button>
+    <button id="settings-button" class="icon-control" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg><span id="update-badge" hidden>新版</span></button>
     <button id="capture-again" class="icon-control" aria-label="继续截图或录屏" title="继续截图或录屏" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
     <span id="count" aria-live="polite"></span>
     <button id="win-copy-last" class="tray-transfer" type="button" title="复制最新截图，到对话框按 Ctrl + V 粘贴" hidden>复制</button>
@@ -159,8 +159,32 @@
 </main>
 <main id="settings-page" hidden>
   <div class="settings-scroll">
+    <section id="updates" aria-labelledby="updates-heading" hidden>
+      <div class="settings-heading">
+        <h2 id="updates-heading">软件更新</h2>
+        <button id="update-again" type="button" hidden>重新检查</button>
+      </div>
+      <div class="setting-group">
+        <div class="update-main">
+          <img src="icons/Annotation.png" alt="" width="48" height="48">
+          <div class="update-titles">
+            <strong id="update-title" role="status"></strong>
+            <div id="settings-version"></div>
+          </div>
+          <button id="update-action" type="button">检查更新</button>
+        </div>
+        <div id="update-info" hidden>
+          <progress id="update-progress" max="100" aria-label="下载进度" hidden></progress>
+          <p id="update-detail"></p>
+        </div>
+        <div class="setting-row update-options">
+          <label for="auto-check">自动检查更新<span>每天向 GitHub 查询一次，有新版时在托盘提醒</span></label>
+          <input id="auto-check" type="checkbox">
+        </div>
+      </div>
+    </section>
     <div id="access" hidden>
-      <h2>使用权限 <span id="settings-version"></span></h2>
+      <h2>使用权限</h2>
       <div class="access-list">
         <button data-access="screen" data-name="屏幕录制"></button>
         <button data-access="ink" data-name="辅助功能"></button>

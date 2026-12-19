@@ -175,7 +175,7 @@ function stage(folder) {
   const app = path.join(folder, appDir);
   for (const file of [...pkg.build.files.filter(f => !f.includes("*")), "icons/TrayTemplate.png", "icons/TrayTemplate@2x.png"]) {
     assert(/^[\w@.-]+\.(?:[cm]?js|html|css)$|^icons\/[\w@.-]+\.png$/.test(file), "Unexpected app path: " + file);
-    copy(root, file, appDir + file);
+    if(file!=="icons/Annotation.png") copy(root, file, appDir + file);
   }
   fs.writeFileSync(path.join(app, "icons/Annotation.png"), png);
   const { name, version, main, license } = pkg;

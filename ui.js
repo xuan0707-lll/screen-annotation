@@ -574,7 +574,11 @@ function startTray() {
     event.preventDefault();
     window.tray.context(event.target.closest(".thumbnail")?.dataset.name || selected);
   };
-  window.tray.state(({items:next, message, pinned, needsScreenPermission, shortcut}) => {
+  window.tray.state(({items:next, message, pinned, needsScreenPermission, shortcut, updateVersion}) => {
+    $("update-badge").hidden=!updateVersion;
+    const settingsHint=updateVersion ? "有新版本 v"+updateVersion+"，打开设置查看" : "设置";
+    $("settings-button").title=settingsHint;
+    $("settings-button").setAttribute("aria-label",settingsHint);
     const oldIndex = items.findIndex(item => item.name === selected);
     const changed = next.length !== items.length || next.some((item, index) => item.name !== items[index].name || item.pending!==items[index].pending);
     items = next;

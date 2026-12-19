@@ -1,6 +1,6 @@
 {
   "name": "screen-annotation-preview",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "license": "GPL-3.0-only",
   "main": "main.cjs",
@@ -12,7 +12,7 @@
     "prepack": "npm run build:native",
     "predist": "npm run build:native",
     "test:microphone": "sh tests/microphone.sh",
-    "test": "node --test tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs tests/windows-recording.test.cjs tests/windows-input.test.cjs tests/windows-delivery.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs",
+    "test": "node --test tests/updates.test.cjs tests/notes.test.cjs tests/overlay-exit.cjs tests/tray-visibility.test.cjs tests/browser-link.test.cjs tests/scroll-capture.cjs tests/windows-recording.test.cjs tests/windows-input.test.cjs tests/windows-delivery.test.cjs tests/windows-input-editor.test.cjs tests/windows-media.test.cjs tests/windows-transcription.test.cjs",
     "dist:win": "node scripts/package-windows.cjs"
   },
   "devDependencies": {
@@ -30,6 +30,8 @@
     "productName": "屏幕批注",
     "files": [
       "main.cjs",
+      "updates.cjs",
+      "icons/Annotation.png",
       "page-pause.js",
       "browser-link.cjs",
       "source-window.cjs",
@@ -85,7 +87,7 @@
       },
       "minimumSystemVersion": "26.0"
     },
-    "buildVersion": "2612.16.2"
+    "buildVersion": "2612.19.1"
   },
   "description": "给 AI 交代画面需求的桌面屏幕批注工具。可边滚动边批注长截图，也可边录边讲，按标记生成配图说明。"
 }

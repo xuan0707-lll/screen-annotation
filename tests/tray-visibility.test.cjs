@@ -38,7 +38,7 @@ async function setup(t,{loseFirstShow=false,seedArchive}={}) {
   const handlers = new Map(), ipcMain = new EventEmitter();
   ipcMain.handle = (channel, handler) => handlers.set(channel, handler);
   const shortcuts = new Map();
-  let tray, editor, startup, finishSpeech, menu;
+  let tray, editor, startup, finishSpeech, menu, settings;
   const intervals = new Set();
   function repeat(...args) {
     const handle = setInterval(...args);
@@ -61,6 +61,7 @@ async function setup(t,{loseFirstShow=false,seedArchive}={}) {
     }
     async loadFile(_file,{query:{kind}}) {
       if (kind === "tray") tray = this;
+      if (kind === "settings") settings = this;
       if (kind === "editor") editor = this;
     }
     setAlwaysOnTop(){} setVisibleOnAllWorkspaces(){} moveTop(){}
@@ -101,8 +102,13 @@ async function setup(t,{loseFirstShow=false,seedArchive}={}) {
   };
   const electron = {
     ipcMain, screen, BrowserWindow:Window,
+    session:{fromPartition:()=>({fetch:async()=>Response.json([{
+      tag_name:"v0.3.0",prerelease:false,draft:false,name:"屏幕批注 v0.3.0 · 更方便的升级",
+      assets:[{state:"uploaded",name:"Screen-Annotation-v0.3.0-mac-arm64.zip",size:42,digest:"sha256:"+"0".repeat(64),
+        browser_download_url:"https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip"}]
+    }])})},
     app:{
-      getPath:()=>home, setPath(){}, setName(){}, on(){}, requestSingleInstanceLock:()=>true,
+      getPath:()=>home, getVersion:()=>"0.2.0", setPath(){}, setName(){}, on(){}, requestSingleInstanceLock:()=>true,
       whenReady:()=>({then:start=>({catch:handler=>startup=start().catch(handler)})})
     },
     globalShortcut:{
@@ -136,7 +142,7 @@ async function setup(t,{loseFirstShow=false,seedArchive}={}) {
     for (const handle of intervals) clearInterval(handle);
   });
   const run = new Function("require","__dirname","process","setInterval",fs.readFileSync(main,"utf8"));
-  run(mockRequire,path.dirname(main),{platform:"darwin",argv:[]},repeat);
+  run(mockRequire,path.dirname(main),{platform:"darwin",arch:"arm64",argv:[]},repeat);
   await startup;
   const ready = () => {
     const {x,y,width,height} = tray.getBounds();
@@ -149,6 +155,7 @@ async function setup(t,{loseFirstShow=false,seedArchive}={}) {
   }
   await until(ready,"启动时首次显示失效后，托盘未恢复");
   return {
+    get settings(){return settings;}, menu:()=>menu,
     tray, ready, native, transcribe:()=>finishSpeech(),
     clickMenu(label) {
       const command = menu.find(item=>item.label===label);
@@ -366,4 +373,21 @@ test("准备阶段取消无需等待编码器即可释放采集，迟到的回�
   const next=await capture();
   assert.notEqual(next,editor);
   next.emitIPC("cancel");
+});
+
+test("检查更新从菜单进入设置，托盘显示提醒，只有设置窗口能启动下载",async t=>{
+  const app=await setup(t);
+  await app.clickMenu("检查更新…");
+  await until(()=>app.settings?.isVisible() && app.tray.state.updateVersion==="0.3.0","未显示更新入口");
+  assert.ok(app.menu().some(item=>item.label.includes("v0.3.0")));
+  assert.equal(app.settings.invoke("update-state").current,"0.2.0");
+  assert.equal(app.settings.invoke("update-state").phase,"available");
+  assert.equal(app.tray.invoke("update-action","download"),undefined);
+  assert.equal(app.settings.invoke("update-state").phase,"available");
+  const prefs=app.settings.invoke("settings-get");
+  assert.equal(prefs.autoCheck,true);
+  await app.settings.invoke("settings-save",{...prefs,autoCheck:false});
+  assert.equal(app.settings.invoke("settings-get").autoCheck,false);
+  assert.ok(!app.tray.state.updateVersion);
+  assert.ok(app.menu().some(item=>item.label==="检查更新…"));
 });

@@ -7,6 +7,7 @@ const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { Readable } = require("node:stream");
 
+const {createUpdates}=require("./updates.cjs");
 const {protectEditor, requestStop} = require("./overlay-exit.cjs");
 const notes = require("./recording-notes.cjs");
 const noteJobs = new Map();
@@ -87,7 +88,7 @@ const thumbnails = new Map();
 let status = "";
 let needsScreenPermission = false;
 let requestedScreenPermission = false;
-let menuBar;
+let menuBar, updates, updatePhase;
 let quitting = false, quitRequested = false, exitWork;
 let settingsWindow, settingsFile, archive, editorDisplay, liveOwner, recordingFile;
 let settingsWrite = Promise.resolve();
@@ -97,7 +98,7 @@ const windowsSpeech = isWindows ? require("./windows-transcription.cjs") : null;
 const windowsRecording = isWindows ? require("./windows-recording.cjs") : null;
 let winInput;
 const videoExtension = isWindows ? ".webm" : ".mp4";
-const defaults = {openKey:"Control+KeyS", switchKey:"AltRight+MetaRight", autoClean:false, audio:false, microphone:false, transcribe:true,
+const defaults = {autoCheck:true, openKey:"Control+KeyS", switchKey:"AltRight+MetaRight", autoClean:false, audio:false, microphone:false, transcribe:true,
   transcriptMode:"full", toolbarEdge:"top", recordStart:"Meta+Enter", recordStop:"Alt+Meta+Enter", recordPause:""};
 if (isWindows) Object.assign(defaults,{switchKey:"AltRight+ControlRight",recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"});
 let settings = {...defaults};
@@ -260,7 +261,8 @@ function refresh(message = status) {
       }
       return {name: path.basename(file), thumbnail: thumbnails.get(file), video,pending:noteJobs.has(file)};
     });
-    tray.webContents.send("tray-state", {items, message, shortcut, pinned, needsScreenPermission});
+    tray.webContents.send("tray-state", {items, message, shortcut, pinned, needsScreenPermission,
+      updateVersion:updateBadge()});
   }
 }
 
@@ -376,7 +378,46 @@ function removeHandoff(directory) {
   void fs.rm(directory, {recursive:true, force:true}).catch(error => console.error(error.message));
 }
 
-// Handoffs are hard links. A chat may keep the original URL indefinitely.
+function updateBadge() {
+  const state=updates?.state();
+  return settings.autoCheck && state?.notify ? state.version : "";
+}
+
+function updateMenu() {
+  const state=updates?.state();
+  const label=state?.phase==="ready" ? "更新已下载，查看文件…" :
+    state?.phase==="downloading" || state?.phase==="verifying" ? "查看下载进度…" :
+    updateBadge() ? "发现新版本 v"+state.version+"…" : "检查更新…";
+  return {label,click:async()=>{
+    await showSettings(true);
+    if (updates && !updateBadge() && updates.state().phase!=="ready") void updates.check();
+  }};
+}
+
+function startUpdates() {
+  updates=createUpdates({
+    platform:process.platform,arch:process.arch,current:app.getVersion(),
+    directory:app.getPath("downloads"),cache:path.join(app.getPath("userData"),"updates.json"),
+    session:require("electron").session.fromPartition("annotation-updates",{cache:false}),
+    notify(state) {
+      if(quitRequested)return;
+      if(settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.webContents.send("update-changed",state);
+      if(updatePhase!==state.phase) {
+        updatePhase=state.phase;
+        createAppMenu();
+        refresh();
+      }
+    }
+  });
+  // Quiet checks never show a window or change focus. No background requests
+  // during capture, narration, transcription or automated launch diagnostics.
+  if(!app.isPackaged || process.argv.includes("--startup-check") || process.argv.includes("--check-shortcut"))return;
+  const poll=()=>void updates.poll({enabled:settings.autoCheck,
+    busy:!!(quitRequested || capturing || editor || recordingFile || noteJobs.size || dragging)});
+  setTimeout(poll,30000).unref();
+  setInterval(poll,15*60*1000).unref();
+}
+
 function createAppMenu() {
   const closeItem = {label: "关闭托盘并保留快捷键", click: () => void closeTray()};
   if (!menuBar) {
@@ -394,6 +435,7 @@ function createAppMenu() {
     {label: "显示批注托盘", click: showTray},
     ...recentMenu(),
     {label: "设置…", click: () => void showSettings()},
+    updateMenu(),
     closeItem,
     ...(isMac ? [{label: "录屏权限…", click: () => void openScreenSettings()}] : []),
     {label: "登录时也启动主程序", type: "checkbox", enabled: app.isPackaged,
@@ -632,7 +674,7 @@ function settingsValues(candidate) {
   if (bindings.some(key => !key) || (candidate.recordPause && !recordPause) || new Set(bindings).size !== bindings.length) {
     throw new Error("请为各个操作设置不同的有效组合键。");
   }
-  return {openKey, switchKey, recordStart, recordStop, recordPause, autoClean:candidate.autoClean !== false,
+  return {openKey, switchKey, recordStart, recordStop, recordPause, autoCheck:candidate.autoCheck!==false, autoClean:candidate.autoClean !== false,
     audio:candidate.audio !== false, microphone:candidate.microphone === true, transcribe:candidate.transcribe !== false,
     ...(isWindows ? {localSpeechVersion:1} : {}),
     transcriptMode:candidate.transcriptMode === "organized" ? "organized" : "full",
@@ -675,8 +717,12 @@ function storeSettings(patch,notifyEditor=true) {
   return write;
 }
 
-async function showSettings() {
-  if (settingsWindow && !settingsWindow.isDestroyed()) { settingsWindow.focus(); return; }
+async function showSettings(scrollToUpdate=false) {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    if(scrollToUpdate) settingsWindow.webContents.send("update-focus");
+    settingsWindow.focus();
+    return;
+  }
   const window = windowFor({...(editor?{parent:editor,alwaysOnTop:true}:{}),width:495, height:Math.min(770,screen.getPrimaryDisplay().workArea.height-34), title:"屏幕批注设置", resizable:false,
     backgroundColor:"#fafafb"});
   settingsWindow = window;
@@ -689,7 +735,21 @@ async function showSettings() {
   } catch (error) { window.close(); dialog.showErrorBox("无法打开设置", error.message); }
 }
 
-ipcMain.on("settings-open", event => { if ([tray?.webContents, editor?.webContents].includes(event.sender)) void showSettings(); });
+ipcMain.on("settings-open", event => { if ([tray?.webContents, editor?.webContents].includes(event.sender)) void showSettings(!!updateBadge()); });
+ipcMain.handle("update-state",event=>{
+  if(event.sender===settingsWindow?.webContents)return updates?.state();
+});
+ipcMain.handle("update-action",(event,action)=>{
+  if(event.sender!==settingsWindow?.webContents || !updates || quitRequested)return;
+  // The renderer only selects an action. File paths, channels and URLs always
+  // come from the main process.
+  switch(action){
+    case "check": return updates.check();
+    case "download": return updates.download();
+    case "cancel": return updates.cancel();
+    case "reveal": return updates.reveal(file=>shell.showItemInFolder(file));
+  }
+});
 ipcMain.handle("settings-get", event => {
   if (event.sender === settingsWindow?.webContents) return {...settings, fromEditor:!!editor, directory:settings.autoClean ? output : archive,
     openKeyMode:openKeyMode(), version:app.getVersion()};
@@ -1603,6 +1663,7 @@ async function start() {
     if (app.isPackaged && process.argv.includes("--disable-login")) {
       app.setLoginItemSettings({...loginOptions, openAtLogin: false});
     }
+    startUpdates();
     createAppMenu();
     tray.on("close", event => {
       if (quitting) return;
@@ -1685,12 +1746,13 @@ app.on("before-quit", event => {
     return;
   }
   if (editor && !editor.isDestroyed()) editor.safety?.dismiss();
-  if (!noteJobs.size && (!files.length || dragging)) {
+  const pendingDownload=updates?.stop();
+  if (!pendingDownload && !noteJobs.size && (!files.length || dragging)) {
     quitting = true;
     return;
   }
   event.preventDefault();
-  if (!exitWork) exitWork = Promise.allSettled([...noteJobs.values()])
+  if (!exitWork) exitWork = Promise.allSettled([pendingDownload,...noteJobs.values()])
     .then(() => { if (files.length && !dragging) return discard([...files]); })
     .catch(console.error)
     .finally(() => { quitting = true; app.quit(); });

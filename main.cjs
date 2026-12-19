@@ -378,6 +378,38 @@ function removeHandoff(directory) {
   void fs.rm(directory, {recursive:true, force:true}).catch(error => console.error(error.message));
 }
 
+// Explorer can open the right folder but lose the selection on its first
+// launch. Only repair an empty selection in that specific folder. The local
+// path is data, never part of the command. No elevation or policy changes.
+function revealUpdate(file) {
+  shell.showItemInFolder(file);
+  if (!isWindows || !process.env.SystemRoot) return;
+  const powershell=path.join(process.env.SystemRoot,"System32","WindowsPowerShell","v1.0","powershell.exe");
+  const select=`
+    $folder = [IO.Path]::GetDirectoryName($env:ANNOTATION_UPDATE_ZIP)
+    $name = [IO.Path]::GetFileName($env:ANNOTATION_UPDATE_ZIP)
+    $shell = New-Object -ComObject Shell.Application
+    for ($i=0; $i -lt 16; $i++) {
+      Start-Sleep -Milliseconds 300
+      foreach ($win in $shell.Windows()) {
+        try {
+          $view = $win.Document
+          if ($view.Folder.Self.Path -ne $folder -or $win.Busy) { continue }
+          if ($view.SelectedItems().Count -gt 0) { exit 0 }
+          $zip = $view.Folder.ParseName($name)
+          if ($zip -and $zip.Path -eq $env:ANNOTATION_UPDATE_ZIP) {
+            $view.SelectItem($zip, 29)
+            break
+          }
+        } catch { continue }
+      }
+    }`;
+  // If PowerShell or COM is unavailable, the normal folder reveal above
+  // still works. This helper never starts or extracts the downloaded file.
+  execFile(powershell,["-NoProfile","-NonInteractive","-Command",select],
+    {windowsHide:true,timeout:8500,env:{...process.env,ANNOTATION_UPDATE_ZIP:file}},()=>{});
+}
+
 function updateBadge() {
   const state=updates?.state();
   return settings.autoCheck && state?.notify ? state.version : "";
@@ -747,7 +779,7 @@ ipcMain.handle("update-action",(event,action)=>{
     case "check": return updates.check();
     case "download": return updates.download();
     case "cancel": return updates.cancel();
-    case "reveal": return updates.reveal(file=>shell.showItemInFolder(file));
+    case "reveal": return updates.reveal(revealUpdate);
   }
 });
 ipcMain.handle("settings-get", event => {

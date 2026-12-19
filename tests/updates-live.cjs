@@ -11,7 +11,7 @@ const {setTimeout:delay}=require("node:timers/promises");
 if(process.platform!=="win32" || process.env.RUNNER_ENVIRONMENT!=="github-hosted" ||
    process.env.GITHUB_ACTIONS!=="true" || !app.isPackaged) throw Error("Only in the Windows release test VM");
 const work=fs.mkdtempSync(path.join(process.env.RUNNER_TEMP,"update-"));
-const folder=path.join(work,"下载");
+const folder=path.join(work,"更新测试 下载");
 fs.mkdirSync(folder);
 app.setPath("appData",work);
 app.setPath("userData",work);

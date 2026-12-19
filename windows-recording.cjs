@@ -24,6 +24,8 @@ function firstBlock(input) {
 async function openMovie(file) {
   const handle = await fs.open(file, "wx+", 0o600);
   let wrote=0, durationAt, pending, closed, failed;
+  let prefix;
+  const signature=Buffer.from("1a45dfa3","hex");
   async function put(data, offset) {
     let i=0;
     while(i<data.length) {
@@ -37,8 +39,25 @@ async function openMovie(file) {
       if (closed || pending || failed || !(bytes instanceof Uint8Array) || !bytes.length || bytes.length>524288)
         throw Error("无效的录屏片段。");
       const input=Buffer.from(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-      const block=wrote ? {data:input} : firstBlock(input);
-      if (!wrote) durationAt=block.durationAt;
+      // A slow first frame can put just 0x1a in the first dataavailable
+      // event. IPC boundaries are not EBML boundaries. Retain only a small
+      // initial prefix until Info can be patched, then stream normally.
+      let block={data:input};
+      if (!wrote) {
+        const head=prefix ? Buffer.concat([prefix,input]) : input;
+        if (head.length<signature.length) {
+          if (!signature.subarray(0,head.length).equals(head)) throw Error("录屏数据不是有效的 WebM。");
+          prefix=Buffer.from(head);
+          return Promise.resolve(true);
+        }
+        block=firstBlock(head);
+        if (!block.durationAt && head.length<4096) {
+          prefix=Buffer.from(head);
+          return Promise.resolve(true);
+        }
+        prefix=undefined;
+        durationAt=block.durationAt;
+      }
       pending=put(block.data,wrote).then(()=>{wrote+=block.data.length;return true;})
         .catch(err=>{failed=err;throw err;}).finally(()=>{pending=null;});
       return pending;
@@ -48,6 +67,12 @@ async function openMovie(file) {
         try {
           await pending;
           if (failed) throw failed;
+          if (prefix) {
+            const {data}=firstBlock(prefix);
+            await put(data,0);
+            wrote=data.length;
+            prefix=undefined;
+          }
           if (wrote && durationAt && Number.isFinite(seconds) && seconds>0) {
             const value=Buffer.alloc(8);
             value.writeDoubleBE(seconds*1000);

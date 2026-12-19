@@ -119,6 +119,18 @@ async function startDocument() {
 
 // Observe Chromium's capture decisions without changing the selected source.
 const capture=require(path.join(root,"windows-recording.cjs"));
+const openMovie=capture.openMovie;
+capture.openMovie=async file=>{
+  const writer=await openMovie(file);
+  const write=writer.write.bind(writer);
+  let seen=0;
+  writer.write=bytes=>{
+    if(seen<4)console.log("WebM opening chunk length",bytes.length);
+    seen+=bytes.length;
+    return write(bytes);
+  };
+  return writer;
+};
 const install=capture.installDisplayCapture;
 capture.installDisplayCapture=(session,desktop,current)=>{
   const observe={

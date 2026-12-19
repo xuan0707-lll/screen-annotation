@@ -63,3 +63,33 @@ test("capture grants bound to current editor, physical display and explicit audi
   assert.equal(check(contents,"media","file://",{mediaType:"video"}),false);
   const switching=get(); state=null; assert.equal(await switching,null);
 });
+test("WebM headers split across recorder callbacks preserve duration, data and order",async t=>{
+  const expected=Buffer.from(firstBlock(stream).data);
+  expected.writeDoubleBE(1250,firstBlock(stream).durationAt);
+  for (const lengths of [[1,1,1,1,3,6,7],[2],[3],[5],[22,1,2],[28]]) {
+    const name=await file(t),writer=await openMovie(name);
+    let index=0;
+    for(const n of lengths) {
+      await writer.write(stream.subarray(index,index+n));
+      index+=n;
+    }
+    await writer.write(stream.subarray(index));
+    assert.equal(await writer.finish(1.25),expected.length);
+    assert.deepEqual(await fs.readFile(name),expected);
+  }
+});
+test("incomplete or invalid split WebM signatures leave no recording on disk",async t=>{
+  const name=await file(t),writer=await openMovie(name);
+  await writer.write(stream.subarray(0,2));
+  assert.throws(()=>writer.write(Buffer.alloc(2)),/WebM/);
+  await assert.rejects(writer.finish(1),/WebM/);
+  await assert.rejects(fs.stat(name),{code:"ENOENT"});
+});
+test("the first chunk is written promptly even on unusual WebM layouts",async t=>{
+  const name=await file(t),writer=await openMovie(name);
+  const data=Buffer.concat([stream.subarray(0,8),Buffer.alloc(65536)]);
+  await writer.write(data);
+  assert.equal((await fs.stat(name)).size,data.length);
+  assert.equal(await writer.finish(1),data.length);
+  assert.deepEqual(await fs.readFile(name),data);
+});

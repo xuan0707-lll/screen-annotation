@@ -94,6 +94,7 @@ jobs:
           if ($proc.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/editor-errors.log" -Tail 20; exit $proc.ExitCode }
 
       - name: Test automatic checks, ZIP download and Explorer selection with the Windows EXE
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         shell: pwsh
         timeout-minutes: 6
         run: |

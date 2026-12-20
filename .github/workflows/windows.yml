@@ -2,7 +2,21 @@ name: Windows x64
 on:
   push:
     branches: [main, 'codex/windows-whisper', 'codex/windows-scroll-drop']
-    paths: ['*.js', '*.cjs', '*.html', '*.css', 'package*.json', 'scripts/**', 'tests/**', 'icons/**', '网页联动/**', '.github/workflows/windows.yml']
+    paths:
+      - '*.js'
+      - '*.cjs'
+      - '*.html'
+      - '*.css'
+      - 'package*.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'icons/**'
+      - '网页联动/**'
+      - 'README*.md'
+      - 'CHANGELOG*.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.github/workflows/windows.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +37,14 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run the shared test suite
         run: npm test
+      - name: Check whether this release includes Windows
+        id: targets
+        shell: pwsh
+        run: |
+          $targets = (Get-Content package.json -Raw | ConvertFrom-Json).releaseTargets
+          if ($targets -contains 'win-x64') { 'windows=true' >> $env:GITHUB_OUTPUT }
       - name: Build offline Whisper and verify Mandarin sample
+        if: steps.targets.outputs.windows == 'true'
         shell: pwsh
         run: |
           ./scripts/prepare-whisper.ps1
@@ -35,6 +56,7 @@ jobs:
           $env:TEST_WHISPER_DIR = (Resolve-Path release/whisper).Path
           node --test tests/windows-transcription.test.cjs
       - name: Verify Windows runtime and build portable package
+        if: steps.targets.outputs.windows == 'true'
         id: package
         shell: pwsh
         run: |
@@ -49,6 +71,7 @@ jobs:
           $archive = (Get-ChildItem release/*-win-x64.zip).FullName
           Expand-Archive $archive -DestinationPath "$env:RUNNER_TEMP/unpacked"
       - name: Check the update controls in the packaged Windows interface
+        if: steps.package.outcome == 'success'
         shell: pwsh
         run: |
           $root = (Get-ChildItem "$env:RUNNER_TEMP/unpacked/*/resources/app" -Directory).FullName
@@ -117,6 +140,7 @@ jobs:
           if (-not (Select-String 'PASS Explorer selected' "$env:RUNNER_TEMP/actual.log" -Quiet)) { throw 'Missing Explorer acceptance result' }
 
       - name: Keep the exact tested portable ZIP for release
+        if: steps.package.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: screen-annotation-windows-x64

@@ -11,9 +11,10 @@ const pkg = require("../package.json");
 const whisper = require("./whisper-lock.json");
 const root = path.resolve(__dirname, "..");
 const runtime = path.resolve(process.env.ELECTRON_WIN_DIST || path.join(root, "node_modules/electron/dist"));
-const title = "Screen-Annotation-v" + pkg.version + "-win-x64";
+const plan = require("./release-files.cjs").packagePlan(root, pkg, "win-x64");
+const {title} = plan;
 const exeName = "Screen-Annotation.exe";
-const out = path.join(root, "release", title + ".zip");
+const out = path.join(root, "release", plan.name);
 const appDir = "resources/app/";
 const read = file => fs.readFileSync(file, "utf8").trim();
 
@@ -173,7 +174,7 @@ function stage(folder) {
   fs.writeFileSync(path.join(folder, exeName), makeExecutable(fs.readFileSync(path.join(runtime, "electron.exe")), ico));
 
   const app = path.join(folder, appDir);
-  for (const file of [...pkg.build.files.filter(f => !f.includes("*")), "icons/TrayTemplate.png", "icons/TrayTemplate@2x.png"]) {
+  for (const file of pkg.build.files) {
     assert(/^[\w@.-]+\.(?:[cm]?js|html|css)$|^icons\/[\w@.-]+\.png$/.test(file), "Unexpected app path: " + file);
     if(file!=="icons/Annotation.png") copy(root, file, appDir + file);
   }
@@ -184,9 +185,7 @@ function stage(folder) {
     "windows-recording.cjs", "windows-editor.js"]) assert(fs.statSync(path.join(app, file)).size > 0, "Missing " + file);
   copyKoffi(app);
   copyWhisper(folder);
-  for (const file of ["LICENSE", "README.md", "README.en.md", "README.de.md", "CHANGELOG.md", "CHANGELOG.en.md",
-    "CHANGELOG.de.md", "屏幕批注使用说明.html", "docs/使用说明.md", "docs/Guide.en.md", "docs/Anleitung.de.md",
-    ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览","批量截图托盘","批量截图预览","长截屏实例"].map(f=>"docs/"+f+".png")]) copy(root, file);
+  for (const file of plan.files) copy(root, file);
 }
 
 async function digest(input) {

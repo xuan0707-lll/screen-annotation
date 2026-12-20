@@ -21,15 +21,15 @@ function assetHost(url) {
   } catch {return false;}
 }
 
-function fileName(version,target) {
-  return "Screen-Annotation-v"+version+"-"+target+".zip";
+function releaseAsset(version,target) {
+  const name="Screen-Annotation-v"+version+"-"+target+".zip";
+  return {name,url:releasesURL+"/download/v"+version+"/"+name};
 }
 
 const maxSize=1024*1024*1024;
 class UpdateError extends Error {}
 function artifact(version,target,asset,summary,fromPage=false) {
-  const name=fileName(version,target);
-  const url=releasesURL+"/download/v"+version+"/"+name;
+  const {name,url}=releaseAsset(version,target);
   if(asset.browser_download_url!==url || !/^sha256:[a-f0-9]{64}$/.test(asset.digest) ||
     asset.state!=="uploaded" || (!fromPage && (!Number.isSafeInteger(asset.size) || asset.size<1 || asset.size>maxSize))) {
     throw new UpdateError("无法验证新版安装包，请稍后重试。");
@@ -72,7 +72,7 @@ async function publishedPage(session,target,signal) {
   }
   for (const {version,summary} of releases.sort((a,b)=>compare(b.version,a.version)).slice(0,10)) {
     const attachments=await readText(session,releasesURL+"/expanded_assets/v"+version,signal);
-    const url=releasesURL+"/download/v"+version+"/"+fileName(version,target);
+    const {url}=releaseAsset(version,target);
     const rows=attachments.match(/<li\b[^>]*>[\s\S]*?<\/li>/g);
     if (!rows) throw Error("Missing release assets");
     const row=rows.find(text=>text.includes('href="'+new URL(url).pathname+'"'));
@@ -93,7 +93,7 @@ async function latest(session,target) {
   const releases=list.filter(r=>r.draft===false && r.prerelease===false && r.tag_name?.startsWith("v") &&
       stable.test(r.tag_name.slice(1))).sort((a,b)=>compare(b.tag_name.slice(1),a.tag_name.slice(1)));
   for(const release of releases) {
-    const version=release.tag_name.slice(1), name=fileName(version,target);
+    const version=release.tag_name.slice(1), {name}=releaseAsset(version,target);
     const asset=release.assets.find(item=>item.name===name);
     if(asset) return artifact(version,target,asset,release.name);
   }
@@ -169,7 +169,7 @@ function createUpdates({platform,arch,current,session,directory,cache,now=Date.n
         if(data.target===target && data.current===current && Number.isSafeInteger(data.checked) &&
           data.checked<=now() && now()-data.checked<day && stable.test(data.version)) {
           const item=artifact(data.version,target,{state:"uploaded",size:data.size,digest:"sha256:"+data.hash,
-            browser_download_url:releasesURL+"/download/v"+data.version+"/"+fileName(data.version,target)},data.summary,data.size==null);
+            browser_download_url:releaseAsset(data.version,target).url},data.summary,data.size==null);
           checked=data.checked;
           set(result(item));
         }
@@ -304,4 +304,4 @@ function createUpdates({platform,arch,current,session,directory,cache,now=Date.n
   return {state,check,poll,download,cancel,reveal,stop:()=>{cancel();return job;}};
 }
 
-module.exports={createUpdates};
+module.exports={createUpdates,releaseAsset};

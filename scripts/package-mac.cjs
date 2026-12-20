@@ -1,5 +1,6 @@
 const path=require("node:path"), fs=require("node:fs"), {execFileSync}=require("node:child_process"),crypto=require("node:crypto");
 const desktop=path.resolve(__dirname,".."), pkg=require("../package.json");
+const plan=require("./release-files.cjs").packagePlan(desktop,pkg,"mac-arm64");
 const asar=require("@electron/asar");
 const runtimeRoot=process.env.ELECTRON_DIST || path.join(desktop,"node_modules/electron/dist");
 const runtime=path.join(runtimeRoot,"Electron.app");
@@ -8,8 +9,7 @@ const installed=execFileSync("plutil",["-extract","CFBundleShortVersionString","
 if(installed!==pkg.devDependencies.electron)throw Error("Electron 版本与锁定的构建版本不符。");
 const name=pkg.build.productName;
 const outputDir=path.join(desktop,"release");
-const title="Screen-Annotation-v"+pkg.version+"-mac-arm64";
-const target=path.join(outputDir,title+".zip");
+const target=path.join(outputDir,plan.name);
 if(fs.existsSync(target))throw Error("该版本安装包已存在，请先核对版本。");
 const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"annotation-zip-"));
 const app=path.join(tmp,name+".app"),resources=path.join(app,"Contents/Resources");
@@ -17,7 +17,7 @@ const run=(bin,...args)=>execFileSync(bin,args,{stdio:"inherit"});
 async function build(){
  run("/usr/bin/ditto",runtime,app);
  const stage=path.join(tmp,"sources");fs.mkdirSync(path.join(stage,"icons"),{recursive:true});
- for(const file of pkg.build.files.filter(f=>!f.includes("*")).concat(["icons/TrayTemplate.png","icons/TrayTemplate@2x.png"])){
+ for(const file of pkg.build.files){
   fs.copyFileSync(path.join(desktop,file),path.join(stage,file));
  }
  const {name:appName,version,main}=pkg;
@@ -52,7 +52,7 @@ async function build(){
  }
  run("codesign","--force","--deep","--sign","-","--timestamp=none",app);
  run("codesign","--verify","--deep","--strict",app);
- const folder=path.join(tmp,title);
+ const folder=path.join(tmp,plan.title);
  fs.mkdirSync(folder);
  fs.renameSync(app,path.join(folder,name+".app"));
  for(const script of ["启用退出后快捷键.command","停用退出后快捷键.command"]){
@@ -60,11 +60,8 @@ async function build(){
    fs.copyFileSync(path.join(desktop,"native",script),dest);
    fs.chmodSync(dest,0o755);
  }
- const guides=["LICENSE","README.md","README.en.md","README.de.md","CHANGELOG.md","CHANGELOG.en.md","CHANGELOG.de.md",
-   "屏幕批注使用说明.html","docs/使用说明.md","docs/Guide.en.md","docs/Anleitung.de.md",
-   ...["主工具条","长图采集中","录屏准备","录制中","托盘","设置","录屏讲解预览","批量截图托盘","批量截图预览","长截屏实例"].map(name=>"docs/"+name+".png")];
  fs.mkdirSync(path.join(folder,"docs"),{recursive:true});
- for(const file of guides)fs.copyFileSync(path.join(desktop,file),path.join(folder,file));
+ for(const file of plan.files)fs.copyFileSync(path.join(desktop,file),path.join(folder,file));
  const ext=path.join(folder,"网页联动");
  fs.mkdirSync(ext);
  for (const file of ["manifest.json","worker.js","page-pause.js"]) {

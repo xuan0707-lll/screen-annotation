@@ -2,7 +2,7 @@ const test = require("node:test"), assert=require("node:assert/strict");
 const {EventEmitter}=require("node:events");
 const {protectEditor,requestStop}=require("../overlay-exit.cjs");
 const fs=require('node:fs'), path=require("node:path");
-function mock(available=true){
+function mock(available=true,escapeKey){
   const w=new EventEmitter(),calls=[];
   w.webContents=new EventEmitter();
   w.isDestroyed=()=>false;
@@ -15,9 +15,10 @@ function mock(available=true){
   w.webContents.send=(...args)=>calls.push(args.join(" "));
   w.setIgnoreMouseEvents=flag=>calls.push("ignore "+flag);
   w.setAlwaysOnTop=flag=>calls.push("top "+flag);
-  const keys={register(name,fn){assert.equal(name,"Control+Shift+Escape");keys.callback=fn;return available},
+  const keys={register(name,fn){keys.name=name;keys.callback=fn;return available},
     unregister(name){calls.push("unregister "+name)}};
-  const guard=protectEditor(w,keys,()=>calls.push("detach"),()=>calls.push("finish"));
+  const guard=protectEditor(w,keys,()=>calls.push("detach"),()=>calls.push("finish"),escapeKey);
+  assert.equal(keys.name,escapeKey??"Control+Shift+Escape");
   w.safety=guard;
   return {w,calls,guard,keys};
 }
@@ -75,7 +76,7 @@ test("a failed release step does not block emergency cleanup",t=>{
 
 // Load the real IPC handlers with inert app/window objects. Never import
 // Electron or load the native addon, and never let app.whenReady run start().
-function mainHarness(helperInstalled=false) {
+function mainHarness(helperInstalled=false,paths=path) {
   const filename=path.resolve(__dirname,"../main.cjs");
   const localRequire=require("node:module").createRequire(filename);
   const {w,calls}=mock();
@@ -88,7 +89,12 @@ function mainHarness(helperInstalled=false) {
   const electron={app,ipcMain,globalShortcut:{},protocol:{registerSchemesAsPrivileged(){}}};
   const context={w,console,setImmediate,setTimeout,clearTimeout,clearInterval,Buffer,
     process:{platform:"darwin",argv:[]},__dirname:path.dirname(filename),
-    require:name=>name==="electron"?electron:(name==="node:fs" && helperInstalled)?{...fs,existsSync:f=>f.endsWith("/shortcut/屏幕批注快捷键")}:localRequire(name)};
+    require(name){
+      if(name==="electron")return electron;
+      if(name==="node:path")return paths;
+      if(name==="node:fs" && helperInstalled)return {...fs,existsSync:f=>f===paths.join(app.getPath("userData"),"shortcut","屏幕批注快捷键")};
+      return localRequire(name);
+    }};
   const run=code=>require("node:vm").runInNewContext(code,context);
   run(fs.readFileSync(filename,"utf8"));
   run("editor=liveOwner=inkOwner=w; tray={hide(){},getNativeWindowHandle(){}}; nativeDrag={setTrayFloating(){},getFrame(){throw Error('hidden capture')}};");
@@ -120,8 +126,12 @@ test("recording stays visible on app change and quit frees the screen first",asy
   assert.equal(calls.at(-1),"record-command stop");
 });
 test("local exit works when the global key is already taken",()=>{
-  for(const combo of [{code:"Escape",control:true,shift:true},{code:"KeyW",meta:true}]){
-    const {w,calls,guard}=mock(false);assert(!guard.registered);
+  for(const [combo,key] of [
+    [{code:"Escape",control:true,shift:true}],
+    [{code:"KeyW",meta:true}],
+    [{code:"F12",control:true,shift:true},"Control+Shift+F12"]
+  ]){
+    const {w,calls,guard}=mock(false,key);assert(!guard.registered);
     w.webContents.emit("before-input-event",{}, {type:"keyDown",code:"Escape"});
     assert.equal(calls.length,0);
     let prevented=false;
@@ -154,8 +164,8 @@ test("a running instance gets exactly one capture, diagnostic launches never cap
   app.emit("second-instance",{},["屏幕批注","--capture"]);
   assert.equal(run("wakes"),1);
 });
-test("a live external shortcut is never registered a second time",()=>{
-  const {run}=mainHarness(true);
+for(const [host,paths] of [["Windows",path.win32],["POSIX",path.posix]])test("a live external shortcut is never registered a second time ("+host+" host)",()=>{
+  const {run}=mainHarness(true,paths);
   run("helperState=()=>({key:'Control+KeyS',requested:'Control+KeyS',error:0})");
   assert.equal(run("registerOpen(settings.openKey)"),true);
   assert.equal(run("shortcut"),"⌃S");

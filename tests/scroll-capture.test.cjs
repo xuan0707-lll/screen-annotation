@@ -440,7 +440,7 @@ test("reused sample buffers preserve the first page, accepted anchor and rejecte
   assert.equal(cap.workspace.changes,undefined);
 });
 
-// SCROLL_BENCH=1 node --test --test-name-pattern="scroll benchmark" tests/scroll-capture.cjs
+// SCROLL_BENCH=1 node --test --test-name-pattern="scroll benchmark" tests/scroll-capture.test.cjs
 // Time only matching or complete updates, excluding the rendering of input frames.
 if (process.env.SCROLL_BENCH === "1") test("scroll benchmark",()=>{
   for (const style of ["text","numbered","noise"]) {

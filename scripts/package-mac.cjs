@@ -1,21 +1,34 @@
 const path=require("node:path"), fs=require("node:fs"), {execFileSync}=require("node:child_process"),crypto=require("node:crypto");
 const desktop=path.resolve(__dirname,".."), pkg=require("../package.json");
-const plan=require("./release-files.cjs").packagePlan(desktop,pkg,"mac-arm64");
+const local=process.argv.includes("--local");
+const {checkUpdate,installedApp,localSigningIdentity}=require("./mac-access.cjs");
+const plan=local ? null : require("./release-files.cjs").packagePlan(desktop,pkg,"mac-arm64");
 const asar=require("@electron/asar");
 const runtimeRoot=process.env.ELECTRON_DIST || path.join(desktop,"node_modules/electron/dist");
 const runtime=path.join(runtimeRoot,"Electron.app");
 if (process.platform!=="darwin" || process.arch!=="arm64") throw Error("请在 Apple 芯片 Mac 上构建");
-const installed=execFileSync("plutil",["-extract","CFBundleShortVersionString","raw","-o","-",path.join(runtime,"Contents/Info.plist")],{encoding:"utf8"}).trim();
+// Keep development signing separate from public distribution. Resolve the
+// current identity before building anything and never fall back to ad hoc.
+const current=local ? installedApp() : null;
+const identity=local ? localSigningIdentity(current) : "-";
+// A local patch can reuse the verified install's pinned Electron runtime
+// when the dev dependency has no dist/. Always replace app code and native tools.
+const reuse=local && !process.env.ELECTRON_DIST && !fs.existsSync(runtime);
+const runtimePlist=reuse
+  ? path.join(current,"Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/Info.plist")
+  : path.join(runtime,"Contents/Info.plist");
+const installed=execFileSync("plutil",["-extract",reuse?"CFBundleVersion":"CFBundleShortVersionString","raw","-o","-",runtimePlist],{encoding:"utf8"}).trim();
 if(installed!==pkg.devDependencies.electron)throw Error("Electron 版本与锁定的构建版本不符。");
 const name=pkg.build.productName;
-const outputDir=path.join(desktop,"release");
-const target=path.join(outputDir,plan.name);
+const outputDir=path.join(desktop,local?"dist":"release");
+const target=path.join(outputDir,local?name+".app":plan.name);
 if(fs.existsSync(target))throw Error("该版本安装包已存在，请先核对版本。");
 const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"annotation-zip-"));
 const app=path.join(tmp,name+".app"),resources=path.join(app,"Contents/Resources");
 const run=(bin,...args)=>execFileSync(bin,args,{stdio:"inherit"});
 async function build(){
- run("/usr/bin/ditto",runtime,app);
+ if(local)run("sh",path.join(desktop,"native/build.sh"));
+ run("/usr/bin/ditto",reuse?current:runtime,app);
  const stage=path.join(tmp,"sources");fs.mkdirSync(path.join(stage,"icons"),{recursive:true});
  for(const file of pkg.build.files){
   fs.copyFileSync(path.join(desktop,file),path.join(stage,file));
@@ -29,7 +42,7 @@ async function build(){
 
  const integrity=crypto.createHash("sha256").update(asar.getRawHeader(output).headerString).digest("hex");
  const mac=path.join(app,"Contents/MacOS");
- fs.renameSync(path.join(mac,"Electron"),path.join(mac,name));
+ if(!reuse)fs.renameSync(path.join(mac,"Electron"),path.join(mac,name));
  for (const f of pkg.build.mac.extraResources)fs.copyFileSync(path.join(desktop,f.from),path.join(resources,f.to));
  fs.copyFileSync(path.join(desktop,pkg.build.mac.icon),path.join(resources,"Annotation.icns"));
  const plist=path.join(app,"Contents/Info.plist");
@@ -50,8 +63,16 @@ async function build(){
   const id=meta.CFBundleIdentifier.replace(/^com\.github\.Electron/i,pkg.build.appId);
   run("plutil","-replace","CFBundleIdentifier","-string",id,file);
  }
- run("codesign","--force","--deep","--sign","-","--timestamp=none",app);
+ run("codesign","--force",...(reuse?[]:["--deep"]),"--sign",identity,"--timestamp=none",app);
  run("codesign","--verify","--deep","--strict",app);
+ if(local){
+   checkUpdate(current,app);
+   fs.mkdirSync(outputDir,{recursive:true});
+   fs.cpSync(app,target,{recursive:true,force:false,errorOnExist:true,verbatimSymlinks:true});
+   checkUpdate(current,target);
+   console.log("本机候选包通过签名核对，尚未安装。",target);
+   return;
+ }
  const folder=path.join(tmp,plan.title);
  fs.mkdirSync(folder);
  fs.renameSync(app,path.join(folder,name+".app"));

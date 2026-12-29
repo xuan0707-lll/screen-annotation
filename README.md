@@ -2,21 +2,23 @@
 
 **简体中文** · [English](README.en.md) · [Deutsch](README.de.md)
 
-[**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip) · [**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip)
+[**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
 
 屏幕批注是一款在 Mac 和 Windows 上指着屏幕给 AI 讲需求的桌面工具。你可以边录屏边圈出要改的地方，让每段讲解都对应到当时的画面。遇到一屏放不下的内容，可以边滚动边批注，保存成一张长图。分散在不同窗口里的截图也能放进同一个浮动托盘，一次拖进 AI 对话框。
 
 [录屏实时批注](#功能一录屏实时批注) · [长截屏实时批注](#功能二长截屏实时批注) · [跨窗口批量截图](#功能三跨窗口批量截图)
 
-**[Mac v0.3.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0)** · 适用于 Apple 芯片 Mac，要求 macOS 26 或更高版本。默认按 **Control + S** 调起。录屏保存为 MP4，支持在本机将讲解转成文字。
+**[Mac v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1)** · 适用于 Apple 芯片 Mac，要求 macOS 26 或更高版本。默认按 **Control + S** 调起。录屏保存为 MP4，支持在本机将讲解转成文字。
 
-**[Windows v0.3.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0)** · 适用于 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。默认按 **Ctrl + S** 调起。录屏保存为 WebM，支持离线转写中文讲解并按标记分段。
+**[Windows v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1)** · 适用于 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。默认按 **Ctrl + S** 调起。录屏保存为 WebM，支持离线转写中文讲解并按标记分段。
 
 点击版本号可查看安装包的 SHA-256 校验值。两版界面均为中文。目前未提供 Intel Mac、Windows ARM、32 位 Windows、Linux、iOS、iPadOS 或 Android 的受支持版本。
 
 [安装和调起](#安装和调起) · [图文使用说明](docs/使用说明.md) · [本地保存与清理](#本地保存与清理) · [版本记录](CHANGELOG.md)
 
-**v0.3.0 新增应用内更新。** 旧版用户请先从上方下载对应的 ZIP，手动升级一次。以后看到托盘齿轮旁的「新版」提示，点进去就能下载，也可以从「设置 → 软件更新」手动检查。
+**v0.3.1** Mac 版和 Windows 版都修复了画框后选中 T 却无法输入文字的问题。选择 T 后，点击截图上要写字的位置即可输入中文，按 Shift + 回车换行，按回车确认。Mac 版修复了反复提示授权、设置窗口无法重新打开的问题。现在可以在应用设置里点「重新检测」查看权限状态。
+
+从 v0.3.0 起，应用运行时默认每天检查一次更新。看到托盘齿轮旁的「新版」后，点进去选择「下载更新」，再手动解压安装。也可以在「设置 → 软件更新」里手动检查。更早的版本请从上方链接下载对应的 ZIP。
 
 ## 功能一：录屏实时批注
 
@@ -148,15 +150,19 @@ Mac 版需要边画边暂停展示内容时，可以从菜单栏选择「打开�
 
 ### Mac
 
-v0.3.0 适用于搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。下载 `Screen-Annotation-v0.3.0-mac-arm64.zip`，解压后把「屏幕批注.app」放进应用程序文件夹，双击打开。解压目录里的「屏幕批注使用说明.html」可离线查看，请与 docs 文件夹放在一起。安装包采用本地签名，未经 Apple 公证，请确认下载来源，也可以从源码构建。
+v0.3.1 适用于搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。下载 `Screen-Annotation-v0.3.1-mac-arm64.zip`，解压后把「屏幕批注.app」放进应用程序文件夹，双击打开。解压目录里的「屏幕批注使用说明.html」可离线查看，请与 docs 文件夹放在一起。安装包采用临时签名（ad hoc），未经 Apple 公证，请确认下载来源，也可以从源码构建。
 
 从 Mac 菜单栏的批注图标进入「设置…」，按提示允许屏幕录制和辅助功能，需要录讲解时再开启麦克风。把指针移到要批注的屏幕，按 **Control + S（⌃S）** 即可调起。
+
+如果屏幕录制权限暂时不可用，按 Control + S，在 macOS 的屏幕选择器中选定一块屏幕，允许本次截图。你可以在这张截图上使用「截全屏」或「截区域」，长截图和录屏仍需在系统设置中允许屏幕录制。
+
+升级后，macOS 可能要求重新授权。如果「屏幕录制」开关已开，重启应用后仍未生效，请在「系统设置 → 隐私与安全性」中找到屏幕录制的权限列表，仅移除失效的「屏幕批注」条目，再添加当前安装位置的「屏幕批注.app」并打开开关。退出并重新打开应用，在应用的「设置…」里点「重新检测」。如果失效的是「辅助功能」，请在「隐私与安全性 → 辅助功能」中按相同步骤处理。
 
 希望退出主程序后也能用这个快捷键，可以先退出应用，再双击解压目录里的「启用退出后快捷键.command」。独立助手会随当前用户登录启动。只安装应用时，调起键在主程序运行期间有效。
 
 ### Windows
 
-升级时先退出旧版。右键下载的 `Screen-Annotation-v0.3.0-win-x64.zip`，选择「全部解压」，在解压出的文件夹内双击 `Screen-Annotation.exe`，请保留同目录下的其他文件。这个便携版没有数字签名，首次打开前请核对发布页的 SHA-256。按 **Ctrl + S** 开始批注。程序运行时，这个全局组合键会占用其他应用的保存键。如果经常用它保存文件，可右键任务栏通知区域的批注图标，在「设置…」里改成其他组合。
+升级时先退出旧版。右键下载的 `Screen-Annotation-v0.3.1-win-x64.zip`，选择「全部解压」，在解压出的文件夹内双击 `Screen-Annotation.exe`，请保留同目录下的其他文件。这个便携版没有数字签名，首次打开前请核对发布页的 SHA-256。按 **Ctrl + S** 开始批注。程序运行时，这个全局组合键会占用其他应用的保存键。如果经常用它保存文件，可右键任务栏通知区域的批注图标，在「设置…」里改成其他组合。
 
 关闭浮动托盘后仍可用快捷键，完全退出程序后需重新启动。遇到操作受阻，可按 **Ctrl + Shift + F12** 紧急收起批注层。详细操作见[Windows 使用指南](docs/使用说明.md#windows-快速上手)。
 
@@ -166,7 +172,7 @@ v0.3.0 适用于搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。�
 把下面这段发给有权在本机安装软件的助手。如果你只想自己安装，直接用页首的 Windows 下载按钮即可。
 
 ```text
-请帮我安装「屏幕批注」Windows 便携版。先检查是不是 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。请从 https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip 下载完整 ZIP，按 https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0 上的 SHA-256 校验后全部解压，保留整个文件夹并从里面启动 Screen-Annotation.exe。无需安装 Node.js 或编译源码。请保留我已有的素材和设置，遇到系统拦截或下载失败时，把具体步骤和原始报错告诉我，不要关闭安全保护或改装其他软件。
+请帮我安装「屏幕批注」Windows 便携版。先检查是不是 Windows 11 x64 或 Windows 10 x64 版本 2004（内部版本 19041）及以上。请从 https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip 下载完整 ZIP，按 https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1 上的 SHA-256 校验后全部解压，保留整个文件夹并从里面启动 Screen-Annotation.exe。无需安装 Node.js 或编译源码。请保留我已有的素材和设置，遇到系统拦截或下载失败时，把具体步骤和原始报错告诉我，不要关闭安全保护或改装其他软件。
 ```
 
 </details>

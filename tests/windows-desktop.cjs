@@ -1,7 +1,7 @@
 "use strict";
 // Only in the disposable GitHub-hosted Windows VM. No user audio, files or
 // images leave the runner. The public ZIP never contains this test harness.
-const {app, BrowserWindow, dialog, screen}=require("electron");
+const {app, BrowserWindow, dialog, screen, nativeImage}=require("electron");
 const path=require("node:path"),fs=require("node:fs");
 const assert=require("node:assert/strict");
 const {setTimeout:delay}=require("node:timers/promises");
@@ -179,6 +179,72 @@ async function until(fn,label,ms=12000) {
   throw Error(label+" timed out "+message);
 }
 function evaluate(script){return view.webContents.executeJavaScript(script,true);}
+async function checkStillText(){
+  // Let Chromium deliver the whole click, including the default mousedown
+  // that used to blur the textarea. All input stays inside this test editor.
+  const dev=view.webContents.debugger;
+  dev.attach("1.3");
+  const send=(name,args)=>dev.sendCommand("Input."+name,args);
+  const mouse=(type,x,y)=>send("dispatchMouseEvent",{type,x,y,button:"left",
+    buttons:type==="mouseReleased"?0:1,clickCount:1});
+  const click=async(x,y)=>{await mouse("mousePressed",x,y);await mouse("mouseReleased",x,y)};
+  async function tool(name){
+    const [x,y]=await evaluate(`(()=>{
+      const b=document.querySelector('[data-shape="${name}"]').getBoundingClientRect();
+      return [b.x+b.width/2,b.y+b.height/2];
+    })()`);
+    await click(x,y);
+    assert.equal(await evaluate(`document.querySelector('[data-shape="${name}"]').getAttribute("aria-pressed")`),"true");
+  }
+  async function key(key,code,windowsVirtualKeyCode,text,modifiers=0){
+    const event={key,code,windowsVirtualKeyCode,modifiers};
+    await send("dispatchKeyEvent",{type:"keyDown",...event,text});
+    await send("dispatchKeyEvent",{type:"keyUp",...event});
+  }
+  try {
+    const [w,h]=await evaluate("[innerWidth,innerHeight]");
+    const x=Math.round(w/2)-150,y=Math.round(h/2)-50;
+    await tool("box");
+    await mouse("mousePressed",x,y);
+    await mouse("mouseMoved",x+300,y+115);
+    await mouse("mouseReleased",x+300,y+115);
+    await until(()=>evaluate("!document.getElementById('undo').disabled"),"still rectangle");
+    await tool("text");
+    await click(x+25,y+20);
+    const field="document.getElementById('comment')";
+    await until(()=>evaluate(`!${field}.hidden && document.activeElement===${field}`),"text focus after mouse release");
+    await send("imeSetComposition",{text:"zhongwen",selectionStart:8,selectionEnd:8});
+    await send("insertText",{text:"中文批注"});
+    await key("2","Digit2",50,"2");
+    assert.equal(await evaluate("document.querySelector('#palette [aria-pressed=true]').dataset.key"),"1",
+      "Typing 2 must not change the pen color");
+    await key("Enter","Enter",13,"\r",8); // Shift+Enter
+    await send("insertText",{text:"第二行"});
+    assert.equal(await evaluate(field+".value"),"中文批注2\n第二行");
+    await key("Enter","Enter",13,"\r");
+    await until(()=>evaluate(field+".hidden && !document.getElementById('save').disabled"),"confirm text without saving prematurely");
+    return {x,y,w,h};
+  } finally {
+    if(dev.isAttached())dev.detach();
+  }
+}
+function verifyStillPNG(file,{x,y,w,h}){
+  const png=nativeImage.createFromPath(file);
+  const {width,height}=png.getSize();
+  const scale=Math.min(w/width,h/height);
+  function redPixels(dx,dy,cw,ch){
+    const pixels=png.crop({x:Math.round((x+dx-(w-width*scale)/2)/scale),
+      y:Math.round((y+dy-(h-height*scale)/2)/scale),
+      width:Math.round(cw/scale),height:Math.round(ch/scale)}).toBitmap();
+    let count=0;
+    for(let i=0;i<pixels.length;i+=4)
+      if(pixels[i+2]>160 && pixels[i+1]<120 && pixels[i]<120)count++; // BGRA
+    return count;
+  }
+  assert(redPixels(5,-3,285,7)>100,"Saved PNG lacks the red rectangle");
+  assert(redPixels(20,20,190,30)>20 && redPixels(20,51,190,30)>20,"Saved PNG lacks two lines of red text");
+  console.log("PASS Windows still: box, text focus, IME, digit, Shift+Enter, Enter and PNG");
+}
 async function run(){
   assert.equal(path.resolve(app.getAppPath()).toLowerCase(),path.resolve(root).toLowerCase(),"Harness and packaged resource roots must match");
   await until(()=>find("tray")?.isVisible(),"tray");
@@ -191,8 +257,10 @@ async function run(){
     await until(()=>evaluate("document.querySelector('#screen').width>300 && !!window.windowsEditor"),"capture");
   }
   await open();
+  const frame=await checkStillText();
   await evaluate("document.getElementById('save').click()");
   await until(()=>fs.readdirSync(dir).some(n=>n.endsWith(".png")) && tray.isVisible() && !find("editor"),"saved still");
+  verifyStillPNG(path.join(dir,fs.readdirSync(dir).find(n=>n.endsWith(".png"))),frame);
   console.log("PNG saved; tray restored");
   const documentApp=await startDocument();
   await open();

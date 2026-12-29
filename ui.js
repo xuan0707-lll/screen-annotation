@@ -646,7 +646,7 @@ function startTray() {
     $("capture-again").title = "继续截图或录屏" + (shortcut ? "  "+shortcut : "");
     $("empty").hidden = items.length > 0 || needsScreenPermission;
     $("tray-warning").hidden = !needsScreenPermission;
-    $("tray-warning").textContent = "点此允许录屏";
+    $("tray-warning").textContent = "重新检测录屏权限";
     if(items.length && message && !needsScreenPermission && !message.startsWith("正在")){
       $("count").textContent=message.includes("占用")?"按键冲突":message.slice(0,5);
     }
@@ -1072,7 +1072,13 @@ function startEditor() {
     const tapCandidate = window.tray.isWindows && live.recording() &&
       !digit && !erasing && shape !== "text" && !live.session.armed();
     if(!erasing||digit)live.session.start(tapCandidate);
-    if (shape === "text" && !live.forceBox() && !digit && !erasing) { beginText(start); return; }
+    if (shape === "text" && !live.forceBox() && !digit && !erasing) {
+      // Suppress the canvas mousedown that would immediately blur the new
+      // textarea. Native strokes arrive without a DOM event.
+      event.preventDefault?.();
+      beginText(start);
+      return;
+    }
     const brush = shape === "mosaic" && live.isRecordingMode() ? "line" : shape;
     gesture = !digit && erasing && !live.acceptingArea() ? {id:event.pointerId, kind:"erase", end:start, before:[...marks]}
       : {id:event.pointerId, kind:(digit || live.forceBox()) ? "box" : brush, color:digit?.value ?? active.value, start, end:start, points:[]};

@@ -2,7 +2,19 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-[**Windows x64 · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip) · [**Mac mit Apple-Chip · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip)
+[**Windows x64 · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+
+## v0.3.1 · Texteingabe auf Bildschirmfotos und Berechtigungen auf dem Mac
+
+Auf dem Mac und unter Windows funktioniert die Texteingabe jetzt auch, nachdem du ein Rechteck gezeichnet hast. Wähle T und klicke auf die gewünschte Stelle im Bildschirmfoto. Du kannst auch chinesische Zeichen eingeben. Mit Umschalt + Eingabetaste beginnst du eine neue Zeile, mit der Eingabetaste bestätigst du den Text.
+
+Auf dem Mac lässt sich das Einstellungsfenster wieder öffnen und die App fragt nicht mehr wiederholt nach Berechtigungen. Mit „重新检测“ (Erneut prüfen) in den App-Einstellungen aktualisierst du den Status.
+
+Ist die Bildschirmaufnahme nicht freigegeben, drücke Control + S und wähle in der Bildschirmauswahl von macOS einen Bildschirm für ein einzelnes Bildschirmfoto. Dafür stehen „截全屏“ (Vollbild) und „截区域“ (Ausschnitt) zur Verfügung. Für Scrollaufnahmen und Videos musst du die Bildschirmaufnahme weiterhin in den Systemeinstellungen erlauben.
+
+Die Mac-App trägt eine Ad-hoc-Signatur und wurde von Apple nicht notarisiert. Nach einem Update kann macOS erneut um Freigabe bitten. Ist die Bildschirmaufnahme bereits erlaubt und funktioniert sie auch nach einem Neustart der App nicht, öffne unter „Systemeinstellungen → Datenschutz & Sicherheit“ die Liste für Bildschirmaufnahmen. Entferne nur den veralteten Eintrag für „屏幕批注“, füge „屏幕批注.app“ vom aktuellen Installationsort hinzu und aktiviere den Schalter. Beende die App, öffne sie erneut und klicke in „设置…“ (Einstellungen) auf „重新检测“ (Erneut prüfen). Fehlt der Zugriff auf die Bedienungshilfen, gehe unter „Datenschutz & Sicherheit → Bedienungshilfen“ genauso vor.
+
+Ab v0.3.0 sucht die laufende App standardmäßig einmal täglich nach Updates. Klicke neben dem Zahnrad in der Ablage auf „新版“ (Neue Version), dann auf „下载更新“ (Update herunterladen). Entpacke und installiere das Update von Hand. Unter „设置 → 软件更新“ (Einstellungen → Softwareupdate) kannst du auch selbst nach Updates suchen. Bei älteren Versionen lädst du die ZIP-Datei oben herunter.
 
 ## v0.3.0 · Updates direkt in der App auf Mac und Windows
 

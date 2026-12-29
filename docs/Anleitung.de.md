@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · [English](Guide.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip) · [**Windows x64 · v0.3.0 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip)
+[**Mac mit Apple-Chip · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**Windows x64 · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
 
 Drücke auf dem Mac **Control + S (⌃S)** oder unter Windows **Strg + S**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
 
@@ -10,7 +10,7 @@ Klicke anschließend auf die kleine schwebende Ablage am Bildschirmrand, um die 
 
 ## Updates auf dem Mac und unter Windows
 
-Lade beim Umstieg von einer älteren Version v0.3.0 einmal über den Link oben herunter und installiere die App von Hand. Klicke künftig in der Ablage auf „新版“ (Neue Version) oder wähle „设置 → 软件更新 → 检查更新“ (Einstellungen → Softwareupdate → Nach Updates suchen). Die laufende App sucht standardmäßig einmal täglich auf GitHub nach stabilen Versionen. Während einer Aufnahme oder Transkription wartet sie mit der automatischen Suche. Dabei liest sie öffentliche Versionsinformationen und überträgt keine Aufnahmen oder Notizen. Zum Abschalten deaktiviere „自动检查更新“ und klicke auf „保存设置“ (Einstellungen speichern).
+Ab v0.3.0 zeigt die Ablage bei einem verfügbaren Update „新版“ (Neue Version) an. Klicke darauf oder wähle „设置 → 软件更新 → 检查更新“ (Einstellungen → Softwareupdate → Nach Updates suchen). Bei älteren Versionen lädst du die ZIP-Datei oben herunter. Nach dem Download musst du das Update bei allen Versionen von Hand entpacken und installieren. Die laufende App sucht standardmäßig einmal täglich auf GitHub nach stabilen Versionen. Während einer Aufnahme oder Transkription wartet sie mit der automatischen Suche. Dabei liest sie öffentliche Versionsinformationen und überträgt keine Aufnahmen oder Notizen. Zum Abschalten deaktiviere „自动检查更新“ und klicke auf „保存设置“ (Einstellungen speichern).
 
 Mit „下载更新“ (Update herunterladen) lädst du die passende ZIP-Datei herunter. Du kannst den Download abbrechen oder erneut starten. Nach der SHA-256-Prüfung markiert „显示文件“ (Datei anzeigen) die Datei im Downloadordner. Für die Suche und den Download brauchst du eine Verbindung zu GitHub. Eine Anmeldung ist nicht erforderlich.
 
@@ -20,13 +20,21 @@ Sichere zuerst vorübergehend gespeicherte Dateien und beende die App. Entpacke 
 
 ### Mac
 
-Für v0.3.0 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket ist lokal signiert und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
+Für v0.3.1 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket trägt eine Ad-hoc-Signatur und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
 
 Mit der Berechtigung „屏幕录制“ (Bildschirmaufnahme) kann die App Bildschirminhalte aufnehmen. „辅助功能“ (Bedienungshilfen) ermöglicht es ihr, beim Aufnehmen zwischen einem Klick und einer Zeichenbewegung zu unterscheiden. Die Berechtigung „麦克风“ (Mikrofon) brauchst du für gesprochene Kommentare. Folge den Anweisungen von macOS und öffne die App erneut. Ob die Freigaben aktiv sind, siehst du oben in den Einstellungen. Das folgende Beispiel zeigt eine mögliche Konfiguration. Die Tonoptionen kannst du anpassen.
 
 <p align="center">
   <a href="设置.png"><img src="设置.png" width="495" alt="Einstellungen für Berechtigungen, Kurzbefehle, Aufnahme und Kommentar sowie Dateien und Ablage"></a>
 </p>
+
+### Wenn die Freigaben nach einem Update nicht mehr funktionieren
+
+Auf dem Mac lässt sich das Einstellungsfenster wieder öffnen und die App fragt nicht mehr wiederholt nach Berechtigungen. Mit „重新检测“ (Erneut prüfen) in den App-Einstellungen aktualisierst du den Status.
+
+Ist die Bildschirmaufnahme nicht freigegeben, drücke Control + S und wähle in der Bildschirmauswahl von macOS einen Bildschirm für ein einzelnes Bildschirmfoto. Dafür stehen „截全屏“ (Vollbild) und „截区域“ (Ausschnitt) zur Verfügung. Für Scrollaufnahmen und Videos musst du die Bildschirmaufnahme weiterhin in den Systemeinstellungen erlauben.
+
+Nach einem Update kann macOS erneut um Freigabe bitten. Ist die Bildschirmaufnahme bereits erlaubt und funktioniert sie auch nach einem Neustart der App nicht, öffne unter „Systemeinstellungen → Datenschutz & Sicherheit“ die Liste für Bildschirmaufnahmen. Entferne nur den veralteten Eintrag für „屏幕批注“, füge „屏幕批注.app“ vom aktuellen Installationsort hinzu und aktiviere den Schalter. Beende die App, öffne sie erneut und klicke in „设置…“ (Einstellungen) auf „重新检测“ (Erneut prüfen). Fehlt der Zugriff auf die Bedienungshilfen, gehe unter „Datenschutz & Sicherheit → Bedienungshilfen“ genauso vor.
 
 ### Mac-Hilfsprogramm für den Kurzbefehl nach dem Beenden
 
@@ -40,10 +48,10 @@ Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die 
 
 Die Windows-Version läuft auf Windows 11 x64 und Windows 10 x64 ab Version 2004 (Build 19041). Um deine Version zu prüfen, drücke **Windows-Taste + R**, gib `winver` ein und bestätige mit der Eingabetaste. Unter „Einstellungen → System → Info“ sollte bei „Systemtyp“ ein 64-Bit-Betriebssystem mit x64-basiertem Prozessor stehen. Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version.
 
-Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.3.0](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
+Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.0-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.1-win-x64.zip
 ```
 
 Beende vor einem Update die bisherige Version. Klicke im Explorer mit der rechten Maustaste auf das neue ZIP-Archiv und wähle **„Alle extrahieren…“**. Öffne im entpackten Ordner **`Screen-Annotation.exe`** per Doppelklick. Belasse die EXE zusammen mit den DLL-Dateien und Unterordnern an ihrem Platz. Für einen schnellen Start kannst du eine Verknüpfung auf dem Desktop anlegen.
@@ -62,7 +70,7 @@ Bewege den Mauszeiger auf den gewünschten Bildschirm und drücke **Control + S*
   <a href="主工具条.png"><img src="主工具条.png" width="840" alt="Werkzeugleiste für den ganzen Bildschirm, einen Ausschnitt, eine Scrollaufnahme oder ein Video"></a>
 </p>
 
-Du kannst direkt auf dem ganzen Bildschirmfoto zeichnen. Brauchst du nur einen Teil, klicke auf „截区域“ (Ausschnitt), ziehe ein Rechteck auf und klicke auf „确认选区“ (Auswahl bestätigen). Wähle in der Leiste Stift, Rechteck, Ellipse oder Pfeil und anschließend die Farbe. Ziehe mit gedrückter linker Maustaste. Für Text wählst du das Textwerkzeug und klickst an die gewünschte Stelle. Mit der Eingabetaste bestätigst du den Text, mit Shift + Eingabetaste fügst du eine neue Zeile ein. Private Bereiche des Bildschirmfotos kannst du vor dem Teilen mit dem Mosaikwerkzeug verpixeln.
+Du kannst direkt auf dem ganzen Bildschirmfoto zeichnen. Brauchst du nur einen Teil, klicke auf „截区域“ (Ausschnitt), ziehe ein Rechteck auf und klicke auf „确认选区“ (Auswahl bestätigen). Wähle in der Leiste Stift, Rechteck, Ellipse oder Pfeil und anschließend die Farbe. Ziehe mit gedrückter linker Maustaste. Für Text wählst du T und klickst an die gewünschte Stelle. Hier kannst du auch chinesische Zeichen eingeben. Mit der Eingabetaste bestätigst du den Text, mit Shift + Eingabetaste fügst du eine neue Zeile ein. Private Bereiche des Bildschirmfotos kannst du vor dem Teilen mit dem Mosaikwerkzeug verpixeln.
 
 Du kannst einen Schritt rückgängig machen oder mit dem Radiergummi einzelne Striche entfernen. Mit „完成“ (Fertig) legst du das Bild in der schwebenden Ablage ab. Wechsle bei Bedarf zu einem anderen Fenster und drücke die Tastenkombination erneut, um weitere Bilder hinzuzufügen. Um nur ein Bild zu verwenden, öffne es in der Ablage und wähle „复制图片“ (Bild kopieren).
 

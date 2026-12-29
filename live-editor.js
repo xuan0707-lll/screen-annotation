@@ -563,6 +563,10 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
 
   async function switchMode(next) {
     if (changing || recording || next === mode || stopPending) return;
+    if (hotkeys.pickedStill && (next === "long" || next === "record")) {
+      showMessage("本次只允许截图。请退出批注，在设置中允许屏幕录制后再用长截图或录屏。");
+      return;
+    }
     changing = true;
     commitText();
     setControls();
@@ -640,7 +644,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   }
 
   function cycle() {
-    const modes = ["still", "region", "long", "record"];
+    const modes = hotkeys.pickedStill ? ["still", "region"] : ["still", "region", "long", "record"];
     void switchMode(modes[(modes.indexOf(mode) + 1) % modes.length]);
   }
 

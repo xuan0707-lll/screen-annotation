@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · **English** · [Deutsch](Anleitung.de.md)
 
-[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip)
+[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
 
 Press **Control + S (⌃S)** on Mac or **Ctrl + S** on Windows to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
 
@@ -10,7 +10,7 @@ When you finish, click an item in the floating tray to preview it. For older fil
 
 ## Updating on Mac and Windows
 
-To upgrade from an earlier version, use the download above and install v0.3.0 manually once. For future updates, click 新版 (New version) in the floating tray or go to 设置 → 软件更新 → 检查更新 (Settings → Software update → Check for updates). While running, the app checks GitHub for stable releases once a day by default. It defers automatic checks during capture, recording and transcription. The update check reads public release information and sends no captures, recordings or notes. To turn it off, disable 自动检查更新 and click 保存设置 (Save settings).
+Starting with v0.3.0, click 新版 (New version) in the floating tray when an update is available, or go to 设置 → 软件更新 → 检查更新 (Settings → Software update → Check for updates). For earlier versions, use the download above. All versions require you to unzip and install the update manually. While running, the app checks GitHub for stable releases once a day by default. It defers automatic checks during capture, recording and transcription. The update check reads public release information and sends no captures, recordings or notes. To turn it off, disable 自动检查更新 and click 保存设置 (Save settings).
 
 Click 下载更新 (Download update) to get the ZIP for your system. You can cancel or retry a download. Once the SHA-256 check succeeds, 显示文件 (Show file) selects the ZIP in your system Downloads folder. Checking and downloading require access to GitHub. No account is needed.
 
@@ -20,13 +20,21 @@ Save any temporary items and quit the app before installing. On Mac, unzip the a
 
 ### Mac
 
-Version 0.3.0 requires a Mac with Apple silicon running macOS 26 or later. The package is signed locally and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
+Version 0.3.1 requires a Mac with Apple silicon running macOS 26 or later. The package has an ad hoc signature and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
 
 屏幕录制 (Screen Recording) lets the app capture the display. 辅助功能 (Accessibility) allows it to distinguish clicks from drawing gestures during scrolling capture and recording. Allow 麦克风 (Microphone) access when you want to record your voice. Follow the macOS prompts, reopen the app and check the status at the top of Settings. The screenshot shows one possible setup. Adjust the audio switches to suit your needs.
 
 <p align="center">
   <a href="设置.png"><img src="设置.png" width="495" alt="The Settings window showing permissions, shortcuts, recording and narration, and file and tray options"></a>
 </p>
+
+### If permissions stop working after an update
+
+On Mac, this release fixes repeated permission prompts and a problem that prevented Settings from reopening. Click 重新检测 (Check again) in the app’s Settings to refresh the permission status.
+
+If Screen Recording access is unavailable, press Control + S and choose a display in the macOS screen picker to allow a single screenshot. You can use 截全屏 (Full screen) or 截区域 (Capture area) on that image. Scrolling captures and video recordings still require Screen Recording access in System Settings.
+
+macOS may ask you to grant access again after an update. If Screen Recording is already on but still fails after relaunching the app, open System Settings → Privacy & Security → Screen & System Audio Recording. Remove only the stale 屏幕批注 entry, add 屏幕批注.app from its current install location and switch it on. Quit and reopen the app, then click 重新检测 (Check again) in 设置… (Settings). If Accessibility access fails, follow the same steps under Privacy & Security → Accessibility.
 
 ### Mac shortcut after quitting
 
@@ -40,10 +48,10 @@ When upgrading from the first release, save any files you want to keep and quit 
 
 Use Windows 10 x64 version 2004 (build 19041) or later, or Windows 11 x64. To check the version and build, press **Win + R**, enter `winver` and press Enter. In Settings → System → About, check that System type lists an x64-based processor and 64-bit Windows.
 
-Download `Screen-Annotation-v0.3.0-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.3.0 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.0). If the values differ, discard the download.
+Download `Screen-Annotation-v0.3.1-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.3.1 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1). If the values differ, discard the download.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.0-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.1-win-x64.zip
 ```
 
 If you are upgrading, quit the old version first. In File Explorer, right-click the new ZIP and choose **Extract All**. Inside the extracted folder, double-click **`Screen-Annotation.exe`**. Keep the executable, DLLs and resources together. To launch it from your desktop, create a shortcut to the executable.
@@ -66,7 +74,7 @@ Move the pointer to the display you want to capture and press **Control + S** on
   <a href="主工具条.png"><img src="主工具条.png" width="840" alt="The toolbar offers full-screen capture, area capture, scrolling screenshots and screen recording"></a>
 </p>
 
-Draw directly on the image to keep the whole display. To capture a smaller area, click 截区域 (Capture area), drag a rectangle and click 确认选区 (Confirm selection). Choose the pen, rectangle, ellipse or arrow tool, pick a color and drag with the left mouse button. To add text, choose the text tool and click where you want to type. Press Enter (Return on Mac) to confirm or hold Shift as you press it for a new line. You can use the mosaic tool to obscure private details before sharing.
+Draw directly on the image to keep the whole display. To capture a smaller area, click 截区域 (Capture area), drag a rectangle and click 确认选区 (Confirm selection). Choose the pen, rectangle, ellipse or arrow tool, pick a color and drag with the left mouse button. To add text, select T and click where you want to type. You can also enter Chinese text here. Press Enter (Return on Mac) to confirm or hold Shift as you press it for a new line. You can use the mosaic tool to obscure private details before sharing.
 
 Undo a mistake or use the eraser to remove part of a stroke. Click 完成 (Done) to add the screenshot to the tray. Switch windows and press your capture shortcut again to collect more images. To use one image on its own, open it in the tray and choose 复制图片 (Copy image).
 

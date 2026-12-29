@@ -101,6 +101,30 @@ function fixture(beginLive=async()=>{}){
   return {get,logs,canvas,pointer,key,roll,begin,poll,shapes,modes,document};
 }
 
+test("Still screenshot: clicking with the text tool keeps focus until the annotation is confirmed",()=>{
+  const {canvas,get,shapes,key,pointer}=fixture();
+  const input=get("comment");
+  shapes.find(b=>b.dataset.shape==="box").onclick();
+  pointer("down",40,60);pointer("up",360,240);
+  shapes.find(b=>b.dataset.shape==="text").onclick();
+  let focused=false, prevented=false;
+  input.focus=()=>{focused=true};
+  input.blur=()=>{if(focused){focused=false;input.onblur()}};
+  canvas.onpointerdown({clientX:80,clientY:100,pointerId:8,button:0,preventDefault(){prevented=true}});
+  // Chromium follows pointerdown with a mousedown that blurs the new textarea.
+  if(!prevented)input.blur();
+  pointer("up",80,100);
+  assert.ok(focused && !input.hidden,"the text field must survive the full click");
+  input.value="中文批注 123";
+  input.oninput();
+  key("Enter",false,{target:input,isComposing:true});
+  assert.ok(focused && !input.hidden);
+  key("Enter",false,{target:input});
+  assert.ok(!focused && input.hidden);
+  get("undo").onclick();
+  assert.equal(get("undo").disabled,false,"undoing the text leaves the original rectangle");
+});
+
 test("Windows recording distinguishes clicks, canceled drags and numbered strokes without native input taps",async()=>{
   const {canvas,logs,get,begin,key,pointer,roll,shapes}=fixture();
   const alpha=()=>canvas.getContext("2d").getImageData(10,10,1,1).data[3];

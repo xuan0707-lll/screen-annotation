@@ -424,6 +424,9 @@ input[type=checkbox]:checked::before { transform:translateX(13px); }
 
 #empty.has-status,.thumbnail.is-video span.pending {font-size:12px; white-space:nowrap; font-weight:500}
 .access-list {display:flex;gap:6px}
+#access-help summary {cursor:pointer;color:var(--accent)}
+#access-help p {margin:5px 0;line-height:1.55}
+#access-help button {padding:3px 8px;font-size:12px}
 .access-list button {flex:1; padding:6px 2px; font-size:12px; color:var(--accent)}
 .access-list button:disabled {opacity:1; color:light-dark(#197142,#83deab);background:transparent;border-color:var(--edge)}
 #access {margin-bottom:14px}

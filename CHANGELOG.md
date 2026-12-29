@@ -2,7 +2,19 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
-[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip)
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+
+## v0.3.1 · 截图文字输入与 Mac 权限修复
+
+Mac 版和 Windows 版都修复了画框后选中 T 却无法输入文字的问题。选择 T 后，点击截图上要写字的位置即可输入中文，按 Shift + 回车换行，按回车确认。
+
+Mac 版修复了反复提示授权、设置窗口无法重新打开的问题。现在可以在应用设置里点「重新检测」查看权限状态。
+
+如果屏幕录制权限暂时不可用，按 Control + S，在 macOS 的屏幕选择器中选定一块屏幕，允许本次截图。你可以在这张截图上使用「截全屏」或「截区域」，长截图和录屏仍需在系统设置中允许屏幕录制。
+
+Mac 版采用临时签名（ad hoc），未经 Apple 公证。升级后，macOS 可能要求重新授权。如果「屏幕录制」开关已开，重启应用后仍未生效，请在「系统设置 → 隐私与安全性」中找到屏幕录制的权限列表，仅移除失效的「屏幕批注」条目，再添加当前安装位置的「屏幕批注.app」并打开开关。退出并重新打开应用，在应用的「设置…」里点「重新检测」。如果失效的是「辅助功能」，请在「隐私与安全性 → 辅助功能」中按相同步骤处理。
+
+从 v0.3.0 起，应用运行时默认每天检查一次更新。看到托盘齿轮旁的「新版」后，点进去选择「下载更新」，再手动解压安装。也可以在「设置 → 软件更新」里手动检查。更早的版本请从上方链接下载对应的 ZIP。
 
 ## v0.3.0 · Mac 和 Windows 支持应用内更新
 

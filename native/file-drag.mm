@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #include <node_api.h>
 #include <cstring>
+#include "screenshot-picker.inc"
 
 @interface AnnotationFileDrag : NSObject <NSDraggingSource>
 @property(nonatomic) napi_threadsafe_function completion;
@@ -213,6 +214,10 @@ NAPI_MODULE_INIT() {
     napi_set_named_property(env, exports, "hasScreenAccess", function);
     napi_create_function(env, "requestScreenAccess", NAPI_AUTO_LENGTH, RequestScreenAccess, nullptr, &function);
     napi_set_named_property(env, exports, "requestScreenAccess", function);
+    napi_create_function(env, "pickScreenshot", NAPI_AUTO_LENGTH, PickScreenshot, nullptr, &function);
+    napi_set_named_property(env, exports, "pickScreenshot", function);
+    napi_create_function(env, "cancelPickScreenshot", NAPI_AUTO_LENGTH, CancelPickScreenshot, nullptr, &function);
+    napi_set_named_property(env, exports, "cancelPickScreenshot", function);
     napi_create_function(env, "setTrayFloating", NAPI_AUTO_LENGTH, SetTrayFloating, nullptr, &function);
     napi_set_named_property(env, exports, "setTrayFloating", function);
     napi_create_function(env, "trayState", NAPI_AUTO_LENGTH, TrayState, nullptr, &function);

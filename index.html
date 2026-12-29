@@ -35,7 +35,7 @@
   <div id="stack" aria-label="最近的批注素材"></div>
   <span id="win-tray-notice" role="status" hidden></span>
   <button id="empty" aria-label="开始截图批注" title="开始截图批注"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg></button>
-  <button id="tray-warning" title="在系统设置中允许这个版本录制屏幕" hidden></button>
+  <button id="tray-warning" title="重新检测屏幕录制权限，未生效时查看屏幕批注设置" hidden></button>
   <section id="preview" aria-label="素材预览" hidden>
     <div id="image-viewport" tabindex="0" aria-label="图片查看区域"><img id="full-image" alt="" draggable="false"></div>
     <video id="full-video" controls playsinline hidden></video>
@@ -189,8 +189,15 @@
         <button data-access="screen" data-name="屏幕录制"></button>
         <button data-access="ink" data-name="辅助功能"></button>
         <button data-access="mic" data-name="麦克风"></button>
+        <button id="recheck-access" type="button">重新检测</button>
       </div>
       <p class="setting-note">辅助功能用于区分单击和拖画，麦克风只在录制讲解时使用。</p>
+      <p class="setting-note" id="pick-hint" hidden>普通截图可以先用系统选择器选一块屏幕。长截图和录屏需要允许屏幕录制。</p>
+      <details id="access-help" class="setting-note" hidden>
+        <summary>更新后，系统开关已打开但权限仍未生效？</summary>
+        <p>先保存临时素材，退出并重新打开屏幕批注。如果重新检测后仍未生效，在「系统设置 → 隐私与安全性」中进入对应的录屏或辅助功能列表，仅移除失效的「屏幕批注」。用 ＋ 添加正在使用的应用并打开开关，再重启应用。</p>
+        <button id="reveal-app" type="button" hidden>在访达中显示当前应用</button>
+      </details>
     </div>
     <div class="settings-heading">
       <h2>快捷键</h2>

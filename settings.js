@@ -91,7 +91,8 @@ function startSettings() {
       : !transcribe ? "成片会保留讲解声音，不会自动生成文字。"
       : get("transcript-mode").value === "organized" ? "按标记分段后在本机整理，模型不可用时保留转写原文。" : "只转写麦克风讲解，每个标记开始一段。录完点托盘里的视频可改文字。";
   }
-  async function refreshAccess(){
+  let lastScreenAccess;
+  async function refreshAccess(report=false){
     const area=get("access");
     if(!settings || settings.fromEditor || !window.tray.isMac){area.hidden=true;return;}
     try{
@@ -99,20 +100,33 @@ function startSettings() {
       if(!access)return;
       if (access.openKeyMode) showLaunchMode(access.openKeyMode,access.openKey);
       area.hidden=false;
+      get("pick-hint").hidden=access.screen || !access.canPick;
+      get("access-help").hidden=access.screen && access.ink;
+      get("reveal-app").hidden=!access.canReveal;
       for(const button of area.querySelectorAll("[data-access]")){
         const k=button.dataset.access,granted=access[k];
         button.disabled=granted;
-        button.textContent=button.dataset.name+(granted?" ✓":" · 去允许");
+        const action=k==="screen" && access.screenRequested ? "设置" : "去允许";
+        button.textContent=button.dataset.name+(granted?" ✓":" · "+action);
       }
-    }catch{area.hidden=true;}
+      if(report || (lastScreenAccess!==undefined && lastScreenAccess!==access.screen))
+        announce(access.screen ? "已检测到录屏权限，可以截图。" :
+        (access.canPick ? "尚无录屏权限，普通截图可用系统选择器。" : "录屏权限尚未生效，请查看上方的权限说明。"),!access.screen);
+      lastScreenAccess=access.screen;
+    }catch{
+      area.hidden=false;
+      announce("权限检测未完成，请稍后重新检测。",true);
+    }
   }
+  get("recheck-access").onclick=()=>refreshAccess(true);
+  get("reveal-app").onclick=()=>window.tray.accessRequest("reveal-app").catch(()=>announce("无法定位当前应用。",true));
   get("access").onclick=async e=>{
     const key=e.target.dataset.access;
     if(!key)return;
-    try {await window.tray.accessRequest(key);await refreshAccess();}
+    try {await window.tray.accessRequest(key);await refreshAccess(key==="screen");}
     catch{announce("请在系统设置的隐私与安全性中选择屏幕批注。",true);}
   };
-  addEventListener("focus",refreshAccess);
+  addEventListener("focus",()=>refreshAccess());
   function display() {
     showLaunchMode(settings.openKeyMode,settings.openKey);
     if (!get("settings-version").textContent) get("settings-version").textContent="屏幕批注 v"+settings.version;
@@ -230,7 +244,7 @@ function startSettings() {
     } else if (phase==="ready") {
       const before=settings?.autoClean ? "先保存托盘里的临时素材。" : "";
       detail=before+"退出屏幕批注并解压 ZIP 后，"+(windows ? "打开文件夹里的 Screen-Annotation.exe。"
-        : "将新版拖到原安装位置并替换。");
+        : "将新版拖到原安装位置并替换。更新后 macOS 可能要求重新授权，普通截图可先用系统选择器。");
     }
     get("update-info").hidden=!detail;
     get("update-detail").textContent=detail;

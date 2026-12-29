@@ -64,6 +64,7 @@ let tray, editor, output, helpWindow, helpReady;
 let helpWanted = false;
 let files = [];
 let capturing = false;
+let pickingScreenshot = false;
 let shortcut = "";
 let pinned = false;
 let previewing = false;
@@ -71,6 +72,7 @@ let compactBounds;
 let dragging = false;
 let nativeDrag;
 let captureRequested = false;
+let settingsRequested = false;
 let readyForCapture = false;
 // Explicit, one-shot acceptance mode. Normal launches have no expiry.
 let shortCheck = process.argv.includes("--short-check");
@@ -503,7 +505,7 @@ function suspendIfBackground(overlay) {
   });
 }
 
-async function openEditor(display, snapshot) {
+async function openEditor(display, snapshot, pickedStill=false) {
   const {bounds} = display;
   let overlay;
   try {
@@ -513,6 +515,7 @@ async function openEditor(display, snapshot) {
       backgroundColor:isMac||isWindows ? "#00000000" : "#16191f"
     });
     if(isWindows){overlay.setContentProtection(true);overlay.setBounds(bounds);}
+    overlay.pickedStill = pickedStill;
     editor = overlay;
     editorDisplay = display;
     overlay.on("closed", () => {
@@ -577,7 +580,7 @@ async function openEditor(display, snapshot) {
       bottom:bounds.y + bounds.height - workArea.y - workArea.height,
       right:bounds.x + bounds.width - workArea.x - workArea.width
     });
-    overlay.webContents.send("editor-settings", settings);
+    overlay.webContents.send("editor-settings", {...settings, pickedStill});
     refresh("");
     if (overlay.isDestroyed() || overlay.safety.detached || quitRequested) return;
     if(isWindows && !overlay.safety.registered)throw Error("紧急收起键 Ctrl + Shift + F12 被占用，请先关闭冲突的程序。");
@@ -597,6 +600,49 @@ function hasScreenAccess() {
   return !isMac || (nativeDrag?.hasScreenAccess?.() ?? (systemPreferences.getMediaAccessStatus("screen") === "granted"));
 }
 
+// A permission change must unlock the tray without taking a screenshot,
+// requesting access, or sending the user back to System Settings.
+function recheckScreenAccess() {
+  if (!hasScreenAccess()) return false;
+  requestedScreenPermission = false;
+  if (needsScreenPermission) {
+    needsScreenPermission = false;
+    refresh(status === screenPermissionMessage ? "" : status);
+  }
+  return true;
+}
+
+// A single screenshot from the system picker never grants permission to
+// start a stream. Use the chosen display, even when the mouse is elsewhere.
+async function pickStill() {
+  if (liveOwner || recordingFile || editor) throw Error("请先结束当前批注或录屏。");
+  let choice, settled = false;
+  try {
+    choice = await withDeadline(new Promise((resolve, reject) => {
+      pickingScreenshot = nativeDrag.pickScreenshot((error, png, displayID) => {
+        settled = true;
+        if (error) reject(Error("本次截图失败，请重试或在设置中检查录屏权限。"));
+        else resolve(png ? {png,displayID} : null);
+      });
+      if (!pickingScreenshot) reject(Error("无法打开选屏窗口，请稍后重试。"));
+    }), 90000, "选屏已超时，点此重试。");
+  } finally {
+    if (pickingScreenshot && !settled) nativeDrag.cancelPickScreenshot();
+    pickingScreenshot = false;
+  }
+  if (quitRequested) return;
+  if (!choice) {
+    refresh("");
+    revealTray();
+    return;
+  }
+  const display = screen.getAllDisplays().find(d => d.id === choice.displayID);
+  if (!display) throw Error("所选屏幕已断开，请重新选择。");
+  const image = nativeImage.createFromBuffer(choice.png);
+  if (image.isEmpty()) throw Error("无法读取本次截图，请重试。");
+  await openEditor(display, image.toDataURL(), true);
+}
+
 async function capture() {
   if (capturing || quitRequested) return;
   if (editor && !editor.isDestroyed()) {
@@ -614,6 +660,7 @@ async function capture() {
     return;
   }
   capturing = true;
+  let usingPicker = false;
   try {
     refresh("正在读屏…");
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
@@ -624,6 +671,13 @@ async function capture() {
     }
     if (screen.getDisplayMatching(tray.getBounds()).id !== display.id) tray.setBounds(trayBounds(display));
     hideTray();
+    if (isMac && nativeDrag?.pickScreenshot && !hasScreenAccess()) {
+      usingPicker = true;
+      needsScreenPermission = false;
+      await new Promise(resolve => setTimeout(resolve, 150));
+      if (!quitRequested) await pickStill();
+      return;
+    }
     if (!hasScreenAccess() && nativeDrag?.requestScreenAccess) {
       // Only an explicit capture initiates consent. Repeated hotkeys must not
       // stack a second application dialog on top of the system's prompt.
@@ -650,7 +704,8 @@ async function capture() {
     requestedScreenPermission = false;
     if (!quitRequested) await openEditor(display, source.thumbnail.toDataURL());
   } catch (error) {
-    needsScreenPermission = !hasScreenAccess();
+    if (quitRequested) return;
+    needsScreenPermission = !usingPicker && !hasScreenAccess();
     refresh(needsScreenPermission ? screenPermissionMessage : error.message);
     if (!tray?.isDestroyed()) revealTray();
   } finally {
@@ -680,7 +735,7 @@ async function openScreenSettings() {
   }
 }
 ipcMain.on("open-screen-settings", event => {
-  if (event.sender === tray?.webContents && needsScreenPermission) void openScreenSettings();
+  if (event.sender === tray?.webContents && needsScreenPermission && !recheckScreenAccess()) void showSettings();
 });
 ipcMain.on("cancel", event => { if (event.sender === editor?.webContents) editor.close(); });
 
@@ -741,7 +796,7 @@ function storeSettings(patch,notifyEditor=true) {
       shortcut = ownsOpenKey(settings.openKey) ? displayKey(settings.openKey) : "";
       createAppMenu();
     }
-    if(notifyEditor)editor?.webContents.send("editor-settings", settings);
+    if(notifyEditor)editor?.webContents.send("editor-settings", {...settings,pickedStill:editor.pickedStill});
     refresh();
     return true;
   });
@@ -750,21 +805,34 @@ function storeSettings(patch,notifyEditor=true) {
 }
 
 async function showSettings(scrollToUpdate=false) {
+  if (settingsWindow && !settingsWindow.isDestroyed() && settingsWindow.webContents.isCrashed()) settingsWindow.destroy();
   if (settingsWindow && !settingsWindow.isDestroyed()) {
+    if (settingsWindow.isMinimized()) settingsWindow.restore();
+    if (editor?.safety?.suspended && settingsWindow.getParentWindow()) {
+      settingsWindow.setParentWindow(null);
+      settingsWindow.setAlwaysOnTop(false);
+    }
+    settingsWindow.show();
     if(scrollToUpdate) settingsWindow.webContents.send("update-focus");
     settingsWindow.focus();
     return;
   }
-  const window = windowFor({...(editor?{parent:editor,alwaysOnTop:true}:{}),width:495, height:Math.min(770,screen.getPrimaryDisplay().workArea.height-34), title:"屏幕批注设置", resizable:false,
+  const parent = editor?.safety?.suspended ? null : editor;
+  const window = windowFor({...(parent?{parent,alwaysOnTop:true}:{}),width:495, height:Math.min(770,screen.getPrimaryDisplay().workArea.height-34), title:"屏幕批注设置", resizable:false,
     backgroundColor:"#fafafb"});
   settingsWindow = window;
   window.on("blur", () => { if (editor) suspendIfBackground(editor); });
   window.on("closed", () => { if (settingsWindow === window) settingsWindow = null; });
   try {
-    await window.loadFile("index.html", {query:{kind:"settings"}});
-    if(editor && isMac)window.setAlwaysOnTop(true,"pop-up-menu");
+    await withDeadline(window.loadFile("index.html", {query:{kind:"settings"}}),5000,"设置窗口加载超时，请重新打开。");
+    if (window.isDestroyed()) return;
+    if(parent && isMac)window.setAlwaysOnTop(true,"pop-up-menu");
     window.show();
-  } catch (error) { window.close(); dialog.showErrorBox("无法打开设置", error.message); }
+  } catch (error) {
+    if (window.isDestroyed()) return;
+    window.destroy();
+    dialog.showErrorBox("无法打开设置", error.message);
+  }
 }
 
 ipcMain.on("settings-open", event => { if ([tray?.webContents, editor?.webContents].includes(event.sender)) void showSettings(!!updateBadge()); });
@@ -807,8 +875,7 @@ ipcMain.handle("live-scroll-status", event =>
   event.sender === liveOwner?.webContents && Boolean((winInput||nativeDrag)?.hasScrollAccess()));
 async function showInkAccess() {
   if(!isMac)return !!winInput;
-  const before=nativeDrag?.hasScrollAccess();
-  if(!before && nativeDrag?.requestScrollAccess())return true;
+  if(nativeDrag?.hasScrollAccess() || nativeDrag?.requestScrollAccess())return true;
   await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility");
   return false;
 }
@@ -825,17 +892,30 @@ ipcMain.handle("live-scroll-permission", async event => {
 });
 ipcMain.handle("access-status",event=>{
   if(event.sender!==settingsWindow?.webContents)return null;
-  return {screen:hasScreenAccess(),ink:!!nativeDrag?.hasScrollAccess(),mic:systemPreferences.getMediaAccessStatus("microphone")==="granted",
+  return {screen:recheckScreenAccess(),screenRequested:requestedScreenPermission,
+    canPick:!!nativeDrag?.pickScreenshot,canReveal:!!app.isPackaged,
+    ink:!!nativeDrag?.hasScrollAccess(),mic:systemPreferences.getMediaAccessStatus("microphone")==="granted",
     openKeyMode:openKeyMode(),openKey:settings.openKey};
 });
 ipcMain.handle("access-request",async(event,kind)=>{
-  if(!isMac || event.sender!==settingsWindow?.webContents || recordingFile || editor)return false;
+  if(!isMac || event.sender!==settingsWindow?.webContents || recordingFile || editor || capturing)return false;
+  if(kind==="reveal-app" && app.isPackaged){
+    shell.showItemInFolder(path.resolve(app.getPath("exe"),"../../.."));
+    return true;
+  }
   if(kind==="ink") return showInkAccess();
   if(kind==="screen"){
-    if(!hasScreenAccess() && !requestedScreenPermission){requestedScreenPermission=true;return nativeDrag?.requestScreenAccess();}
+    if(recheckScreenAccess())return true;
+    if(!requestedScreenPermission && nativeDrag?.requestScreenAccess){
+      requestedScreenPermission=true;
+      nativeDrag.requestScreenAccess();
+      return recheckScreenAccess();
+    }
     await openScreenSettings();
   } else if(kind==="mic"){
-    if(systemPreferences.getMediaAccessStatus("microphone")==="not-determined")return systemPreferences.askForMediaAccess("microphone");
+    const state=systemPreferences.getMediaAccessStatus("microphone");
+    if(state==="granted")return true;
+    if(state==="not-determined")return systemPreferences.askForMediaAccess("microphone");
     await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone");
   }
   return false;
@@ -873,6 +953,7 @@ function endLive(window) {
 
 ipcMain.handle("live-start", async event => {
   if (event.sender !== editor?.webContents || (!isWindows && !nativeDrag?.startCapture)) throw new Error("实时采集组件未加载。");
+  if (editor.pickedStill) throw Error("本次只允许截图。长截图和录屏需要屏幕录制权限。");
   if (liveOwner === editor) return;
   const window = editor;
   if(isWindows && !winInput) throw Error("Windows 输入组件未能加载，请重新完整解压安装包。");
@@ -1704,6 +1785,7 @@ async function start() {
     });
     app.on("activate", () => {
       retryOpenBinding();
+      if (needsScreenPermission) recheckScreenAccess();
       if (!captureRequested && (!editor || editor.safety?.suspended)) showTray();
     });
   } else {
@@ -1714,9 +1796,13 @@ async function start() {
   if(checkRequested || process.argv.includes("--check-shortcut")){
     checkRequested=false;
     await reportShortcut("cold");
-    if(!captureRequested && !process.argv.includes("--capture"))return;
+    if(!captureRequested && !process.argv.includes("--capture") && !settingsRequested && !process.argv.includes("--show-settings"))return;
   }
-  if (process.argv.includes("--show-settings")) {void showSettings(); return;}
+  if (settingsRequested || process.argv.includes("--show-settings")) {
+    captureRequested = settingsRequested = false;
+    void showSettings();
+    return;
+  }
   if (captureRequested || process.argv.includes("--capture")) {
     captureRequested = false;
     void capture();
@@ -1742,7 +1828,11 @@ function secondLaunch(_event,args){
   }
   if(args.includes("--short-check"))shortCheck=true;
   const wantsCapture=args.includes(captureURL)||args.includes("--capture");
-  if(!readyForCapture){captureRequested ||= wantsCapture;return;}
+  if(!readyForCapture){
+    captureRequested ||= wantsCapture;
+    settingsRequested ||= args.includes("--show-settings");
+    return;
+  }
   retryOpenBinding();
   if(args.includes("--show-settings")){void showSettings();return;}
   if(wantsCapture)void capture();
@@ -1772,6 +1862,10 @@ if (isMac && process.argv.includes("--isolated-check")) {
 app.on("before-quit", event => {
   if (quitting) return;
   quitRequested = true;
+  if (pickingScreenshot) {
+    nativeDrag.cancelPickScreenshot();
+    pickingScreenshot = false;
+  }
   if (recordingFile && liveOwner) {
     event.preventDefault();
     stopFromMain(liveOwner);

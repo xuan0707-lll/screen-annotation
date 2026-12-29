@@ -2,7 +2,19 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Deutsch](CHANGELOG.de.md)
 
-[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.0/Screen-Annotation-v0.3.0-mac-arm64.zip)
+[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+
+## v0.3.1 · Text input on screenshots and Mac permissions
+
+On Mac and Windows, the T tool now accepts text after you draw a rectangle. Select T and click the screenshot where you want to type. You can enter Chinese text, press Shift + Enter for a new line and press Enter to confirm.
+
+On Mac, this release fixes repeated permission prompts and a problem that prevented Settings from reopening. Click 重新检测 (Check again) in the app’s Settings to refresh the permission status.
+
+If Screen Recording access is unavailable, press Control + S and choose a display in the macOS screen picker to allow a single screenshot. You can use 截全屏 (Full screen) or 截区域 (Capture area) on that image. Scrolling captures and video recordings still require Screen Recording access in System Settings.
+
+The Mac app has an ad hoc signature and has not been notarized by Apple. macOS may ask you to grant access again after an update. If Screen Recording is already on but still fails after relaunching the app, open System Settings → Privacy & Security → Screen & System Audio Recording. Remove only the stale 屏幕批注 entry, add 屏幕批注.app from its current install location and switch it on. Quit and reopen the app, then click 重新检测 (Check again) in 设置… (Settings). If Accessibility access fails, follow the same steps under Privacy & Security → Accessibility.
+
+Starting with v0.3.0, the running app checks for updates daily by default. Click 新版 (New version) beside the floating tray’s gear, then 下载更新 (Download update). Unzip and install the update manually. To check for updates yourself, open 设置 → 软件更新 (Settings → Software update). If you use an older version, download the ZIP above.
 
 ## v0.3.0 · In-app updates for Mac and Windows
 

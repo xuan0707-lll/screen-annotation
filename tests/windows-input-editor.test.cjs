@@ -12,9 +12,10 @@ const {createCanvas,loadImage}=require("@napi-rs/canvas");
 const W=640,H=480;
 const settle=()=>new Promise(done=>setImmediate(done));
 
-function fixture(beginLive=async()=>{}){
+function fixture(beginLive=async()=>{}, {mac=false}={}){
   const items=new Map(), keys={}, timers=new Map();
-  const logs={clicks:[],scroll:[],marks:[],ink:[],holds:[],images:[],pass:[]};
+  const logs={clicks:[],scroll:[],marks:[],ink:[],holds:[],images:[],pass:[],bars:[],edges:[]};
+  let nativeStroke;
   let serial=0,top=0,id=0;
   function element(tagName="DIV",node={}) {
     const events={};
@@ -45,8 +46,10 @@ function fixture(beginLive=async()=>{}){
   for(let i=0;i<61;i++)g.fillRect(i*19%110,16*i,130+(i*i)%270,4+i%9);
   const init=()=>{const b=createCanvas(W,H);b.getContext("2d").drawImage(paper,0,-top);return b;};
   const tray={
-    isWindows:true,isMac:false,image(cb){cb({source:"still"})},
-    longStroke(){},recordCommand(){},inputRestored(){},finalizing(){},editorGeometry(){},
+    isWindows:!mac,isMac:mac,image(cb){cb({source:"still"})},
+    longInput:async bar=>{if(bar)logs.bars.push([...bar]);return true},
+    dockToolbar(edge){logs.edges.push(edge)},
+    longStroke(cb){nativeStroke=cb},recordCommand(){},inputRestored(){},finalizing(){},editorGeometry(){},
     editorSettings(cb){cb({audio:false,microphone:true,transcribe:true,recordStart:"Control+Enter",recordStop:"Control+Alt+Enter"})},
     cancel(){logs.canceled=true},beginLive,endLive(){},hasScrollAccess:async()=>true,
     frame:async()=>({bitmap:init(),serial:++serial,context:1,elapsed:0}),
@@ -60,7 +63,7 @@ function fixture(beginLive=async()=>{}){
   };
   const addEventListener=(type,fn)=>(keys[type]??=[]).push(fn);
   const document={
-    body:element(),getElementById:get,querySelectorAll:q=>q==="[data-mode]"?modes:shapes,
+    body:element(),getElementById:get,elementFromPoint:()=>canvas,querySelectorAll:q=>q==="[data-mode]"?modes:shapes,
     createElement:tag=>tag==="canvas"?createCanvas(1,1):element(tag)
   };
   const world=vm.createContext({
@@ -98,8 +101,102 @@ function fixture(beginLive=async()=>{}){
     get(mode==="record"?"record-toggle":"save").onclick();
     await settle();
   }
-  return {get,logs,canvas,pointer,key,roll,begin,poll,shapes,modes,document};
+  return {get,logs,canvas,pointer,key,roll,begin,poll,shapes,modes,document,
+    control:(phase,x,y)=>nativeStroke(phase,x/W,y/H)};
 }
+
+for(const mac of [true,false])test(`${mac?"Mac":"Windows"} recording: freely move toolbar off tabs, keep former space clickable, still dock at edges`,async()=>{
+  const {get,logs,begin,document,control,pointer}=fixture(undefined,{mac});
+  const bar=get("toolbar"),handle=get("dock-handle");
+  bar.getBoundingClientRect=()=>{
+    const left=parseFloat(bar.style.left)||148,top=parseFloat(bar.style.top)||35;
+    return {left,top,width:320,height:42,right:left+320,bottom:top+42};
+  };
+  await begin("record");
+  handle.closest=()=>handle;
+  document.elementFromPoint=()=>handle;
+  const drag=(phase,x,y)=>mac ? control(phase,x,y) :
+    handle["onpointer"+({8:"down",12:"move",9:"up"})[phase]]({pointerId:21,button:0,clientX:x,clientY:y});
+  drag(8,160,49);
+  document.elementFromPoint=()=>null;
+  drag(12,185,118);
+  assert.equal(bar.style.top,"104px");
+  drag(9,195,150);
+  assert.equal(bar.style.left,"183px");
+  assert.equal(bar.style.top,"136px");
+  assert.deepEqual(logs.edges,[]);
+  assert.equal(logs.marks.length+logs.clicks.length,0);
+  if(mac){
+    const [x,y,w,h]=logs.bars.at(-1);
+    assert.deepEqual([x,y,w,h],[183,136,320,42]);
+    assert.equal(210>=x&&210<x+w&&55>=y&&55<y+h,false);
+  }else{
+    document.elementFromPoint=()=>get("screen");
+    pointer("down",210,55);pointer("up",210,55);
+    assert.deepEqual(logs.clicks,[[210/W,55/H]]);
+  }
+  document.elementFromPoint=()=>handle;
+  drag(8,195,150);drag(12,600,455);
+  assert.equal(bar.style.left,"311px");
+  assert.equal(bar.style.top,"429px");
+  drag(9,310,H-1);
+  assert.equal(bar.dataset.edge,"bottom");
+  assert.ok(!bar.style.top);
+  assert.deepEqual(logs.edges,["bottom"]);
+  assert.ok(!logs.stop);
+});
+
+for(const mac of [false,true]) test(`${mac?"Mac":"Windows"}: the open sound controls must match the actual microphone when the toolbar toggles it`,async()=>{
+  const {get,logs,modes,poll}=fixture(undefined,{mac});
+  modes.find(m=>m.dataset.mode==="record").onclick();
+  await settle();await poll();
+  get("capture-audio").onclick();
+  assert.equal(get("session-mic").checked,true);
+  get("record-mic").onclick();
+  assert.equal(get("record-mic").textContent,"麦克风关");
+  assert.equal(get("session-mic").checked,false);
+  const transcribe=get("session-transcribe");
+  transcribe.checked=false;
+  transcribe.onchange({target:transcribe});
+  get("record-mic").onclick();
+  assert.equal(get("session-mic").checked,true);
+  get("record-toggle").onclick();
+  await settle();
+  assert.equal(logs.start.microphone,true);
+  assert.equal(transcribe.checked,logs.start.transcribe);
+});
+
+test("Windows: recording a region leaves ordinary clicks outside it usable but never forwards a drag or a mark",async()=>{
+  const {get,modes,poll,pointer,logs,key,shapes,document,canvas}=fixture();
+  modes.find(m=>m.dataset.mode==="record").onclick();
+  await settle();await poll();
+  get("capture-region").onclick();
+  pointer("down",100,100);pointer("up",400,400);
+  get("record-toggle").onclick();
+  await settle();
+  assert.ok(logs.start);
+  pointer("down",60,180);
+  assert.deepEqual(logs.clicks,[]);
+  pointer("up",60,180);
+  assert.deepEqual(logs.clicks,[[60/W,180/H]]);
+  pointer("down",60,180);pointer("move",110,180);pointer("up",60,180);
+  pointer("down",60,180);pointer("cancel",60,180);pointer("up",60,180);
+  pointer("down",99,180);pointer("up",101,180);
+  pointer("down",101,180);pointer("up",99,180);
+  pointer("down",60,180);
+  document.elementFromPoint=()=>get("toolbar");
+  pointer("up",60,180);
+  document.elementFromPoint=()=>canvas;
+  pointer("down",60,180);key("Digit2");pointer("up",60,180);key("Digit2",true);
+  shapes[1].onclick();
+  pointer("down",60,180);pointer("up",60,180);
+  assert.deepEqual(logs.marks,[]);
+  assert.equal(logs.clicks.length,1);
+  pointer("down",180,180);pointer("up",240,240);
+  assert.equal(logs.marks.length,1);
+  pointer("down",200,200);pointer("up",200,200);
+  assert.deepEqual(logs.clicks,[[60/W,180/H],[200/W,200/H]]);
+});
 
 test("Still screenshot: clicking with the text tool keeps focus until the annotation is confirmed",()=>{
   const {canvas,get,shapes,key,pointer}=fixture();

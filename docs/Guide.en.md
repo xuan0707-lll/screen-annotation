@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · **English** · [Deutsch](Anleitung.de.md)
 
-[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
+[**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip)
 
 Press **Control + S (⌃S)** on Mac or **Ctrl + S** on Windows to open the capture toolbar. Circle a detail on the screenshot, choose 长截图 (Scrolling screenshot) for a whole conversation or select 录屏 (Screen recording) to demonstrate a task. The app uses Chinese labels. The screenshots in this guide show the Mac interface.
 
@@ -20,7 +20,7 @@ Save any temporary items and quit the app before installing. On Mac, unzip the a
 
 ### Mac
 
-Version 0.3.1 requires a Mac with Apple silicon running macOS 26 or later. The package has an ad hoc signature and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
+Version 0.3.2 requires a Mac with Apple silicon running macOS 26 or later. The package has an ad hoc signature and has not been notarized by Apple. Verify the source before opening it. Unzip the download and copy `屏幕批注.app` to either your personal Applications folder (`~/Applications`) or the system Applications folder (`/Applications`). You only need one copy. Double-click the app, then choose 设置… (Settings) from its menu bar icon.
 
 屏幕录制 (Screen Recording) lets the app capture the display. 辅助功能 (Accessibility) allows it to distinguish clicks from drawing gestures during scrolling capture and recording. Allow 麦克风 (Microphone) access when you want to record your voice. Follow the macOS prompts, reopen the app and check the status at the top of Settings. The screenshot shows one possible setup. Adjust the audio switches to suit your needs.
 
@@ -48,10 +48,10 @@ When upgrading from the first release, save any files you want to keep and quit 
 
 Use Windows 10 x64 version 2004 (build 19041) or later, or Windows 11 x64. To check the version and build, press **Win + R**, enter `winver` and press Enter. In Settings → System → About, check that System type lists an x64-based processor and 64-bit Windows.
 
-Download `Screen-Annotation-v0.3.1-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.3.1 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1). If the values differ, discard the download.
+Download `Screen-Annotation-v0.3.2-win-x64.zip`. This portable build is unsigned. To verify the file, open PowerShell in the download folder and compare the result below with the SHA-256 on the [v0.3.2 release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.2). If the values differ, discard the download.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.1-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.2-win-x64.zip
 ```
 
 If you are upgrading, quit the old version first. In File Explorer, right-click the new ZIP and choose **Extract All**. Inside the extracted folder, double-click **`Screen-Annotation.exe`**. Keep the executable, DLLs and resources together. To launch it from your desktop, create a shortcut to the executable.
@@ -121,6 +121,8 @@ On Mac, click the red circle or press **Command + Return**. Wait for the timer t
 </p>
 
 ### Use the screen while drawing
+
+If the toolbar at the top covers your browser tabs or the + button, drag the six dots at its left end to move it out of the way. You can then switch tabs or open a new one without interrupting the recording. To dock the toolbar, release the six dots at an edge of the screen. The next time you open the toolbar, it returns to the edge where you last docked it.
 
 Click to interact with the original interface, for example to pause a video. Drag with the left mouse button to draw and scroll with two fingers or the mouse wheel as usual. To select text, scrub through a video or move an item on the original page, hold **Option** on Mac or **left Alt** or **Space** on Windows before dragging. On Windows, release the key to resume drawing. This also works during scrolling capture.
 

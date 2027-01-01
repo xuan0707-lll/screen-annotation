@@ -105,9 +105,9 @@ button.primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent)
 #toolbar :is(#back-to-modes,#dock-handle,#editor-settings-button,#cancel,.edit-tools button,#shape-tools button) {
   padding:0; width:var(--cell);
 }
-#toolbar #dock-handle { cursor:grab; width:16px; color:#81838b; touch-action:none; }
+#toolbar #dock-handle { cursor:grab; width:24px; color:#676b75; touch-action:none; padding:0; }
 #toolbar #dock-handle:active { cursor:grabbing; }
-#dock-handle svg { width:12px; height:19px; }
+#dock-handle svg { width:15px; height:21px; pointer-events:none; }
 #toolbar :is(#editor-settings-button,#cancel,#back-to-modes) { color:var(--soft); }
 #toolbar #cancel:hover { background:#e6515714; color:#ac1f34; }
 .stage-label { padding:0 6px 0 2px; color:var(--tint); font-weight:650; white-space:nowrap; }

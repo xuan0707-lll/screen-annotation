@@ -2,7 +2,15 @@
 
 [简体中文](CHANGELOG.md) · **English** · [Deutsch](CHANGELOG.de.md)
 
-[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+[**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip) · [**Download for Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip)
+
+## v0.3.2 · Move the recording toolbar, check microphone status and click outside a Windows recording area
+
+If the toolbar at the top covers your browser tabs or the + button, drag the six dots at its left end to move it out of the way. You can then switch tabs or open a new one without interrupting the recording.
+
+On Mac and Windows, the microphone checkbox in the open 声音 (Sound) panel now follows the toolbar switch. To transcribe narration, check that the toolbar shows 麦克风开 · 转写 (Mic on · Transcribe) before you start recording.
+
+On Windows, you can now click the original page outside the selected recording area. Dragging, canceling a gesture or releasing the mouse across the edge of the selection will not send a click to the page.
 
 ## v0.3.1 · Text input on screenshots and Mac permissions
 

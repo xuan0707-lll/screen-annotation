@@ -2,7 +2,7 @@
 
 [简体中文](使用说明.md) · [English](Guide.en.md) · **Deutsch**
 
-[**Mac mit Apple-Chip · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**Windows x64 · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
+[**Mac mit Apple-Chip · v0.3.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip) · [**Windows x64 · v0.3.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip)
 
 Drücke auf dem Mac **Control + S (⌃S)** oder unter Windows **Strg + S**, um die Werkzeugleiste zu öffnen. Möchtest du eine Textstelle ändern, kreise sie direkt auf dem Bildschirmfoto ein. Für einen ganzen Gesprächsverlauf wählst du „长截图“ (Scrollaufnahme). Eine Animation oder einen Arbeitsablauf kannst du mit „录屏“ (Bildschirmaufnahme) vorführen. Die App ist auf Chinesisch. Die Abbildungen in dieser Anleitung zeigen die Mac-Version.
 
@@ -20,7 +20,7 @@ Sichere zuerst vorübergehend gespeicherte Dateien und beende die App. Entpacke 
 
 ### Mac
 
-Für v0.3.1 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket trägt eine Ad-hoc-Signatur und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
+Für v0.3.2 brauchst du einen Mac mit Apple-Chip und macOS 26 oder neuer. Das Paket trägt eine Ad-hoc-Signatur und wurde von Apple nicht notarisiert. Prüfe vor dem Öffnen, woher die Datei stammt. Entpacke das ZIP-Archiv und kopiere „屏幕批注.app“ entweder in deinen persönlichen Programme-Ordner `~/Applications` oder in den systemweiten Ordner `/Applications`. Eine Kopie genügt. Öffne die App per Doppelklick und wähle über das Symbol in der Menüleiste „设置…“ (Einstellungen).
 
 Mit der Berechtigung „屏幕录制“ (Bildschirmaufnahme) kann die App Bildschirminhalte aufnehmen. „辅助功能“ (Bedienungshilfen) ermöglicht es ihr, beim Aufnehmen zwischen einem Klick und einer Zeichenbewegung zu unterscheiden. Die Berechtigung „麦克风“ (Mikrofon) brauchst du für gesprochene Kommentare. Folge den Anweisungen von macOS und öffne die App erneut. Ob die Freigaben aktiv sind, siehst du oben in den Einstellungen. Das folgende Beispiel zeigt eine mögliche Konfiguration. Die Tonoptionen kannst du anpassen.
 
@@ -48,10 +48,10 @@ Wenn du von der ersten Version umsteigst, sichere zunächst alle Aufnahmen, die 
 
 Die Windows-Version läuft auf Windows 11 x64 und Windows 10 x64 ab Version 2004 (Build 19041). Um deine Version zu prüfen, drücke **Windows-Taste + R**, gib `winver` ein und bestätige mit der Eingabetaste. Unter „Einstellungen → System → Info“ sollte bei „Systemtyp“ ein 64-Bit-Betriebssystem mit x64-basiertem Prozessor stehen. Für Windows auf ARM, 32-Bit-Windows, Intel-Macs, Linux, Android und iOS/iPadOS gibt es keine unterstützte Version.
 
-Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
+Das ZIP-Archiv enthält die portable App. Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme des Archivs mit dem SHA-256-Wert auf der Veröffentlichungsseite für [Windows v0.3.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.2). Weichen die Werte voneinander ab, öffne die heruntergeladene Datei nicht.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.1-win-x64.zip
+Get-FileHash -Algorithm SHA256 -Path .\Screen-Annotation-v0.3.2-win-x64.zip
 ```
 
 Beende vor einem Update die bisherige Version. Klicke im Explorer mit der rechten Maustaste auf das neue ZIP-Archiv und wähle **„Alle extrahieren…“**. Öffne im entpackten Ordner **`Screen-Annotation.exe`** per Doppelklick. Belasse die EXE zusammen mit den DLL-Dateien und Unterordnern an ihrem Platz. Für einen schnellen Start kannst du eine Verknüpfung auf dem Desktop anlegen.
@@ -119,6 +119,8 @@ Beende die Aufnahme mit dem roten Quadrat oder drücke **Option + Command + Eing
 </p>
 
 ### Während der Bedienung zeichnen
+
+Verdeckt die obere Werkzeugleiste die Tabs im Browser oder das Pluszeichen für einen neuen Tab, ziehe sie an den sechs Punkten ganz links zur Seite. Du kannst dann den Tab wechseln oder einen neuen öffnen, während die Aufnahme weiterläuft. Zum Andocken ziehst du die sechs Punkte an einen Bildschirmrand und lässt dort die Maustaste los. Beim nächsten Öffnen erscheint die Leiste wieder an dem Rand, an dem du sie zuletzt angedockt hast.
 
 Mit einem einfachen Klick bedienst du die darunterliegende Oberfläche und kannst zum Beispiel ein Video anhalten. Ziehe mit gedrückter linker Maustaste, um zu zeichnen. Mit zwei Fingern oder dem Mausrad kannst du wie gewohnt scrollen. Möchtest du Text auswählen, die Wiedergabeposition ändern oder einen Gegenstand verschieben, halte beim Ziehen auf dem Mac die **Wahltaste (Option)** und unter Windows die **linke Alt-Taste** oder die **Leertaste** gedrückt. Direkt nach der Auswahl eines Zeichenwerkzeugs hat die Markierung beim ersten Klick Vorrang.
 

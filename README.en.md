@@ -2,21 +2,21 @@
 
 [简体中文](README.md) · **English** · [Deutsch](README.de.md)
 
-[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip)
+[**Download for Mac with Apple silicon (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip) · [**Download for Windows x64 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip)
 
 Show an AI assistant exactly what you want to change. Mark up a recording as you talk, with a screenshot and time range for each mark. For a long page, annotate as you scroll and save one image. To compare several windows, collect their screenshots in the floating tray and drag the whole batch into your chat.
 
 [Screen recording](#1-annotate-a-screen-recording-as-you-talk) · [Scrolling screenshots](#2-mark-up-a-long-page-as-you-scroll) · [Screenshots across windows](#3-collect-screenshots-across-windows-and-share-them-together)
 
-**[Mac v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1)** · Requires Apple silicon and macOS 26 or later. Press **Control + S** to open the toolbar. Recordings use MP4 and support local speech transcription.
+**[Mac v0.3.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.2)** · Requires Apple silicon and macOS 26 or later. Press **Control + S** to open the toolbar. Recordings use MP4 and support local speech transcription.
 
-**[Windows v0.3.1](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM. The app can transcribe Chinese narration offline and match the text to your marks.
+**[Windows v0.3.2](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.2)** · Requires Windows 11 x64 or Windows 10 x64 version 2004 (build 19041) or later. Press **Ctrl + S** to open the toolbar. Recordings use WebM. The app can transcribe Chinese narration offline and match the text to your marks.
 
 Select a version number above for its SHA-256 checksum. The app interface is in Chinese. This guide pairs the button labels with English translations. There are no supported builds for Intel Macs, Windows on Arm, 32-bit Windows, Linux, iOS, iPadOS or Android.
 
 [Installation](#install-and-open-the-app) · [Illustrated guide](docs/Guide.en.md) · [Local storage and cleanup](#local-storage-and-cleanup) · [Release notes](CHANGELOG.en.md)
 
-**v0.3.1** On Mac and Windows, the T tool now accepts text after you draw a rectangle. Select T and click the screenshot where you want to type. You can enter Chinese text, press Shift + Enter for a new line and press Enter to confirm. On Mac, this release fixes repeated permission prompts and a problem that prevented Settings from reopening. Click 重新检测 (Check again) in the app’s Settings to refresh the permission status.
+**v0.3.2** Drag the six dots at the left end of the recording toolbar to uncover browser tabs and the + button. The Sound panel on Mac and Windows now reflects the microphone switch, and clicks outside a selected recording area reach the original page on Windows.
 
 Starting with v0.3.0, the running app checks for updates daily by default. Click 新版 (New version) beside the floating tray’s gear, then 下载更新 (Download update). Unzip and install the update manually. To check for updates yourself, open 设置 → 软件更新 (Settings → Software update). If you use an older version, download the ZIP above.
 
@@ -152,7 +152,7 @@ The Mac version offers brief object tracking and automatic pausing on supported 
 
 ### Mac
 
-Download and unzip `Screen-Annotation-v0.3.1-mac-arm64.zip`, move `屏幕批注.app` to Applications and double-click it. The included Chinese guide, `屏幕批注使用说明.html`, works offline. Keep it next to the `docs` folder. This build has an ad hoc signature and has not been notarized by Apple. Verify the download source or build the app from source.
+Download and unzip `Screen-Annotation-v0.3.2-mac-arm64.zip`, move `屏幕批注.app` to Applications and double-click it. The included Chinese guide, `屏幕批注使用说明.html`, works offline. Keep it next to the `docs` folder. This build has an ad hoc signature and has not been notarized by Apple. Verify the download source or build the app from source.
 
 Click the annotation icon in the macOS menu bar and choose 设置… (Settings). Follow the prompts to allow screen recording and accessibility access. Enable microphone access when you want to record narration. Move the pointer to the display you want to annotate and press **Control + S (⌃S)**.
 
@@ -164,7 +164,7 @@ To keep the shortcut available after quitting the main app, quit it and double-c
 
 ### Windows
 
-Quit any earlier version before upgrading. Download `Screen-Annotation-v0.3.1-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.1) before opening it.
+Quit any earlier version before upgrading. Download `Screen-Annotation-v0.3.2-win-x64.zip` and choose **Extract All** in File Explorer. Keep the extracted folder intact and run **`Screen-Annotation.exe`** from inside it. The portable build is unsigned. You can compare the ZIP’s SHA-256 with the value on the [Windows release page](https://github.com/xuan0707-lll/screen-annotation/releases/tag/v0.3.2) before opening it.
 
 Move the pointer to the display you want to capture and press **Ctrl + S**. **This shortcut is global.** While it is active, Ctrl + S opens the capture toolbar instead of saving your work in other apps. To keep Ctrl + S for Save, right-click the app icon in the Windows system tray and change the capture shortcut under 设置… → 快捷键 (Settings → Shortcuts).
 
@@ -186,7 +186,7 @@ Each recording shares a filename prefix with its marked JPGs, Markdown notes and
 
 ### Apple silicon Mac
 
-Use the [v0.3.1 source](https://github.com/xuan0707-lll/screen-annotation/tree/v0.3.1) to reproduce the Mac release. Install the Xcode Command Line Tools with the macOS 26 SDK or later, Node.js 22.12 or later and npm. If your Node.js distribution does not include headers, set `NODE_HEADERS` to the directory containing `node_api.h`.
+Use the [v0.3.2 source](https://github.com/xuan0707-lll/screen-annotation/tree/v0.3.2) to reproduce the Mac release. Install the Xcode Command Line Tools with the macOS 26 SDK or later, Node.js 22.12 or later and npm. If your Node.js distribution does not include headers, set `NODE_HEADERS` to the directory containing `node_api.h`.
 
 ```sh
 npm ci

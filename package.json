@@ -1,6 +1,6 @@
 {
   "name": "screen-annotation-preview",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "releaseTargets": ["mac-arm64", "win-x64"],
   "private": true,
   "license": "GPL-3.0-only",
@@ -92,7 +92,7 @@
       },
       "minimumSystemVersion": "26.0"
     },
-    "buildVersion": "2612.29.3"
+    "buildVersion": "2701.1.2"
   },
   "description": "给 AI 交代画面需求的桌面屏幕批注工具。可边滚动边批注长截图，也可边录边讲，按标记生成配图说明。"
 }

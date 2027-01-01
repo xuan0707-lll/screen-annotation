@@ -2,7 +2,15 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **Deutsch**
 
-[**Windows x64 · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**Mac mit Apple-Chip · v0.3.1 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+[**Windows x64 · v0.3.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip) · [**Mac mit Apple-Chip · v0.3.2 (ZIP)**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip)
+
+## v0.3.2 · Aufnahmeleiste verschieben, Mikrofonstatus prüfen und unter Windows außerhalb des Aufnahmebereichs klicken
+
+Verdeckt die obere Werkzeugleiste die Tabs im Browser oder das Pluszeichen für einen neuen Tab, ziehe sie an den sechs Punkten ganz links zur Seite. Du kannst dann den Tab wechseln oder einen neuen öffnen, während die Aufnahme weiterläuft.
+
+Auf dem Mac und unter Windows zeigt das geöffnete Menü „声音“ (Ton) jetzt an, wenn du das Mikrofon in der Werkzeugleiste ein- oder ausschaltest. Wenn du deine Kommentare transkribieren möchtest, achte vor der Aufnahme auf die Anzeige „麦克风开 · 转写“ (Mikrofon an · Transkription).
+
+Unter Windows kannst du während einer Bereichsaufnahme jetzt auch außerhalb des gewählten Ausschnitts auf die ursprüngliche Webseite klicken. Wenn du die Maus ziehst, eine Geste abbrichst oder die Maustaste jenseits der Auswahlgrenze loslässt, erhält die Webseite keinen Klick.
 
 ## v0.3.1 · Texteingabe auf Bildschirmfotos und Berechtigungen auf dem Mac
 

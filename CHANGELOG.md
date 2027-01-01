@@ -2,7 +2,15 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [Deutsch](CHANGELOG.de.md)
 
-[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.1/Screen-Annotation-v0.3.1-mac-arm64.zip)
+[**下载 Windows x64 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-win-x64.zip) · [**下载 Apple 芯片 Mac 版 ZIP**](https://github.com/xuan0707-lll/screen-annotation/releases/download/v0.3.2/Screen-Annotation-v0.3.2-mac-arm64.zip)
+
+## v0.3.2 · 录屏工具条可移动，修复麦克风状态和 Windows 点击问题
+
+录屏时，如果顶部工具条挡住了浏览器标签页或新建标签页的「＋」，按住工具条最左侧的六个点，把它拖到不挡内容的位置。松开鼠标后就可以直接切换或新建标签页，录屏会继续。
+
+在 Mac 和 Windows 上，打开「声音」面板后再用工具条切换麦克风，面板里的勾选状态会随之更新。录制前确认工具条显示「麦克风开 · 转写」，录完后即可在「标记与讲解」里查看转写结果。
+
+Windows 版框选范围开始录屏后，现在也可以单击选区外的原网页。拖动、取消手势或跨过选区边界松开鼠标，都不会被当成网页点击。
 
 ## v0.3.1 · 截图文字输入与 Mac 权限修复
 

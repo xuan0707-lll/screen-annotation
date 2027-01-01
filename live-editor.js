@@ -113,6 +113,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   let canForwardScroll, directLongInk;
   let wheelRemainder = {x:0, y:0};
   let hotkeys = {}, edge = "top", safe = {};
+  let floatingBar, barDrag;
   const isLive = () => mode === "long" || mode === "record";
   const elapsedSeconds = () => mediaTime || Math.max(0, ((pauseSince ?? performance.now()) - recordingSince - pausedDuration) / 1000);
   const byId = id => document.getElementById(id);
@@ -128,10 +129,51 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     for (const [name, value] of Object.entries({left:left+9, right:right+9, top:top+9, bottom:bottom+9,
       "mid-x":(innerWidth+left-right)/2, "mid-y":(innerHeight+top-bottom)/2,
       "max-height":Math.max(100,innerHeight-top-bottom-18)})) toolbar.style.setProperty("--dock-"+name, value+"px");
+    placeToolbar();
+  }
+
+  function placeToolbar() {
+    if (floatingBar) {
+      const {width,height}=toolbar.getBoundingClientRect();
+      const x=Math.max((safe.left??0)+9,Math.min(floatingBar.x,innerWidth-(safe.right??0)-width-9));
+      const y=Math.max((safe.top??26)+9,Math.min(floatingBar.y,innerHeight-(safe.bottom??0)-height-9));
+      Object.assign(toolbar.style,{left:x+"px",top:y+"px",right:"auto",bottom:"auto",transform:"none"});
+    }
     session.place();
     for (const node of [audioPopover,byId("mode")]) {
       if (!node.hidden) placeNearToolbar(node);
     }
+  }
+
+  // Both native Mac controls and DOM pointer capture use window-local CSS
+  // pixels. Keep the grip under the pointer until release, even over the page.
+  function startBarDrag(x,y,id) {
+    const rect=toolbar.getBoundingClientRect();
+    barDrag={id,x,y,dx:x-rect.left,dy:y-rect.top,moved:false};
+  }
+  function moveBar(x,y,id,release=false) {
+    const drag=barDrag;
+    if(!drag || drag.id!==id)return;
+    if(release)barDrag=null;
+    if(!drag.moved && Math.hypot(x-drag.x,y-drag.y)<3)return;
+    drag.moved=true;
+    if(release){
+      const gaps={left:x-(safe.left??0),right:innerWidth-(safe.right??0)-x,
+        top:y-(safe.top??26),bottom:innerHeight-(safe.bottom??0)-y};
+      const nearest=Object.keys(gaps).sort((a,b)=>gaps[a]-gaps[b])[0];
+      if(gaps[nearest]<=14){
+        floatingBar=null;
+        Object.assign(toolbar.style,{left:"",top:"",right:"",bottom:"",transform:""});
+        dock(nearest);
+        inputLayoutChanged();
+        trayBridge.dockToolbar(nearest);
+        return;
+      }
+    }
+    floatingBar={x:x-drag.dx,y:y-drag.dy};
+    placeToolbar();
+    // Mac input routing also needs the new bounds when only position changed.
+    inputLayoutChanged();
   }
 
   function placeNearToolbar(node) {
@@ -146,6 +188,10 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       const rect = toolbar.getBoundingClientRect();
       x = edge === "left" ? rect.right + 7 : edge === "right" ? rect.left - width - 7 : rect.left;
       y = edge === "bottom" ? rect.top - height - 7 : edge === "top" ? rect.bottom + 7 : rect.top;
+      if (floatingBar) {
+        x=rect.left;
+        y=rect.bottom+height+7<=bottom ? rect.bottom+7 : rect.top-height-7;
+      }
     }
     node.style.left = Math.max(left, Math.min(x, right-width))+"px";
     node.style.top = Math.max(top, Math.min(y, bottom-height))+"px";
@@ -181,7 +227,7 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     return directLongInk;
   }
   async function releaseInk() {
-    session.release();activeInk=false;pressedControl=null;activeLayout=null;
+    session.release();activeInk=false;pressedControl=null;barDrag=null;activeLayout=null;
     if (!windows) await trayBridge.longInput(null);
   }
   const inputLayoutChanged = () => {
@@ -200,7 +246,10 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       void saveLong().finally(()=>trayBridge.cancel());
     }
   }
-  const layout = new ResizeObserver(inputLayoutChanged);
+  const layout = new ResizeObserver(entries=>{
+    if (floatingBar && entries.some(entry=>entry.target===toolbar)) placeToolbar();
+    inputLayoutChanged();
+  });
   const visibility = new MutationObserver(inputLayoutChanged);
   for (const node of [toolbar,byId("comment"),audioPopover,rail]){
     layout.observe(node); visibility.observe(node,{attributes:true,attributeFilter:["hidden","style"]});
@@ -240,6 +289,10 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
     micButton.disabled = recording || changing;
     micButton.textContent = mic ? (transcribe ? "麦克风开 · 转写" : "麦克风开") : "麦克风关";
     micButton.setAttribute("aria-pressed",String(mic));
+    // The sound panel can stay open while the toolbar or settings change.
+    byId("session-system").checked = audio;
+    byId("session-mic").checked = mic;
+    byId("session-transcribe").checked = transcribe;
     sound.disabled = recording || changing;
     pauseButton.hidden = !recording;
     pauseButton.disabled = changing;
@@ -393,6 +446,17 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       const clientX=x*innerWidth, clientY=y*innerHeight;
       const item=document.elementFromPoint(clientX,clientY)?.closest("button,summary,input,textarea");
       const target=item?.closest("#toolbar,#mark-rail,#audio-popover,#comment") ? item : null;
+      if(phase===8){
+        barDrag=null;
+        if(target===dockHandle){
+          pressedControl=null;
+          startBarDrag(clientX,clientY,-1);
+          return;
+        }
+      }else if(barDrag?.id===-1){
+        moveBar(clientX,clientY,-1,phase===9);
+        return;
+      }
       if(session.control(phase,target,clientX,clientY)){pressedControl=null;return}
       if(phase===12)return;
       if(phase===8){ pressedControl=target;return; }
@@ -400,7 +464,6 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
       pressedControl=null;
       if(preparing && target===down && target===byId("cancel")){target.click();return}
       if(!routing() || !activeInk || changing)return;
-      if(down===dockHandle){dockHandle.onpointerup({clientX,clientY});return;}
       if(!byId("comment").hidden && target!==byId("comment"))commitText();
       if(!target || target!==down || target.disabled)return;
       if(target.matches("textarea"))target.focus();
@@ -897,18 +960,17 @@ function annotationLive({canvas, marks, render, overlay, finishStill, normalize,
   sound.onclick = () => {
     audioPopover.hidden = !audioPopover.hidden;
     sound.setAttribute("aria-expanded", String(!audioPopover.hidden));
-    byId("session-system").checked = audio;
-    byId("session-mic").checked = mic;
-    byId("session-transcribe").checked = transcribe;
     if (!audioPopover.hidden) placeNearToolbar(audioPopover);
   };
-  dockHandle.onpointerdown = event => dockHandle.setPointerCapture(event.pointerId);
-  dockHandle.onpointerup = event => {
-    const distances = {left:event.clientX, right:innerWidth-event.clientX, top:event.clientY, bottom:innerHeight-event.clientY};
-    const nearest = Object.keys(distances).sort((a,b) => distances[a]-distances[b])[0];
-    dock(nearest);
-    inputLayoutChanged();
-    trayBridge.dockToolbar(nearest);
+  dockHandle.onpointerdown = event => {
+    if(event.button!==0 || event.isPrimary===false)return;
+    dockHandle.setPointerCapture(event.pointerId);
+    startBarDrag(event.clientX,event.clientY,event.pointerId);
+  };
+  dockHandle.onpointermove = event => moveBar(event.clientX,event.clientY,event.pointerId);
+  dockHandle.onpointerup = event => moveBar(event.clientX,event.clientY,event.pointerId,true);
+  dockHandle.onpointercancel = dockHandle.onlostpointercapture = event => {
+    if(barDrag?.id===event.pointerId)barDrag=null;
   };
   addEventListener("resize", () => {
     dock(edge);if(recording)session.resize();

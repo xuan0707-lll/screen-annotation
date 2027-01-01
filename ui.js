@@ -1067,10 +1067,18 @@ function startEditor() {
     if (!image.naturalWidth || event.button !== 0 || saving || gesture || live.busy() || !live.ready()) return;
     commitText();
     const start = point(event);
-    if (!live.withinArea(start)) return;
     const digit=event.digit>=1 && event.digit<=5 ? colors[event.digit-1] : colors.find(item=>item.key===[...held].at(-1));
     const tapCandidate = window.tray.isWindows && live.recording() &&
       !digit && !erasing && shape !== "text" && !live.session.armed();
+    if (!live.withinArea(start)) {
+      // The Windows overlay still covers the desktop outside the recording
+      // crop. Keep only a possible click there, never capture a mark or frame.
+      if (tapCandidate) {
+        gesture={id:event.pointerId,kind:"outside",tap:{x:event.clientX,y:event.clientY}};
+        if (capturePointer) canvas.setPointerCapture(event.pointerId);
+      }
+      return;
+    }
     if(!erasing||digit)live.session.start(tapCandidate);
     if (shape === "text" && !live.forceBox() && !digit && !erasing) {
       // Suppress the canvas mousedown that would immediately blur the new
@@ -1099,6 +1107,11 @@ function startEditor() {
   }
   function updateGesture(event) {
     if (gesture?.id !== event.pointerId) return;
+    if (gesture.kind === "outside") {
+      if (gesture.tap && (live.withinArea(point(event)) ||
+          Math.hypot(event.clientX-gesture.tap.x,event.clientY-gesture.tap.y)>4)) delete gesture.tap;
+      return;
+    }
     live.inkChanged();
     const position = point(event);
     const area = live.region();
@@ -1131,7 +1144,15 @@ function startEditor() {
     updateGesture(event);
     const completed = gesture;
     gesture = undefined;
-    if (completed.kind === "erase") {
+    if (completed.tap) {
+      // Pointer capture retains the canvas as the event target even when
+      // the pointer was released on a control or across the crop border.
+      if (live.withinArea(point(event)) === (completed.kind !== "outside") &&
+          document.elementFromPoint(event.clientX,event.clientY) === canvas) {
+        void live.forwardTap(event.clientX,event.clientY);
+      }
+    } else if (completed.kind === "outside") return;
+    else if (completed.kind === "erase") {
       if (completed.before.length !== marks.length) {
         history.push(() => marks.splice(0, marks.length, ...completed.before));
         $("undo").disabled = false;
@@ -1140,7 +1161,6 @@ function startEditor() {
     } else if (completed.moved) {
       if (completed.kind !== "box" || !live.onBox(completed)) addMark(completed);
     }
-    else if (completed.tap) void live.forwardTap(event.clientX,event.clientY);
     else if (live.recording()) addMark({...completed,kind:"pin"});
     else if (!live.isRecordingMode() && completed.kind === "line" && !live.acceptingArea()) beginText(completed.start);
     live.session.release();live.inkChanged();
@@ -1235,7 +1255,8 @@ function startEditor() {
         event.preventDefault();
         if (!event.repeat) {
           live.session.hold();held.add(color.key);
-          if(gesture && !gesture.moved && gesture.kind!=="erase"){
+          if (gesture?.kind==="outside") delete gesture.tap;
+          else if(gesture && !gesture.moved && gesture.kind!=="erase"){
             delete gesture.tap;
             gesture.kind="box";gesture.color=color.value;
           }
